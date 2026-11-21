@@ -1,0 +1,60 @@
+# ---- 依赖 ----
+node_modules/
+.pnpm-store/
+jspm_packages/
+
+# ---- 构建产物 ----
+dist/
+build/
+.output/
+unpackage/
+.miniprogram/
+*.tsbuildinfo
+
+# ---- 环境与密钥（严禁入库） ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+
+# ---- 数据库 ----
+*.sql.bak
+*.dump
+mysql-data/
+data/
+
+# ---- 上传与运行时 ----
+uploads/
+logs/
+*.log
+npm-debug.log*
+yarn-error.log*
+pids/
+*.pid
+
+# ---- 微信开发者工具 ----
+project.private.config.json
+frontend/miniprogram/miniprogram_npm/
+
+# ---- Python / 脚本临时 ----
+__pycache__/
+*.pyc
+.venv/
+
+# ---- 编辑器与系统 ----
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+
+# ---- 本地构建脚本与草稿（不属于交付物） ----
+.build/
+.acl-reports/
+docs/_draft/
