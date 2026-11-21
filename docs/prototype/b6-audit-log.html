@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>后台 · 操作日志</title><style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{color:#0F172A;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;}
+.mono{font-family:Consolas,"Courier New",monospace;}
+
+body{width:1280px;height:800px;overflow:hidden;background:#F5F7FA;font-size:13px;display:flex;}
+.side{width:208px;background:#111C33;color:#C7D2E4;flex:none;display:flex;flex-direction:column;}
+.logo{height:56px;display:flex;align-items:center;gap:8px;padding:0 18px;border-bottom:1px solid #1E2C47;font-size:14px;font-weight:700;color:#fff;}
+.logo s{width:18px;height:18px;border:2px solid #4F8DF7;border-radius:5px;display:block;}
+.menu{padding:10px 0;font-size:13px;}
+.menu a{display:flex;align-items:center;gap:8px;height:38px;padding:0 18px;color:#A9B7CE;text-decoration:none;}
+.menu a.on{background:#1B2A45;color:#fff;font-weight:600;border-left:3px solid #4F8DF7;padding-left:15px;}
+.menu a em{width:6px;height:6px;background:#405577;border-radius:2px;display:block;font-style:normal;}
+.menu a.on em{background:#4F8DF7;}
+.side .foot{margin-top:auto;padding:14px 18px;font-size:11px;color:#5B6C87;border-top:1px solid #1E2C47;line-height:1.7;}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.top{height:56px;background:#fff;border-bottom:1px solid #E5EAF1;display:flex;align-items:center;padding:0 20px;gap:10px;flex:none;}
+.crumb{font-size:12px;color:#64748B;}
+.crumb b{color:#0F172A;font-weight:600;}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:#475569;}
+.avatar{width:26px;height:26px;border-radius:50%;background:#DCE7FB;color:#2563EB;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.content{flex:1;padding:16px 20px;overflow:hidden;}
+.panel{background:#fff;border:1px solid #E5EAF1;border-radius:8px;}
+.panel .hd{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid #EDF1F6;font-size:13px;font-weight:600;}
+.panel .bd{padding:14px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;font-weight:600;color:#475569;background:#F8FAFC;padding:9px 10px;border-bottom:1px solid #E5EAF1;white-space:nowrap;}
+td{padding:9px 10px;border-bottom:1px solid #F1F5F9;color:#1E293B;white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+.btn{height:30px;padding:0 14px;border-radius:6px;background:#2563EB;color:#fff;display:inline-flex;align-items:center;font-size:12px;font-weight:600;border:none;}
+.btn.ghost{background:#fff;color:#2563EB;border:1px solid #BFD3F8;}
+.btn.gray{background:#fff;color:#475569;border:1px solid #E2E8F0;font-weight:500;}
+.btn.xs{height:24px;padding:0 9px;font-size:11px;font-weight:500;border-radius:5px;}
+.tag{font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid #E2E8F0;color:#64748B;display:inline-block;}
+.tag.blue{color:#2563EB;border-color:#BFD3F8;background:#F5F8FF;}
+.tag.red{color:#B91C1C;border-color:#FBCFCF;background:#FEF2F2;}
+.tag.green{color:#15803D;border-color:#BBE5C8;background:#F0FDF4;}
+.tag.amber{color:#B45309;border-color:#FCD9A8;background:#FFFBEB;}
+.tag.gray{color:#64748B;background:#F8FAFC;}
+.kpi{display:flex;gap:12px;margin-bottom:14px;}
+.kpi div{flex:1;background:#fff;border:1px solid #E5EAF1;border-radius:8px;padding:12px 14px;}
+.kpi span{font-size:11px;color:#64748B;}
+.kpi b{display:block;font-size:22px;margin-top:6px;letter-spacing:-0.5px;}
+.kpi i{font-style:normal;font-size:11px;color:#15803D;}
+.filters{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:#475569;}
+.fld{height:30px;border:1px solid #E2E8F0;border-radius:6px;background:#fff;display:flex;align-items:center;padding:0 10px;color:#334155;gap:6px;}
+.ph{background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:6px;color:#94A3B8;font-size:11px;display:flex;align-items:center;justify-content:center;}
+.muted{color:#64748B;}
+table.wrap6 td:nth-child(6){white-space:normal;max-width:330px;line-height:1.5;}
+.fld{white-space:nowrap;}
+</style></head><body>
+<div class="side">
+  <div class="logo"><s></s>智约 · 管理后台</div>
+  <div class="menu"><a class=""><em></em>场地与时段</a><a class=""><em></em>预约审批</a><a class=""><em></em>用户与角色</a><a class=""><em></em>爽约名单</a><a class=""><em></em>利用率统计</a><a class="on"><em></em>操作日志</a></div>
+  <div class="foot">规则卡 第 __ 组<br>粒度30分 / 最长2h / 间隔30分</div>
+</div>
+<div class="main">
+  <div class="top">
+    <div class="crumb">管理后台 / <b>操作日志</b></div>
+    <div class="right"><span class="tag gray">2026-11-21 周五</span><span>学院管理员</span><div class="avatar">管</div></div>
+  </div>
+  <div class="content">
+<div class="panel" style="height:100%;display:flex;flex-direction:column;">
+  <div class="hd">操作日志（只读 · 保留 180 天 · 不可修改、不可删除）
+    <span><span class="btn ghost" style="margin-right:8px;">导出 CSV</span><span class="btn gray">高级筛选</span></span></div>
+  <div class="bd" style="flex:1;overflow:hidden;">
+    <div class="filters">
+      <div class="fld">时间：2026-11-21 ▾</div>
+      <div class="fld">操作人：全部 ▾</div>
+      <div class="fld">动作：全部 ▾</div>
+      <div class="fld" style="width:170px;">对象 ID / 关键字</div>
+      <span class="btn gray">查询</span>
+    </div>
+    <table class="wrap6">
+      <tr><th>时间</th><th>操作人</th><th>角色</th><th>动作</th><th>对象</th><th>变更摘要</th><th>IP</th><th>结果</th></tr>
+      <tr><td class="mono">11-21 14:32:07</td><td>陈××</td><td>场地管理员</td><td>取消预约</td><td>ZY…0731</td><td>状态 PENDING → CANCELLED，释放 14:00–15:30</td><td class="mono">10.12.3.44</td><td><span class="tag green">成功</span></td></tr>
+      <tr><td class="mono">11-21 14:20:11</td><td>system</td><td>定时任务</td><td>未签到释放</td><td>ZY…0702</td><td>状态 PENDING → NO_SHOW，爽约次数 2 → 3</td><td class="mono">127.0.0.1</td><td><span class="tag green">成功</span></td></tr>
+      <tr><td class="mono">11-21 14:20:11</td><td>system</td><td>定时任务</td><td>停权</td><td>U…2031</td><td>停权至 2026-12-05，原因：30 天内爽约 3 次</td><td class="mono">127.0.0.1</td><td><span class="tag green">成功</span></td></tr>
+      <tr><td class="mono">11-21 13:58:40</td><td>周××</td><td>学院管理员</td><td>调整角色</td><td>U…1177</td><td>学生 → 场地管理员，绑定场馆：体育馆 3 号场</td><td class="mono">10.12.3.9</td><td><span class="tag green">成功</span></td></tr>
+      <tr><td class="mono">11-21 13:41:02</td><td>陈××</td><td>场地管理员</td><td>新增维护窗口</td><td>R…A301</td><td>11-25 14:00–16:00 设备检修，冲突 2 单已通知改约</td><td class="mono">10.12.3.44</td><td><span class="tag green">成功</span></td></tr>
+      <tr><td class="mono">11-21 13:20:55</td><td>王××</td><td>学生</td><td>越权访问</td><td>ZY…0688</td><td>请求非本人预约详情，被对象级鉴权拦截</td><td class="mono">10.12.9.201</td><td><span class="tag red">403</span></td></tr>
+      <tr><td class="mono">11-21 13:15:31</td><td>李××</td><td>学生</td><td>提交预约</td><td>ZY…0755</td><td>11-23 15:00–16:00，校验通过</td><td class="mono">10.12.9.88</td><td><span class="tag green">成功</span></td></tr>
+      <tr><td class="mono">11-21 13:02:18</td><td>孙××</td><td>学生</td><td>提交预约</td><td>—</td><td>与 11:00–12:00 间隔不足 30 分钟，返回 SLOT_CONFLICT</td><td class="mono">10.12.9.65</td><td><span class="tag red">409</span></td></tr>
+      <tr><td class="mono">11-21 12:47:03</td><td>周××</td><td>学院管理员</td><td>导出报表</td><td>—</td><td>利用率统计 2026-10-22 ～ 2026-11-21，导出 5 行</td><td class="mono">10.12.3.9</td><td><span class="tag green">成功</span></td></tr>
+      <tr><td class="mono">11-21 11:30:40</td><td>王××</td><td>学生</td><td>登录失败</td><td>—</td><td>密码错误第 3 次，返回 401，账号未锁定（阈值 5 次）</td><td class="mono">10.12.9.201</td><td><span class="tag red">401</span></td></tr>
+      <tr><td class="mono">11-21 10:05:12</td><td>陈××</td><td>场地管理员</td><td>调整开放时段</td><td>R…A301</td><td>关闭 20:00 / 20:30 两格（晚间有课），原有 0 单受影响</td><td class="mono">10.12.3.44</td><td><span class="tag green">成功</span></td></tr>
+    </table>
+    <div class="tiny muted" style="margin-top:12px;line-height:1.8;">
+      写入时机：所有写操作与越权访问；字段含操作人、角色、动作、对象、变更前后值、IP、结果码。<br>
+      任何角色均无删除权限；导出行为本身也会写一条日志。
+    </div>
+  </div>
+</div>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>取消与申诉</title><style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{color:#0F172A;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;}
+.mono{font-family:Consolas,"Courier New",monospace;}
+
+body{width:375px;height:812px;overflow:hidden;background:#fff;font-size:13px;position:relative;}
+.status{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px 6px;font-size:12px;font-weight:600;color:#0F172A;}
+.status .r{display:flex;gap:5px;align-items:center;font-size:11px;}
+.sig{display:flex;gap:2px;align-items:flex-end;height:10px;}
+.sig i{width:3px;background:#0F172A;border-radius:1px;display:block;}
+.sig i:nth-child(1){height:4px;}.sig i:nth-child(2){height:6px;}.sig i:nth-child(3){height:8px;}.sig i:nth-child(4){height:10px;}
+.bat{width:20px;height:10px;border:1.2px solid #0F172A;border-radius:3px;position:relative;display:block;margin-left:2px;}
+.bat:after{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;right:4px;background:#0F172A;border-radius:1px;}
+.tabbar svg{display:block;}
+.nav{height:44px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;border-bottom:1px solid #EDF1F6;position:relative;background:#fff;}
+.nav .back{position:absolute;left:14px;font-size:15px;color:#334155;}
+.nav .act{position:absolute;right:14px;font-size:12px;color:#2563EB;font-weight:500;}
+.scroll{position:absolute;top:88px;left:0;right:0;bottom:56px;overflow:hidden;padding:10px 14px 4px;}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;border-top:1px solid #EDF1F6;display:flex;background:#fff;}
+.tabbar i{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-style:normal;font-size:10px;color:#94A3B8;}
+.tabbar i.on{color:#2563EB;font-weight:600;}
+.tabbar b{width:18px;height:18px;border:1.5px solid currentColor;border-radius:5px;display:none;}
+.card{border:1px solid #E5EAF1;border-radius:10px;padding:11px;margin-bottom:10px;background:#fff;}
+.row{display:flex;align-items:center;gap:8px;}
+.between{display:flex;align-items:center;justify-content:space-between;}
+.muted{color:#64748B;}
+.tiny{font-size:10px;}
+.sm{font-size:11px;}
+.mt4{margin-top:4px;}.mt6{margin-top:6px;}.mt8{margin-top:8px;}.mt10{margin-top:10px;}.mt12{margin-top:12px;}
+.b{font-weight:600;}
+.btn{display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;background:#2563EB;color:#fff;font-size:13px;font-weight:600;border:none;}
+.btn.ghost{background:#fff;color:#2563EB;border:1px solid #BFD3F8;font-weight:500;}
+.btn.gray{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0;font-weight:500;}
+.btn.sm{height:28px;font-size:11px;padding:0 10px;border-radius:6px;width:auto;}
+.chip{height:26px;padding:0 9px;border-radius:6px;border:1px solid #E2E8F0;display:inline-flex;align-items:center;font-size:11px;color:#334155;background:#fff;margin:0 6px 6px 0;}
+.chip.ok{border-color:#BFD3F8;color:#2563EB;background:#F5F8FF;}
+.chip.full{color:#B6C0CE;background:#F8FAFC;text-decoration:line-through;}
+.chip.sel{border-color:#2563EB;color:#fff;background:#2563EB;}
+.chip.warn{border-color:#FCD9A8;color:#B45309;background:#FFFBEB;}
+.tag{font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid #E2E8F0;color:#64748B;}
+.tag.blue{color:#2563EB;border-color:#BFD3F8;background:#F5F8FF;}
+.tag.red{color:#B91C1C;border-color:#FBCFCF;background:#FEF2F2;}
+.tag.green{color:#15803D;border-color:#BBE5C8;background:#F0FDF4;}
+.tag.amber{color:#B45309;border-color:#FCD9A8;background:#FFFBEB;}
+.ph{background:#F1F5F9;border:1px dashed #CBD5E1;border-radius:6px;color:#94A3B8;font-size:10px;display:flex;align-items:center;justify-content:center;}
+.input{height:34px;border:1px solid #E2E8F0;border-radius:8px;display:flex;align-items:center;padding:0 10px;color:#94A3B8;font-size:12px;background:#fff;}
+.divider{height:1px;background:#EDF1F6;margin:10px 0;}
+.radio{width:14px;height:14px;border:1.5px solid #CBD5E1;border-radius:50%;display:inline-block;flex:none;}
+.radio.on{border-color:#2563EB;border-width:4px;}
+.bar{position:absolute;left:0;bottom:0;width:375px;height:64px;border-top:1px solid #EDF1F6;background:#fff;display:flex;align-items:center;padding:0 14px;gap:10px;}
+</style></head><body>
+<div class="status"><span>9:41</span><span class="r">5G <span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"></span>100%</span></div>
+<div class="nav"><span class="back">‹ 返回</span>取消与申诉</div>
+<div class="scroll">
+<div class="card" style="background:#F8FAFC;">
+  <div class="b sm">图书馆 A301 研讨室</div>
+  <div class="tiny muted mt4">今天 14:00–15:30 · 预约号 ZY20261121000731</div>
+</div>
+
+<div class="b sm">取消原因</div>
+<div class="mt6">
+  <div class="row" style="height:34px;border-bottom:1px solid #F1F5F9;"><span class="radio on"></span><span class="sm">时间冲突，来不了</span></div>
+  <div class="row" style="height:34px;border-bottom:1px solid #F1F5F9;"><span class="radio"></span><span class="sm">身体不适</span></div>
+  <div class="row" style="height:34px;border-bottom:1px solid #F1F5F9;"><span class="radio"></span><span class="sm">场地设备有问题</span></div>
+  <div class="row" style="height:34px;"><span class="radio"></span><span class="sm">其他（必填说明）</span></div>
+</div>
+
+<div class="card mt10" style="border-color:#FCD9A8;background:#FFFBEB;">
+  <div class="tiny" style="color:#B45309;line-height:1.8;">
+    开始前 2 小时以上取消：不扣信用分，时段立即释放<br>
+    开始前 2 小时内取消：信用分 −2<br>
+    预约已开始：不可取消，未签到按爽约处理
+  </div>
+</div>
+<div class="row mt10" style="gap:10px;">
+  <span class="btn gray" style="flex:1;">暂不取消</span><span class="btn" style="flex:1;background:#DC2626;">确认取消</span>
+</div>
+
+<div class="divider" style="margin:10px 0;"></div>
+
+<div class="b sm">对「11-19 琴房 C102 爽约」提出申诉</div>
+<div class="input mt6" style="justify-content:space-between;">申诉类型：签到异常<span class="muted">▾</span></div>
+<div class="input mt8" style="height:58px;align-items:flex-start;padding-top:8px;line-height:1.6;">说明：当日 15:58 已到琴房，扫码提示「不在签到时间范围」，门禁记录可查……</div>
+<div class="row mt8" style="gap:8px;">
+  <div class="ph" style="width:64px;height:64px;">＋<br>凭证</div>
+  <div class="ph" style="width:64px;height:64px;">门禁<br>截图</div>
+  <div class="tiny muted" style="flex:1;line-height:1.7;">支持 jpg/png，单张 ≤ 5MB，最多 3 张</div>
+</div>
+<div class="row mt10" style="gap:10px;">
+  <span class="btn ghost" style="width:96px;">存草稿</span><span class="btn" style="flex:1;">提交申诉</span>
+</div>
+<div class="tiny muted mt6" style="text-align:center;">提交后 3 个工作日内由场地管理员处理，结果通过订阅消息通知</div>
+</div>
+
+<div class="tabbar"><i class=""><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2.5" y="2.5" width="5" height="5" rx="1.2"/><rect x="10.5" y="2.5" width="5" height="5" rx="1.2"/><rect x="2.5" y="10.5" width="5" height="5" rx="1.2"/><rect x="10.5" y="10.5" width="5" height="5" rx="1.2"/></svg>空档</i><i class="on"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4.5h12M3 9h12M3 13.5h7"/></svg>我的预约</i><i class=""><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M9 2.5l2 4.1 4.5.6-3.3 3.2.8 4.5L9 12.8l-4 2.1.8-4.5L2.5 7.2l4.5-.6z"/></svg>信用分</i><i class=""><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="6.2" r="2.8"/><path d="M3.4 15c0-2.7 2.5-4.4 5.6-4.4s5.6 1.7 5.6 4.4"/></svg>我的</i></div>
+</body></html>

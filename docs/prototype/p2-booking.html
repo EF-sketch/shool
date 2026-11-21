@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>确认预约</title><style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{color:#0F172A;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;}
+.mono{font-family:Consolas,"Courier New",monospace;}
+
+body{width:375px;height:812px;overflow:hidden;background:#fff;font-size:13px;position:relative;}
+.status{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px 6px;font-size:12px;font-weight:600;color:#0F172A;}
+.status .r{display:flex;gap:5px;align-items:center;font-size:11px;}
+.sig{display:flex;gap:2px;align-items:flex-end;height:10px;}
+.sig i{width:3px;background:#0F172A;border-radius:1px;display:block;}
+.sig i:nth-child(1){height:4px;}.sig i:nth-child(2){height:6px;}.sig i:nth-child(3){height:8px;}.sig i:nth-child(4){height:10px;}
+.bat{width:20px;height:10px;border:1.2px solid #0F172A;border-radius:3px;position:relative;display:block;margin-left:2px;}
+.bat:after{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;right:4px;background:#0F172A;border-radius:1px;}
+.tabbar svg{display:block;}
+.nav{height:44px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;border-bottom:1px solid #EDF1F6;position:relative;background:#fff;}
+.nav .back{position:absolute;left:14px;font-size:15px;color:#334155;}
+.nav .act{position:absolute;right:14px;font-size:12px;color:#2563EB;font-weight:500;}
+.scroll{position:absolute;top:88px;left:0;right:0;bottom:56px;overflow:hidden;padding:10px 14px 4px;}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;border-top:1px solid #EDF1F6;display:flex;background:#fff;}
+.tabbar i{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-style:normal;font-size:10px;color:#94A3B8;}
+.tabbar i.on{color:#2563EB;font-weight:600;}
+.tabbar b{width:18px;height:18px;border:1.5px solid currentColor;border-radius:5px;display:none;}
+.card{border:1px solid #E5EAF1;border-radius:10px;padding:11px;margin-bottom:10px;background:#fff;}
+.row{display:flex;align-items:center;gap:8px;}
+.between{display:flex;align-items:center;justify-content:space-between;}
+.muted{color:#64748B;}
+.tiny{font-size:10px;}
+.sm{font-size:11px;}
+.mt4{margin-top:4px;}.mt6{margin-top:6px;}.mt8{margin-top:8px;}.mt10{margin-top:10px;}.mt12{margin-top:12px;}
+.b{font-weight:600;}
+.btn{display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;background:#2563EB;color:#fff;font-size:13px;font-weight:600;border:none;}
+.btn.ghost{background:#fff;color:#2563EB;border:1px solid #BFD3F8;font-weight:500;}
+.btn.gray{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0;font-weight:500;}
+.btn.sm{height:28px;font-size:11px;padding:0 10px;border-radius:6px;width:auto;}
+.chip{height:26px;padding:0 9px;border-radius:6px;border:1px solid #E2E8F0;display:inline-flex;align-items:center;font-size:11px;color:#334155;background:#fff;margin:0 6px 6px 0;}
+.chip.ok{border-color:#BFD3F8;color:#2563EB;background:#F5F8FF;}
+.chip.full{color:#B6C0CE;background:#F8FAFC;text-decoration:line-through;}
+.chip.sel{border-color:#2563EB;color:#fff;background:#2563EB;}
+.chip.warn{border-color:#FCD9A8;color:#B45309;background:#FFFBEB;}
+.tag{font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid #E2E8F0;color:#64748B;}
+.tag.blue{color:#2563EB;border-color:#BFD3F8;background:#F5F8FF;}
+.tag.red{color:#B91C1C;border-color:#FBCFCF;background:#FEF2F2;}
+.tag.green{color:#15803D;border-color:#BBE5C8;background:#F0FDF4;}
+.tag.amber{color:#B45309;border-color:#FCD9A8;background:#FFFBEB;}
+.ph{background:#F1F5F9;border:1px dashed #CBD5E1;border-radius:6px;color:#94A3B8;font-size:10px;display:flex;align-items:center;justify-content:center;}
+.input{height:34px;border:1px solid #E2E8F0;border-radius:8px;display:flex;align-items:center;padding:0 10px;color:#94A3B8;font-size:12px;background:#fff;}
+.divider{height:1px;background:#EDF1F6;margin:10px 0;}
+.radio{width:14px;height:14px;border:1.5px solid #CBD5E1;border-radius:50%;display:inline-block;flex:none;}
+.radio.on{border-color:#2563EB;border-width:4px;}
+.bar{position:absolute;left:0;bottom:0;width:375px;height:64px;border-top:1px solid #EDF1F6;background:#fff;display:flex;align-items:center;padding:0 14px;gap:10px;}
+.scroll{bottom:74px;}</style></head><body>
+<div class="status"><span>9:41</span><span class="r">5G <span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"></span>100%</span></div>
+<div class="nav"><span class="back">‹ 返回</span>确认预约</div>
+<div class="scroll">
+<div class="card" style="background:#F8FAFC;">
+  <div class="b">图书馆 A301 研讨室</div>
+  <div class="tiny muted mt4">东校区图书馆 3 层 · 容纳 6 人 · 投屏 / 白板</div>
+</div>
+
+<div class="b sm">使用日期</div>
+<div class="row mt6" style="gap:6px;">
+  <span class="chip sel">11/21 今天</span><span class="chip">11/22 周六</span><span class="chip">11/23 周日</span>
+</div>
+
+<div class="b sm mt12">时段（30 分钟为一格）</div>
+<div class="row mt6" style="gap:0;">
+  <div style="flex:1;"><div class="tiny muted" style="margin-bottom:4px;">开始</div>
+    <div class="input" style="justify-content:space-between;color:#0F172A;">14:00 <span class="muted">▾</span></div></div>
+  <div style="width:18px;text-align:center;padding-top:22px;" class="muted">至</div>
+  <div style="flex:1;"><div class="tiny muted" style="margin-bottom:4px;">结束</div>
+    <div class="input" style="justify-content:space-between;color:#0F172A;">15:30 <span class="muted">▾</span></div></div>
+</div>
+<div class="tiny mt6" style="color:#B45309;">⚠ 10:00–11:00 已被预约，11:00 起需空出 30 分钟</div>
+
+<div class="card mt10" style="border-color:#BFD3F8;background:#F5F8FF;">
+  <div class="tiny" style="color:#2563EB;line-height:1.75;">
+    规则卡校验：时长 1 小时 30 分 ≤ 2 小时；起止均在 30 分钟网格；与相邻预约间隔 ≥ 30 分钟；日期在 7 个自然日内 —— 通过
+  </div>
+</div>
+
+<div class="between mt10"><span class="b sm">使用人数</span>
+  <div class="row" style="gap:10px;"><span class="btn gray sm" style="width:26px;padding:0;">−</span><b>2</b>
+  <span class="btn gray sm" style="width:26px;padding:0;">+</span></div></div>
+
+<div class="b sm mt10">用途（选填）</div>
+<div class="input mt6" style="justify-content:space-between;color:#334155;">小组讨论<span class="muted">▾</span></div>
+
+<div class="mt10" style="padding:9px 10px;background:#F8FAFC;border-radius:8px;line-height:1.8;">
+  <div class="tiny muted">· 开始前 15 分钟可签到，开始后 20 分钟未签到将自动释放</div>
+  <div class="tiny muted">· 开始前 2 小时以上取消不扣信用分</div>
+  <div class="tiny muted">· 累计 3 次爽约停权 14 天</div>
+</div>
+
+<div class="row mt10"><span class="radio on"></span><span class="tiny muted">我已阅读并同意《预约与信用规则》</span></div>
+</div>
+<div class="bar">
+  <div style="flex:1;line-height:1.5;"><div class="b sm">14:00–15:30 · 1.5 小时</div>
+    <div class="tiny muted">11-21 图书馆 A301</div></div>
+  <span class="btn" style="width:120px;">提交预约</span>
+</div>
+
+</body></html>

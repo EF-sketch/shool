@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>后台 · 利用率统计</title><style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{color:#0F172A;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;}
+.mono{font-family:Consolas,"Courier New",monospace;}
+
+body{width:1280px;height:800px;overflow:hidden;background:#F5F7FA;font-size:13px;display:flex;}
+.side{width:208px;background:#111C33;color:#C7D2E4;flex:none;display:flex;flex-direction:column;}
+.logo{height:56px;display:flex;align-items:center;gap:8px;padding:0 18px;border-bottom:1px solid #1E2C47;font-size:14px;font-weight:700;color:#fff;}
+.logo s{width:18px;height:18px;border:2px solid #4F8DF7;border-radius:5px;display:block;}
+.menu{padding:10px 0;font-size:13px;}
+.menu a{display:flex;align-items:center;gap:8px;height:38px;padding:0 18px;color:#A9B7CE;text-decoration:none;}
+.menu a.on{background:#1B2A45;color:#fff;font-weight:600;border-left:3px solid #4F8DF7;padding-left:15px;}
+.menu a em{width:6px;height:6px;background:#405577;border-radius:2px;display:block;font-style:normal;}
+.menu a.on em{background:#4F8DF7;}
+.side .foot{margin-top:auto;padding:14px 18px;font-size:11px;color:#5B6C87;border-top:1px solid #1E2C47;line-height:1.7;}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.top{height:56px;background:#fff;border-bottom:1px solid #E5EAF1;display:flex;align-items:center;padding:0 20px;gap:10px;flex:none;}
+.crumb{font-size:12px;color:#64748B;}
+.crumb b{color:#0F172A;font-weight:600;}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:#475569;}
+.avatar{width:26px;height:26px;border-radius:50%;background:#DCE7FB;color:#2563EB;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.content{flex:1;padding:16px 20px;overflow:hidden;}
+.panel{background:#fff;border:1px solid #E5EAF1;border-radius:8px;}
+.panel .hd{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid #EDF1F6;font-size:13px;font-weight:600;}
+.panel .bd{padding:14px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;font-weight:600;color:#475569;background:#F8FAFC;padding:9px 10px;border-bottom:1px solid #E5EAF1;white-space:nowrap;}
+td{padding:9px 10px;border-bottom:1px solid #F1F5F9;color:#1E293B;white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+.btn{height:30px;padding:0 14px;border-radius:6px;background:#2563EB;color:#fff;display:inline-flex;align-items:center;font-size:12px;font-weight:600;border:none;}
+.btn.ghost{background:#fff;color:#2563EB;border:1px solid #BFD3F8;}
+.btn.gray{background:#fff;color:#475569;border:1px solid #E2E8F0;font-weight:500;}
+.btn.xs{height:24px;padding:0 9px;font-size:11px;font-weight:500;border-radius:5px;}
+.tag{font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid #E2E8F0;color:#64748B;display:inline-block;}
+.tag.blue{color:#2563EB;border-color:#BFD3F8;background:#F5F8FF;}
+.tag.red{color:#B91C1C;border-color:#FBCFCF;background:#FEF2F2;}
+.tag.green{color:#15803D;border-color:#BBE5C8;background:#F0FDF4;}
+.tag.amber{color:#B45309;border-color:#FCD9A8;background:#FFFBEB;}
+.tag.gray{color:#64748B;background:#F8FAFC;}
+.kpi{display:flex;gap:12px;margin-bottom:14px;}
+.kpi div{flex:1;background:#fff;border:1px solid #E5EAF1;border-radius:8px;padding:12px 14px;}
+.kpi span{font-size:11px;color:#64748B;}
+.kpi b{display:block;font-size:22px;margin-top:6px;letter-spacing:-0.5px;}
+.kpi i{font-style:normal;font-size:11px;color:#15803D;}
+.filters{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:#475569;}
+.fld{height:30px;border:1px solid #E2E8F0;border-radius:6px;background:#fff;display:flex;align-items:center;padding:0 10px;color:#334155;gap:6px;}
+.ph{background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:6px;color:#94A3B8;font-size:11px;display:flex;align-items:center;justify-content:center;}
+.muted{color:#64748B;}
+table.wrap6 td:nth-child(6){white-space:normal;max-width:330px;line-height:1.5;}
+.fld{white-space:nowrap;}
+</style></head><body>
+<div class="side">
+  <div class="logo"><s></s>智约 · 管理后台</div>
+  <div class="menu"><a class=""><em></em>场地与时段</a><a class=""><em></em>预约审批</a><a class=""><em></em>用户与角色</a><a class=""><em></em>爽约名单</a><a class="on"><em></em>利用率统计</a><a class=""><em></em>操作日志</a></div>
+  <div class="foot">规则卡 第 __ 组<br>粒度30分 / 最长2h / 间隔30分</div>
+</div>
+<div class="main">
+  <div class="top">
+    <div class="crumb">管理后台 / <b>利用率统计</b></div>
+    <div class="right"><span class="tag gray">2026-11-21 周五</span><span>学院管理员</span><div class="avatar">管</div></div>
+  </div>
+  <div class="content">
+<div class="filters">
+  <div class="fld">时间范围：近 30 天 ▾</div>
+  <div class="fld">场地类型：全部 ▾</div>
+  <div class="fld">校区：东校区 ▾</div>
+  <span class="btn">查询</span><span class="btn gray">导出报表</span>
+  <span class="tiny muted" style="margin-left:auto;">口径：已占用时隙 ÷ 可开放时隙，不含维护窗口</span>
+</div>
+<div class="kpi">
+  <div><span>总预约量</span><b>1,284</b><i>环比 +12%</i></div>
+  <div><span>平均利用率</span><b>66%</b><i>目标 60%</i></div>
+  <div><span>爽约率</span><b>4.1%</b><i>环比 −0.8pt</i></div>
+  <div><span>高峰时段</span><b>14:00–16:00</b><i>利用率 95%</i></div>
+</div>
+<div style="display:flex;gap:14px;height:300px;">
+  <div class="panel" style="flex:1;display:flex;flex-direction:column;">
+    <div class="hd">各场地利用率</div>
+    <div class="bd" style="flex:1;display:flex;flex-direction:column;">
+      <div style="display:flex;gap:10px;height:196px;align-items:flex-end;padding-bottom:0;"><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;"><div style="font-size:11px;color:#2563EB;font-weight:600;margin-bottom:4px;">78%</div><div style="width:56%;height:60%;background:linear-gradient(180deg,#60A5FA,#2563EB);border-radius:4px 4px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;"><div style="font-size:11px;color:#2563EB;font-weight:600;margin-bottom:4px;">91%</div><div style="width:56%;height:70%;background:linear-gradient(180deg,#60A5FA,#2563EB);border-radius:4px 4px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;"><div style="font-size:11px;color:#2563EB;font-weight:600;margin-bottom:4px;">54%</div><div style="width:56%;height:42%;background:linear-gradient(180deg,#60A5FA,#2563EB);border-radius:4px 4px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;"><div style="font-size:11px;color:#2563EB;font-weight:600;margin-bottom:4px;">66%</div><div style="width:56%;height:51%;background:linear-gradient(180deg,#60A5FA,#2563EB);border-radius:4px 4px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;"><div style="font-size:11px;color:#2563EB;font-weight:600;margin-bottom:4px;">43%</div><div style="width:56%;height:33%;background:linear-gradient(180deg,#60A5FA,#2563EB);border-radius:4px 4px 0 0;"></div></div></div>
+      <div style="display:flex;border-top:1px solid #E5EAF1;"><div style="flex:1;text-align:center;font-size:10px;color:#64748B;line-height:1.4;padding-top:6px;">图书馆<br>A301</div><div style="flex:1;text-align:center;font-size:10px;color:#64748B;line-height:1.4;padding-top:6px;">图书馆<br>A302</div><div style="flex:1;text-align:center;font-size:10px;color:#64748B;line-height:1.4;padding-top:6px;">活动中心<br>B205</div><div style="flex:1;text-align:center;font-size:10px;color:#64748B;line-height:1.4;padding-top:6px;">体育馆<br>3<br>号场</div><div style="flex:1;text-align:center;font-size:10px;color:#64748B;line-height:1.4;padding-top:6px;">艺术楼<br>C102</div></div>
+    </div>
+  </div>
+  <div class="panel" style="flex:1;display:flex;flex-direction:column;">
+    <div class="hd">时段热度（08:00–22:00，按 30 分钟聚合）</div>
+    <div class="bd" style="flex:1;display:flex;flex-direction:column;">
+      <div style="display:flex;gap:4px;height:196px;align-items:flex-end;"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:8%;background:#DBEAFE;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:14%;background:#DBEAFE;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:22%;background:#DBEAFE;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:38%;background:#93C5FD;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:52%;background:#93C5FD;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:46%;background:#93C5FD;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:34%;background:#93C5FD;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:41%;background:#93C5FD;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:58%;background:#93C5FD;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:72%;background:#2563EB;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:88%;background:#2563EB;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:95%;background:#2563EB;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:84%;background:#2563EB;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:61%;background:#2563EB;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:43%;background:#93C5FD;border-radius:3px 3px 0 0;"></div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;"><div style="width:70%;height:26%;background:#DBEAFE;border-radius:3px 3px 0 0;"></div></div></div>
+      <div class="tiny muted mt8" style="display:flex;justify-content:space-between;">
+        <span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>22:00</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="panel" style="margin-top:14px;">
+  <div class="hd">场地明细</div>
+  <div class="bd" style="padding:0 14px;">
+    <table>
+      <tr><th>场地</th><th>可开放时隙</th><th>已约时隙</th><th>利用率</th><th>爽约次数</th><th>平均时长</th></tr>
+      <tr><td>图书馆 A301 研讨室</td><td>868</td><td>677</td><td>78%</td><td>4</td><td>1.7 h</td></tr>
+      <tr><td>图书馆 A302 自习位</td><td>1,736</td><td>1,580</td><td>91%</td><td>9</td><td>2.0 h</td></tr>
+      <tr><td>学生活动中心 B205</td><td>868</td><td>469</td><td>54%</td><td>6</td><td>1.4 h</td></tr>
+      <tr><td>体育馆 3 号球场</td><td>868</td><td>573</td><td>66%</td><td>11</td><td>1.5 h</td></tr>
+      <tr><td>艺术楼 C102 琴房</td><td>504</td><td>217</td><td>43%</td><td>7</td><td>1.0 h</td></tr>
+    </table>
+  </div>
+</div>
+</div>
+</div>
+</body></html>

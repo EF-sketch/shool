@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>后台 · 预约审批</title><style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{color:#0F172A;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;}
+.mono{font-family:Consolas,"Courier New",monospace;}
+
+body{width:1280px;height:800px;overflow:hidden;background:#F5F7FA;font-size:13px;display:flex;}
+.side{width:208px;background:#111C33;color:#C7D2E4;flex:none;display:flex;flex-direction:column;}
+.logo{height:56px;display:flex;align-items:center;gap:8px;padding:0 18px;border-bottom:1px solid #1E2C47;font-size:14px;font-weight:700;color:#fff;}
+.logo s{width:18px;height:18px;border:2px solid #4F8DF7;border-radius:5px;display:block;}
+.menu{padding:10px 0;font-size:13px;}
+.menu a{display:flex;align-items:center;gap:8px;height:38px;padding:0 18px;color:#A9B7CE;text-decoration:none;}
+.menu a.on{background:#1B2A45;color:#fff;font-weight:600;border-left:3px solid #4F8DF7;padding-left:15px;}
+.menu a em{width:6px;height:6px;background:#405577;border-radius:2px;display:block;font-style:normal;}
+.menu a.on em{background:#4F8DF7;}
+.side .foot{margin-top:auto;padding:14px 18px;font-size:11px;color:#5B6C87;border-top:1px solid #1E2C47;line-height:1.7;}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.top{height:56px;background:#fff;border-bottom:1px solid #E5EAF1;display:flex;align-items:center;padding:0 20px;gap:10px;flex:none;}
+.crumb{font-size:12px;color:#64748B;}
+.crumb b{color:#0F172A;font-weight:600;}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:#475569;}
+.avatar{width:26px;height:26px;border-radius:50%;background:#DCE7FB;color:#2563EB;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.content{flex:1;padding:16px 20px;overflow:hidden;}
+.panel{background:#fff;border:1px solid #E5EAF1;border-radius:8px;}
+.panel .hd{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid #EDF1F6;font-size:13px;font-weight:600;}
+.panel .bd{padding:14px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;font-weight:600;color:#475569;background:#F8FAFC;padding:9px 10px;border-bottom:1px solid #E5EAF1;white-space:nowrap;}
+td{padding:9px 10px;border-bottom:1px solid #F1F5F9;color:#1E293B;white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+.btn{height:30px;padding:0 14px;border-radius:6px;background:#2563EB;color:#fff;display:inline-flex;align-items:center;font-size:12px;font-weight:600;border:none;}
+.btn.ghost{background:#fff;color:#2563EB;border:1px solid #BFD3F8;}
+.btn.gray{background:#fff;color:#475569;border:1px solid #E2E8F0;font-weight:500;}
+.btn.xs{height:24px;padding:0 9px;font-size:11px;font-weight:500;border-radius:5px;}
+.tag{font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid #E2E8F0;color:#64748B;display:inline-block;}
+.tag.blue{color:#2563EB;border-color:#BFD3F8;background:#F5F8FF;}
+.tag.red{color:#B91C1C;border-color:#FBCFCF;background:#FEF2F2;}
+.tag.green{color:#15803D;border-color:#BBE5C8;background:#F0FDF4;}
+.tag.amber{color:#B45309;border-color:#FCD9A8;background:#FFFBEB;}
+.tag.gray{color:#64748B;background:#F8FAFC;}
+.kpi{display:flex;gap:12px;margin-bottom:14px;}
+.kpi div{flex:1;background:#fff;border:1px solid #E5EAF1;border-radius:8px;padding:12px 14px;}
+.kpi span{font-size:11px;color:#64748B;}
+.kpi b{display:block;font-size:22px;margin-top:6px;letter-spacing:-0.5px;}
+.kpi i{font-style:normal;font-size:11px;color:#15803D;}
+.filters{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:#475569;}
+.fld{height:30px;border:1px solid #E2E8F0;border-radius:6px;background:#fff;display:flex;align-items:center;padding:0 10px;color:#334155;gap:6px;}
+.ph{background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:6px;color:#94A3B8;font-size:11px;display:flex;align-items:center;justify-content:center;}
+.muted{color:#64748B;}
+table.wrap6 td:nth-child(6){white-space:normal;max-width:330px;line-height:1.5;}
+.fld{white-space:nowrap;}
+</style></head><body>
+<div class="side">
+  <div class="logo"><s></s>智约 · 管理后台</div>
+  <div class="menu"><a class=""><em></em>场地与时段</a><a class="on"><em></em>预约审批</a><a class=""><em></em>用户与角色</a><a class=""><em></em>爽约名单</a><a class=""><em></em>利用率统计</a><a class=""><em></em>操作日志</a></div>
+  <div class="foot">规则卡 第 __ 组<br>粒度30分 / 最长2h / 间隔30分</div>
+</div>
+<div class="main">
+  <div class="top">
+    <div class="crumb">管理后台 / <b>预约审批</b></div>
+    <div class="right"><span class="tag gray">2026-11-21 周五</span><span>学院管理员</span><div class="avatar">管</div></div>
+  </div>
+  <div class="content">
+<div class="kpi">
+  <div><span>待审批</span><b>6</b><i>超 24 小时未处理将提醒</i></div>
+  <div><span>今日通过</span><b>18</b><i>平均处理 12 分钟</i></div>
+  <div><span>今日驳回</span><b>3</b><i>多为事由不明</i></div>
+  <div><span>申诉待处理</span><b>2</b><i>承诺 3 个工作日</i></div>
+</div>
+<div class="panel">
+  <div class="hd">待审批预约
+    <span><span class="btn ghost" style="margin-right:8px;">导出 CSV</span><span class="btn">批量通过</span></span></div>
+  <div class="bd">
+    <div class="filters">
+      <div class="fld">状态：待审批 ▾</div>
+      <div class="fld">场地：全部 ▾</div>
+      <div class="fld">2026-11-21 ～ 2026-11-27</div>
+      <div class="fld">申请人：学号 / 姓名</div>
+      <span class="btn gray">查询</span>
+      <span class="btn gray">重置</span>
+    </div>
+    <table>
+      <tr><th style="width:28px;">☐</th><th>预约号</th><th>申请人</th><th>场地</th><th>时段</th><th>时长</th><th>事由</th><th>状态</th><th>操作</th></tr>
+      <tr><td>☐</td><td class="mono">ZY…0731</td><td>李×× / 2024250×××××</td><td>图书馆 A301</td><td>11-21 14:00–15:30</td><td>1.5 h</td><td>小组讨论</td><td><span class="tag blue">待审批</span></td><td><span class="btn xs">通过</span> <span class="btn xs gray">驳回</span></td></tr>
+      <tr><td>☐</td><td class="mono">ZY…0742</td><td>王×× / 2024250×××××</td><td>活动中心 B205</td><td>11-22 09:00–11:00</td><td>2.0 h</td><td>项目评审</td><td><span class="tag blue">待审批</span></td><td><span class="btn xs">通过</span> <span class="btn xs gray">驳回</span></td></tr>
+      <tr><td>☐</td><td class="mono">ZY…0749</td><td>陈×× / 2024250×××××</td><td>体育馆 3 号场</td><td>11-22 19:00–20:30</td><td>1.5 h</td><td>班级活动</td><td><span class="tag amber">申诉复核</span></td><td><span class="btn xs">处理</span></td></tr>
+      <tr><td>☐</td><td class="mono">ZY…0755</td><td>赵×× / 2024250×××××</td><td>艺术楼 C102</td><td>11-23 15:00–16:00</td><td>1.0 h</td><td>练琴</td><td><span class="tag blue">待审批</span></td><td><span class="btn xs">通过</span> <span class="btn xs gray">驳回</span></td></tr>
+      <tr><td>☐</td><td class="mono">ZY…0761</td><td>周×× / 2024250×××××</td><td>图书馆 A302</td><td>11-23 20:00–21:30</td><td>1.5 h</td><td>社团招新</td><td><span class="tag blue">待审批</span></td><td><span class="btn xs">通过</span> <span class="btn xs gray">驳回</span></td></tr>
+    </table>
+    <div class="between mt4" style="margin-top:12px;" >
+      <span class="tiny muted">共 6 条 · 每页 20 条</span>
+      <span class="tiny muted">‹ 1 2 3 › 尾页</span>
+    </div>
+  </div>
+</div>
+<div class="panel" style="margin-top:14px;">
+  <div class="hd">审批规则提示</div>
+  <div class="bd tiny muted" style="line-height:1.9;">
+    审批不改变规则卡判定：时段冲突、超时长、超窗口在提交时已被拒绝，不会进入待审批队列；<br>
+    审批只处理「事由、特殊用途、跨场地活动」等人工判断项，通过即置为 PENDING 并锁定时段。
+  </div>
+</div>
+</div>
+</div>
+</body></html>

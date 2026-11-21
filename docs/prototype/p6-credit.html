@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>信用分</title><style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{color:#0F172A;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;}
+.mono{font-family:Consolas,"Courier New",monospace;}
+
+body{width:375px;height:812px;overflow:hidden;background:#fff;font-size:13px;position:relative;}
+.status{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px 6px;font-size:12px;font-weight:600;color:#0F172A;}
+.status .r{display:flex;gap:5px;align-items:center;font-size:11px;}
+.sig{display:flex;gap:2px;align-items:flex-end;height:10px;}
+.sig i{width:3px;background:#0F172A;border-radius:1px;display:block;}
+.sig i:nth-child(1){height:4px;}.sig i:nth-child(2){height:6px;}.sig i:nth-child(3){height:8px;}.sig i:nth-child(4){height:10px;}
+.bat{width:20px;height:10px;border:1.2px solid #0F172A;border-radius:3px;position:relative;display:block;margin-left:2px;}
+.bat:after{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;right:4px;background:#0F172A;border-radius:1px;}
+.tabbar svg{display:block;}
+.nav{height:44px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;border-bottom:1px solid #EDF1F6;position:relative;background:#fff;}
+.nav .back{position:absolute;left:14px;font-size:15px;color:#334155;}
+.nav .act{position:absolute;right:14px;font-size:12px;color:#2563EB;font-weight:500;}
+.scroll{position:absolute;top:88px;left:0;right:0;bottom:56px;overflow:hidden;padding:10px 14px 4px;}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;border-top:1px solid #EDF1F6;display:flex;background:#fff;}
+.tabbar i{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-style:normal;font-size:10px;color:#94A3B8;}
+.tabbar i.on{color:#2563EB;font-weight:600;}
+.tabbar b{width:18px;height:18px;border:1.5px solid currentColor;border-radius:5px;display:none;}
+.card{border:1px solid #E5EAF1;border-radius:10px;padding:11px;margin-bottom:10px;background:#fff;}
+.row{display:flex;align-items:center;gap:8px;}
+.between{display:flex;align-items:center;justify-content:space-between;}
+.muted{color:#64748B;}
+.tiny{font-size:10px;}
+.sm{font-size:11px;}
+.mt4{margin-top:4px;}.mt6{margin-top:6px;}.mt8{margin-top:8px;}.mt10{margin-top:10px;}.mt12{margin-top:12px;}
+.b{font-weight:600;}
+.btn{display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;background:#2563EB;color:#fff;font-size:13px;font-weight:600;border:none;}
+.btn.ghost{background:#fff;color:#2563EB;border:1px solid #BFD3F8;font-weight:500;}
+.btn.gray{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0;font-weight:500;}
+.btn.sm{height:28px;font-size:11px;padding:0 10px;border-radius:6px;width:auto;}
+.chip{height:26px;padding:0 9px;border-radius:6px;border:1px solid #E2E8F0;display:inline-flex;align-items:center;font-size:11px;color:#334155;background:#fff;margin:0 6px 6px 0;}
+.chip.ok{border-color:#BFD3F8;color:#2563EB;background:#F5F8FF;}
+.chip.full{color:#B6C0CE;background:#F8FAFC;text-decoration:line-through;}
+.chip.sel{border-color:#2563EB;color:#fff;background:#2563EB;}
+.chip.warn{border-color:#FCD9A8;color:#B45309;background:#FFFBEB;}
+.tag{font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid #E2E8F0;color:#64748B;}
+.tag.blue{color:#2563EB;border-color:#BFD3F8;background:#F5F8FF;}
+.tag.red{color:#B91C1C;border-color:#FBCFCF;background:#FEF2F2;}
+.tag.green{color:#15803D;border-color:#BBE5C8;background:#F0FDF4;}
+.tag.amber{color:#B45309;border-color:#FCD9A8;background:#FFFBEB;}
+.ph{background:#F1F5F9;border:1px dashed #CBD5E1;border-radius:6px;color:#94A3B8;font-size:10px;display:flex;align-items:center;justify-content:center;}
+.input{height:34px;border:1px solid #E2E8F0;border-radius:8px;display:flex;align-items:center;padding:0 10px;color:#94A3B8;font-size:12px;background:#fff;}
+.divider{height:1px;background:#EDF1F6;margin:10px 0;}
+.radio{width:14px;height:14px;border:1.5px solid #CBD5E1;border-radius:50%;display:inline-block;flex:none;}
+.radio.on{border-color:#2563EB;border-width:4px;}
+.bar{position:absolute;left:0;bottom:0;width:375px;height:64px;border-top:1px solid #EDF1F6;background:#fff;display:flex;align-items:center;padding:0 14px;gap:10px;}
+</style></head><body>
+<div class="status"><span>9:41</span><span class="r">5G <span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"></span>100%</span></div>
+<div class="nav"><span class="back">‹ 返回</span>信用分</div>
+<div class="scroll">
+<div class="card" style="text-align:center;padding:16px 11px;">
+  <div style="width:104px;height:104px;border-radius:50%;border:7px solid #2563EB;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+    <b style="font-size:30px;line-height:1.1;">89</b><span class="tiny muted">信用分</span>
+  </div>
+  <div class="mt8"><span class="tag green">良好</span></div>
+  <div class="tiny muted mt6">再得 11 分达到「优秀」，可优先预约热门时段</div>
+</div>
+
+<div class="card" style="border-color:#FCD9A8;background:#FFFBEB;">
+  <div class="between"><span class="b sm" style="color:#B45309;">爽约风险提示</span><span class="tag amber">未停权</span></div>
+  <div class="tiny mt4" style="color:#B45309;line-height:1.8;">
+    近 30 个自然日已爽约 1 次，再爽约 2 次将停权 14 天；<br>停权期间不能新建预约，已有预约仍可取消与查看。
+  </div>
+</div>
+
+<div class="between mt10"><span class="b sm">信用记录</span><span class="tiny muted">近 30 天 ▾</span></div>
+
+<div class="card mt6" style="padding:10px 11px;">
+  <div class="between"><div><div class="sm">未签到自动释放</div><div class="tiny muted mt4">11-19 16:00 琴房 C102</div></div>
+    <b style="color:#B91C1C;">−10</b></div>
+</div>
+<div class="card" style="padding:10px 11px;">
+  <div class="between"><div><div class="sm">正常完成预约</div><div class="tiny muted mt4">11-18 09:00 图书馆 A302</div></div>
+    <b style="color:#15803D;">+1</b></div>
+</div>
+<div class="card" style="padding:10px 11px;">
+  <div class="between"><div><div class="sm">临期取消（开始前 2 小时内）</div><div class="tiny muted mt4">11-05 19:00 体育馆 3 号球场</div></div>
+    <b style="color:#B45309;">−2</b></div>
+</div>
+
+<div class="card" style="background:#F8FAFC;">
+  <div class="tiny muted" style="line-height:1.9;">
+    初始 100 分 · 爽约 −10 · 临期取消 −2 · 正常完成 +1（上限 100）<br>
+    申诉成功由管理员撤销并回滚扣分<br>
+    累计 3 次爽约（滚动 30 个自然日）停权 14 天，到期自动解除
+  </div>
+</div>
+</div>
+
+<div class="tabbar"><i class=""><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2.5" y="2.5" width="5" height="5" rx="1.2"/><rect x="10.5" y="2.5" width="5" height="5" rx="1.2"/><rect x="2.5" y="10.5" width="5" height="5" rx="1.2"/><rect x="10.5" y="10.5" width="5" height="5" rx="1.2"/></svg>空档</i><i class=""><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4.5h12M3 9h12M3 13.5h7"/></svg>我的预约</i><i class="on"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M9 2.5l2 4.1 4.5.6-3.3 3.2.8 4.5L9 12.8l-4 2.1.8-4.5L2.5 7.2l4.5-.6z"/></svg>信用分</i><i class=""><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="6.2" r="2.8"/><path d="M3.4 15c0-2.7 2.5-4.4 5.6-4.4s5.6 1.7 5.6 4.4"/></svg>我的</i></div>
+</body></html>

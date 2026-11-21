@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>后台 · 用户与角色</title><style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{color:#0F172A;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;}
+.mono{font-family:Consolas,"Courier New",monospace;}
+
+body{width:1280px;height:800px;overflow:hidden;background:#F5F7FA;font-size:13px;display:flex;}
+.side{width:208px;background:#111C33;color:#C7D2E4;flex:none;display:flex;flex-direction:column;}
+.logo{height:56px;display:flex;align-items:center;gap:8px;padding:0 18px;border-bottom:1px solid #1E2C47;font-size:14px;font-weight:700;color:#fff;}
+.logo s{width:18px;height:18px;border:2px solid #4F8DF7;border-radius:5px;display:block;}
+.menu{padding:10px 0;font-size:13px;}
+.menu a{display:flex;align-items:center;gap:8px;height:38px;padding:0 18px;color:#A9B7CE;text-decoration:none;}
+.menu a.on{background:#1B2A45;color:#fff;font-weight:600;border-left:3px solid #4F8DF7;padding-left:15px;}
+.menu a em{width:6px;height:6px;background:#405577;border-radius:2px;display:block;font-style:normal;}
+.menu a.on em{background:#4F8DF7;}
+.side .foot{margin-top:auto;padding:14px 18px;font-size:11px;color:#5B6C87;border-top:1px solid #1E2C47;line-height:1.7;}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.top{height:56px;background:#fff;border-bottom:1px solid #E5EAF1;display:flex;align-items:center;padding:0 20px;gap:10px;flex:none;}
+.crumb{font-size:12px;color:#64748B;}
+.crumb b{color:#0F172A;font-weight:600;}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:#475569;}
+.avatar{width:26px;height:26px;border-radius:50%;background:#DCE7FB;color:#2563EB;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.content{flex:1;padding:16px 20px;overflow:hidden;}
+.panel{background:#fff;border:1px solid #E5EAF1;border-radius:8px;}
+.panel .hd{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid #EDF1F6;font-size:13px;font-weight:600;}
+.panel .bd{padding:14px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;font-weight:600;color:#475569;background:#F8FAFC;padding:9px 10px;border-bottom:1px solid #E5EAF1;white-space:nowrap;}
+td{padding:9px 10px;border-bottom:1px solid #F1F5F9;color:#1E293B;white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+.btn{height:30px;padding:0 14px;border-radius:6px;background:#2563EB;color:#fff;display:inline-flex;align-items:center;font-size:12px;font-weight:600;border:none;}
+.btn.ghost{background:#fff;color:#2563EB;border:1px solid #BFD3F8;}
+.btn.gray{background:#fff;color:#475569;border:1px solid #E2E8F0;font-weight:500;}
+.btn.xs{height:24px;padding:0 9px;font-size:11px;font-weight:500;border-radius:5px;}
+.tag{font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid #E2E8F0;color:#64748B;display:inline-block;}
+.tag.blue{color:#2563EB;border-color:#BFD3F8;background:#F5F8FF;}
+.tag.red{color:#B91C1C;border-color:#FBCFCF;background:#FEF2F2;}
+.tag.green{color:#15803D;border-color:#BBE5C8;background:#F0FDF4;}
+.tag.amber{color:#B45309;border-color:#FCD9A8;background:#FFFBEB;}
+.tag.gray{color:#64748B;background:#F8FAFC;}
+.kpi{display:flex;gap:12px;margin-bottom:14px;}
+.kpi div{flex:1;background:#fff;border:1px solid #E5EAF1;border-radius:8px;padding:12px 14px;}
+.kpi span{font-size:11px;color:#64748B;}
+.kpi b{display:block;font-size:22px;margin-top:6px;letter-spacing:-0.5px;}
+.kpi i{font-style:normal;font-size:11px;color:#15803D;}
+.filters{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:#475569;}
+.fld{height:30px;border:1px solid #E2E8F0;border-radius:6px;background:#fff;display:flex;align-items:center;padding:0 10px;color:#334155;gap:6px;}
+.ph{background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:6px;color:#94A3B8;font-size:11px;display:flex;align-items:center;justify-content:center;}
+.muted{color:#64748B;}
+table.wrap6 td:nth-child(6){white-space:normal;max-width:330px;line-height:1.5;}
+.fld{white-space:nowrap;}
+</style></head><body>
+<div class="side">
+  <div class="logo"><s></s>智约 · 管理后台</div>
+  <div class="menu"><a class=""><em></em>场地与时段</a><a class=""><em></em>预约审批</a><a class="on"><em></em>用户与角色</a><a class=""><em></em>爽约名单</a><a class=""><em></em>利用率统计</a><a class=""><em></em>操作日志</a></div>
+  <div class="foot">规则卡 第 __ 组<br>粒度30分 / 最长2h / 间隔30分</div>
+</div>
+<div class="main">
+  <div class="top">
+    <div class="crumb">管理后台 / <b>用户与角色</b></div>
+    <div class="right"><span class="tag gray">2026-11-21 周五</span><span>学院管理员</span><div class="avatar">管</div></div>
+  </div>
+  <div class="content">
+<div style="display:flex;gap:14px;height:100%;">
+  <div class="panel" style="width:240px;flex:none;">
+    <div class="hd">角色<span class="tag gray">3 个</span></div>
+    <div class="bd" style="padding:0;">
+      <div style="padding:11px 14px;border-bottom:1px solid #EDF1F6;background:#F5F8FF;border-left:3px solid #2563EB;">
+        <div class="between"><span class="b">学生</span><span class="tag blue">1204</span></div>
+        <div class="tiny muted mt4">预约 / 签到 / 取消 / 申诉 / 查本人信用</div>
+      </div>
+      <div style="padding:11px 14px;border-bottom:1px solid #EDF1F6;">
+        <div class="between"><span class="b">场地管理员</span><span class="tag gray">8</span></div>
+        <div class="tiny muted mt4">本场地时段 / 审批 / 爽约处理</div>
+      </div>
+      <div style="padding:11px 14px;">
+        <div class="between"><span class="b">学院管理员</span><span class="tag gray">2</span></div>
+        <div class="tiny muted mt4">账号角色 / 统计口径 / 全院数据</div>
+      </div>
+    </div>
+    <div class="bd" style="border-top:1px solid #EDF1F6;">
+      <div class="b sm" style="margin-bottom:8px;">权限边界</div>
+      <div class="tiny muted" style="line-height:1.9;">
+        场地管理员只能管理已绑定场地；<br>
+        手机号按角色脱敏，学生不可见他人手机号；<br>
+        角色变更需二次确认并写操作日志。
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="flex:1;">
+    <div class="hd">用户列表
+      <span><span class="btn ghost" style="margin-right:8px;">批量导入</span><span class="btn">＋ 新增用户</span></span></div>
+    <div class="bd">
+      <div class="filters">
+        <div class="fld">角色：全部 ▾</div>
+        <div class="fld">状态：全部 ▾</div>
+        <div class="fld" style="width:200px;">学号 / 姓名</div>
+        <span class="btn gray">查询</span>
+      </div>
+      <table>
+        <tr><th>姓名</th><th>学号</th><th>角色</th><th>绑定场地</th><th>手机号</th><th>信用分</th><th>账号状态</th><th>操作</th></tr>
+        <tr><td>李××</td><td class="mono">2024250×××××</td><td><span class="tag gray">学生</span></td><td>—</td><td class="mono">138****6612</td><td>92</td><td><span class="tag green">正常</span></td><td><span class="btn xs gray">重置密码</span></td></tr>
+        <tr><td>王××</td><td class="mono">2024250×××××</td><td><span class="tag gray">学生</span></td><td>—</td><td class="mono">139****2043</td><td>68</td><td><span class="tag red">停权至 12-03</span></td><td><span class="btn xs gray">解除停权</span></td></tr>
+        <tr><td>陈××</td><td class="mono">2024250×××××</td><td><span class="tag blue">场地管理员</span></td><td>图书馆 A301 / A302</td><td class="mono">137****8890</td><td>—</td><td><span class="tag green">正常</span></td><td><span class="btn xs gray">调整范围</span></td></tr>
+        <tr><td>赵××</td><td class="mono">2024250×××××</td><td><span class="tag blue">场地管理员</span></td><td>体育馆 3 号场</td><td class="mono">136****1177</td><td>—</td><td><span class="tag green">正常</span></td><td><span class="btn xs gray">调整范围</span></td></tr>
+        <tr><td>周××</td><td class="mono">2024250×××××</td><td><span class="tag amber">学院管理员</span></td><td>全院</td><td class="mono">135****0321</td><td>—</td><td><span class="tag green">正常</span></td><td><span class="btn xs gray">查看日志</span></td></tr>
+        <tr><td>孙××</td><td class="mono">2024250×××××</td><td><span class="tag gray">学生</span></td><td>—</td><td class="mono">133****7714</td><td>70</td><td><span class="tag red">停权至 12-01</span></td><td><span class="btn xs gray">解除停权</span></td></tr>
+        <tr><td>吴××</td><td class="mono">2024250×××××</td><td><span class="tag gray">学生</span></td><td>—</td><td class="mono">188****3092</td><td>80</td><td><span class="tag green">正常</span></td><td><span class="btn xs gray">重置密码</span></td></tr>
+        <tr><td>冯××</td><td class="mono">2024250×××××</td><td><span class="tag gray">学生</span></td><td>—</td><td class="mono">159****4408</td><td>79</td><td><span class="tag green">正常</span></td><td><span class="btn xs gray">重置密码</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+</body></html>

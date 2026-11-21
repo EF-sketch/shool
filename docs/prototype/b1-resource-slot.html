@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>后台 · 场地与时段</title><style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{color:#0F172A;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;}
+.mono{font-family:Consolas,"Courier New",monospace;}
+
+body{width:1280px;height:800px;overflow:hidden;background:#F5F7FA;font-size:13px;display:flex;}
+.side{width:208px;background:#111C33;color:#C7D2E4;flex:none;display:flex;flex-direction:column;}
+.logo{height:56px;display:flex;align-items:center;gap:8px;padding:0 18px;border-bottom:1px solid #1E2C47;font-size:14px;font-weight:700;color:#fff;}
+.logo s{width:18px;height:18px;border:2px solid #4F8DF7;border-radius:5px;display:block;}
+.menu{padding:10px 0;font-size:13px;}
+.menu a{display:flex;align-items:center;gap:8px;height:38px;padding:0 18px;color:#A9B7CE;text-decoration:none;}
+.menu a.on{background:#1B2A45;color:#fff;font-weight:600;border-left:3px solid #4F8DF7;padding-left:15px;}
+.menu a em{width:6px;height:6px;background:#405577;border-radius:2px;display:block;font-style:normal;}
+.menu a.on em{background:#4F8DF7;}
+.side .foot{margin-top:auto;padding:14px 18px;font-size:11px;color:#5B6C87;border-top:1px solid #1E2C47;line-height:1.7;}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.top{height:56px;background:#fff;border-bottom:1px solid #E5EAF1;display:flex;align-items:center;padding:0 20px;gap:10px;flex:none;}
+.crumb{font-size:12px;color:#64748B;}
+.crumb b{color:#0F172A;font-weight:600;}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:#475569;}
+.avatar{width:26px;height:26px;border-radius:50%;background:#DCE7FB;color:#2563EB;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.content{flex:1;padding:16px 20px;overflow:hidden;}
+.panel{background:#fff;border:1px solid #E5EAF1;border-radius:8px;}
+.panel .hd{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid #EDF1F6;font-size:13px;font-weight:600;}
+.panel .bd{padding:14px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;font-weight:600;color:#475569;background:#F8FAFC;padding:9px 10px;border-bottom:1px solid #E5EAF1;white-space:nowrap;}
+td{padding:9px 10px;border-bottom:1px solid #F1F5F9;color:#1E293B;white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+.btn{height:30px;padding:0 14px;border-radius:6px;background:#2563EB;color:#fff;display:inline-flex;align-items:center;font-size:12px;font-weight:600;border:none;}
+.btn.ghost{background:#fff;color:#2563EB;border:1px solid #BFD3F8;}
+.btn.gray{background:#fff;color:#475569;border:1px solid #E2E8F0;font-weight:500;}
+.btn.xs{height:24px;padding:0 9px;font-size:11px;font-weight:500;border-radius:5px;}
+.tag{font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid #E2E8F0;color:#64748B;display:inline-block;}
+.tag.blue{color:#2563EB;border-color:#BFD3F8;background:#F5F8FF;}
+.tag.red{color:#B91C1C;border-color:#FBCFCF;background:#FEF2F2;}
+.tag.green{color:#15803D;border-color:#BBE5C8;background:#F0FDF4;}
+.tag.amber{color:#B45309;border-color:#FCD9A8;background:#FFFBEB;}
+.tag.gray{color:#64748B;background:#F8FAFC;}
+.kpi{display:flex;gap:12px;margin-bottom:14px;}
+.kpi div{flex:1;background:#fff;border:1px solid #E5EAF1;border-radius:8px;padding:12px 14px;}
+.kpi span{font-size:11px;color:#64748B;}
+.kpi b{display:block;font-size:22px;margin-top:6px;letter-spacing:-0.5px;}
+.kpi i{font-style:normal;font-size:11px;color:#15803D;}
+.filters{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:#475569;}
+.fld{height:30px;border:1px solid #E2E8F0;border-radius:6px;background:#fff;display:flex;align-items:center;padding:0 10px;color:#334155;gap:6px;}
+.ph{background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:6px;color:#94A3B8;font-size:11px;display:flex;align-items:center;justify-content:center;}
+.muted{color:#64748B;}
+table.wrap6 td:nth-child(6){white-space:normal;max-width:330px;line-height:1.5;}
+.fld{white-space:nowrap;}
+</style></head><body>
+<div class="side">
+  <div class="logo"><s></s>智约 · 管理后台</div>
+  <div class="menu"><a class="on"><em></em>场地与时段</a><a class=""><em></em>预约审批</a><a class=""><em></em>用户与角色</a><a class=""><em></em>爽约名单</a><a class=""><em></em>利用率统计</a><a class=""><em></em>操作日志</a></div>
+  <div class="foot">规则卡 第 __ 组<br>粒度30分 / 最长2h / 间隔30分</div>
+</div>
+<div class="main">
+  <div class="top">
+    <div class="crumb">管理后台 / <b>场地与时段 / 图书馆 A301</b></div>
+    <div class="right"><span class="tag gray">2026-11-21 周五</span><span>学院管理员</span><div class="avatar">管</div></div>
+  </div>
+  <div class="content">
+<div class="filters">
+  <div class="fld" style="width:230px;color:#94A3B8;">搜索场地名称 / 编号</div>
+  <div class="fld">校区：东校区 ▾</div>
+  <div class="fld">类型：研讨室 ▾</div>
+  <div style="margin-left:auto;"><span class="btn">＋ 新增场地</span></div>
+</div>
+<div style="display:flex;gap:14px;height:calc(100% - 46px);">
+  <div class="panel" style="width:300px;flex:none;display:flex;flex-direction:column;">
+    <div class="hd">场地列表<span class="tag gray">共 12 个</span></div>
+    <div class="bd" style="padding:0;overflow:hidden;">
+      <div style="padding:10px 14px;border-bottom:1px solid #EDF1F6;background:#F5F8FF;border-left:3px solid #2563EB;">
+        <div class="b">图书馆 A301 研讨室</div>
+        <div class="tiny muted mt4">研讨室 · 6 人 · 开放 08:00–22:00</div>
+      </div>
+      <div style="padding:10px 14px;border-bottom:1px solid #EDF1F6;">
+        <div class="b">图书馆 A302 自习位</div>
+        <div class="tiny muted mt4">自习位 · 1 人 · 开放 07:00–23:00</div>
+      </div>
+      <div style="padding:10px 14px;border-bottom:1px solid #EDF1F6;">
+        <div class="b">学生活动中心 B205</div>
+        <div class="tiny muted mt4">研讨室 · 10 人 · 今日维护中</div>
+      </div>
+      <div style="padding:10px 14px;border-bottom:1px solid #EDF1F6;">
+        <div class="b">体育馆 3 号球场</div>
+        <div class="tiny muted mt4">球场 · 4 人 · 开放 06:00–22:00</div>
+      </div>
+      <div style="padding:10px 14px;">
+        <div class="b">艺术楼 C102 琴房</div>
+        <div class="tiny muted mt4">琴房 · 2 人 · 开放 09:00–21:00</div>
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+    <div class="hd">图书馆 A301 研讨室 · 开放时段与维护窗口
+      <span><span class="btn ghost" style="margin-right:8px;">批量设置</span><span class="btn">保存</span></span></div>
+    <div class="bd" style="overflow:hidden;">
+      <div class="fld" style="width:100%;height:36px;gap:16px;margin-bottom:12px;">
+        <span>日期 <b>2026-11-21</b></span>
+        <span>粒度 <b>30 分钟</b></span>
+        <span>最长 <b>2 小时</b></span>
+        <span>相邻间隔 <b>30 分钟</b></span>
+        <span class="tag gray" style="margin-left:auto;">后三项由规则卡锁定，后台只读</span>
+      </div>
+      <div class="tiny muted" style="margin-bottom:6px;">点击格子切换「开放 / 关闭」（绿色可约，灰色关闭，橙色维护）</div>
+      <div style="display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-bottom:12px;">
+<div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#EAF7EE;color:#15803D;border:1px solid #BBE5C8;">08:00</div><div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#EAF7EE;color:#15803D;border:1px solid #BBE5C8;">09:00</div><div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#EAF7EE;color:#15803D;border:1px solid #BBE5C8;">10:00</div><div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#EAF7EE;color:#15803D;border:1px solid #BBE5C8;">11:00</div><div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#FFF4E5;color:#B45309;border:1px solid #FCD9A8;">12:00</div><div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#FFF4E5;color:#B45309;border:1px solid #FCD9A8;">13:00</div><div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#EAF7EE;color:#15803D;border:1px solid #BBE5C8;">14:00</div><div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#EAF7EE;color:#15803D;border:1px solid #BBE5C8;">15:00</div><div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#EAF7EE;color:#15803D;border:1px solid #BBE5C8;">16:00</div><div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#EAF7EE;color:#15803D;border:1px solid #BBE5C8;">17:00</div><div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#EAF7EE;color:#15803D;border:1px solid #BBE5C8;">18:00</div><div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#EAF7EE;color:#15803D;border:1px solid #BBE5C8;">19:00</div><div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#EAF7EE;color:#15803D;border:1px solid #BBE5C8;">20:00</div><div style="height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;background:#EAF7EE;color:#15803D;border:1px solid #BBE5C8;">21:00</div>
+      </div>
+      <div style="display:flex;gap:14px;">
+        <div style="flex:1;">
+          <div class="b sm" style="margin-bottom:8px;">维护窗口</div>
+          <table>
+            <tr><th>开始</th><th>结束</th><th>原因</th><th>状态</th><th>操作</th></tr>
+            <tr><td>12:00</td><td>13:00</td><td>日常消杀</td><td><span class="tag amber">生效中</span></td><td><span class="btn xs gray">编辑</span> <span class="btn xs gray">删除</span></td></tr>
+            <tr><td>11-24 08:00</td><td>11-24 12:00</td><td>投影设备检修</td><td><span class="tag gray">待生效</span></td><td><span class="btn xs gray">编辑</span> <span class="btn xs gray">删除</span></td></tr>
+          </table>
+        </div>
+        <div style="width:250px;">
+          <div class="b sm" style="margin-bottom:8px;">新增维护窗口</div>
+          <div class="fld" style="margin-bottom:8px;">2026-11-25 14:00</div>
+          <div class="fld" style="margin-bottom:8px;">2026-11-25 16:00</div>
+          <div class="fld" style="margin-bottom:8px;color:#94A3B8;height:44px;align-items:flex-start;padding-top:8px;">原因：设备检修</div>
+          <div class="btn" style="justify-content:center;height:34px;">确认新增（冲突时段自动置为不可约）</div>
+        </div>
+      </div>
+      <div class="b sm" style="margin:14px 0 8px;">该场地今日占用时段（只读，随预约与维护窗口联动）</div>
+      <table>
+        <tr><th>时段</th><th>预约号</th><th>占用人</th><th>状态</th><th>说明</th></tr>
+        <tr><td class="mono">10:00–11:00</td><td class="mono">ZY…0702</td><td>王××</td><td><span class="tag red">已爽约释放</span></td><td>超 20 分钟未签到，时段已回到可约池</td></tr>
+        <tr><td class="mono">12:00–13:00</td><td>—</td><td>—</td><td><span class="tag amber">维护窗口</span></td><td>日常消杀，学生端显示「维护中」不可选</td></tr>
+        <tr><td class="mono">14:00–15:30</td><td class="mono">ZY…0731</td><td>李××</td><td><span class="tag blue">待审批</span></td><td>提交即锁定时段，审批只决定是否放行</td></tr>
+        <tr><td class="mono">16:00–17:00</td><td class="mono">ZY…0714</td><td>陈××</td><td><span class="tag green">已签到</span></td><td>结束后按实际使用时长计入利用率</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+</body></html>
