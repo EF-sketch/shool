@@ -315,6 +315,12 @@ pnpm dev                      # http://localhost:5173，/api 由 vite 代理到 
 pnpm build                    # 产物 dist/，交给 Nginx 托管（hash 路由，刷新不 404）
 ```
 
+用 `2024000001 / zhijue@123` 登录后逐页点：场地与时段 → 预约审批 → 用户与角色 → 爽约名单 → 利用率统计 → 操作日志。
+
+两个 Windows 上的小坑：
+- 开发服务器已设 `host: true`，`localhost:5173` 与 `127.0.0.1:5173` **都能打开**。若你改回固定绑 `localhost`，某些机器上 `localhost` 只解析到 `::1`，用 `127.0.0.1` 访问会报「无法连接到远程服务器」。
+- 改完 `vite.config.js` 时，正在跑的 dev server 可能因 Windows 文件锁直接崩掉（`EBUSY: resource busy or locked, watch '.vite.config.js.*.tmpdir'`）。删掉残留的 `.vite.config.js.*.tmpdir` 目录，重新 `pnpm dev` 即可。
+
 ### 7.4 小程序
 
 1. 微信开发者工具 → 导入项目 → 目录选 `frontend/miniprogram`（AppID 已填 `touristappid`，测试号即可）；
