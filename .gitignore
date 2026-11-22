@@ -23,8 +23,14 @@ secrets/
 # ---- 数据库 ----
 *.sql.bak
 *.dump
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
 mysql-data/
 data/
+prisma/*.db
+prisma/*.db-journal
 
 # ---- 上传与运行时 ----
 uploads/

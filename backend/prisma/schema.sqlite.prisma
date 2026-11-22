@@ -1,0 +1,249 @@
+// 「智约」校园共享空间预约平台 · SQLite 本地演示 schema（模型与 schema.prisma 完全一致）
+// 生产用 prisma/schema.prisma（MySQL 8），见 README 3.2 节
+// 约定：不使用 Prisma enum / Decimal / Json，状态一律用 String 常量（见 src/config/rulecard.ts），
+// 这样两份 schema 除 provider 外完全一致，代码无需分叉。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  studentNo    String    @unique @map("student_no")
+  name         String
+  phone        String
+  passwordHash String    @map("password_hash")
+  role         String    @default("STUDENT") // STUDENT | VENUE_ADMIN | COLLEGE_ADMIN
+  creditScore  Int       @default(100) @map("credit_score")
+  suspendedEnd DateTime? @map("suspended_end")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  venues    VenueAdmin[]
+  bookings  Booking[]
+  creditLog CreditLog[]
+  appeals   Appeal[]
+
+  @@map("users")
+}
+
+model Venue {
+  id        Int     @id @default(autoincrement())
+  code      String  @unique // A301
+  name      String // 图书馆 A301 研讨室
+  type      String // 研讨室 | 自习位 | 球场 | 琴房
+  campus    String
+  building  String
+  floor     String
+  capacity  Int
+  equipment String
+  openStart Int     @default(480) @map("open_start") // 08:00 = 480 分
+  openEnd   Int     @default(1320) @map("open_end") // 22:00 = 1320 分
+  status    String  @default("ACTIVE") // ACTIVE | CLOSED
+  createdAt DateTime @default(now()) @map("created_at")
+
+  admins       VenueAdmin[]
+  slots        Slot[]
+  bookings     Booking[]
+  maintenances MaintenanceWindow[]
+
+  @@map("venues")
+}
+
+// 场地管理员与场地的绑定（一个管理员可管多个场地，一个场地可有多个管理员）
+model VenueAdmin {
+  id      Int @id @default(autoincrement())
+  userId  Int @map("user_id")
+  venueId Int @map("venue_id")
+
+  user  User  @relation(fields: [userId], references: [id])
+  venue Venue @relation(fields: [venueId], references: [id])
+
+  @@unique([userId, venueId])
+  @@map("venue_admins")
+}
+
+// 时隙：date 用 'YYYY-MM-DD'（Asia/Shanghai 自然日）+ startMin 存分钟数，避免时区漂移
+model Slot {
+  id       Int    @id @default(autoincrement())
+  venueId  Int    @map("venue_id")
+  date     String
+  startMin Int    @map("start_min")
+  endMin   Int    @map("end_min")
+  status   String @default("OPEN") // OPEN | CLOSED | MAINTENANCE
+
+  venue   Venue        @relation(fields: [venueId], references: [id])
+  booking BookingSlot[]
+
+  @@unique([venueId, date, startMin], name: "uk_slot")
+  @@index([date, venueId])
+  @@map("slots")
+}
+
+// 维护窗口：新增时把落在窗口内的 OPEN 时隙置 MAINTENANCE
+model MaintenanceWindow {
+  id        Int      @id @default(autoincrement())
+  venueId   Int      @map("venue_id")
+  date      String
+  startMin  Int      @map("start_min")
+  endMin    Int      @map("end_min")
+  reason    String
+  status    String   @default("EFFECTIVE") // EFFECTIVE | CANCELLED
+  createdBy Int      @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  venue Venue @relation(fields: [venueId], references: [id])
+
+  @@index([venueId, date])
+  @@map("maintenance_windows")
+}
+
+model Booking {
+  id           Int       @id @default(autoincrement())
+  code         String    @unique // ZY20261121000731
+  userId       Int       @map("user_id")
+  venueId      Int       @map("venue_id")
+  date         String
+  startMin     Int       @map("start_min")
+  endMin       Int       @map("end_min")
+  people       Int       @default(1)
+  purpose      String?
+  status       String    @default("PENDING") // PENDING | CHECKED_IN | COMPLETED | CANCELLED | NO_SHOW
+  checkinAt    DateTime? @map("checkin_at")
+  completedAt  DateTime? @map("completed_at")
+  cancelReason String?   @map("cancel_reason")
+  cancelledBy  Int?      @map("cancelled_by")
+  creditDelta  Int       @default(0) @map("credit_delta")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  user        User          @relation(fields: [userId], references: [id])
+  venue       Venue         @relation(fields: [venueId], references: [id])
+  slots       BookingSlot[]
+  noShow      NoShowRecord?
+  appeals     Appeal[]
+
+  @@index([userId, status])
+  @@index([venueId, date])
+  @@index([status, date])
+  @@map("bookings")
+}
+
+// 并发第一道防线：同一场地同一天同一格只能被一个预约占用（唯一索引 uk_booking_slot）
+model BookingSlot {
+  id          Int @id @default(autoincrement())
+  bookingId   Int @map("booking_id")
+  venueId     Int @map("venue_id")
+  date        String
+  startMin    Int @map("start_min")
+  slotId      Int @map("slot_id")
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+  slot    Slot    @relation(fields: [slotId], references: [id])
+
+  @@unique([venueId, date, startMin], name: "uk_booking_slot")
+  @@index([bookingId])
+  @@map("booking_slots")
+}
+
+// 占用事实表：只在「真的用掉了这个时隙」时写入（已签到 / 已结束 / 已爽约），
+// 用于利用率分母分子的稳定统计（F-17）。与 booking_slots 的区别：
+// booking_slots 是「当下的占用锁」（取消即删，唯一索引防并发），
+// occupancy_records 是「历史占用事实」（永不删除，取消的单不计入）。
+model OccupancyRecord {
+  id        Int      @id @default(autoincrement())
+  bookingId Int      @map("booking_id")
+  venueId   Int      @map("venue_id")
+  date      String
+  startMin  Int      @map("start_min")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([bookingId, startMin], name: "uk_occupancy")
+  @@index([venueId, date])
+  @@map("occupancy_records")
+}
+
+// 爽约流水：consumed=true 表示这 1 次已经被某次停权「消费」掉，不再计入下一次停权判定
+model NoShowRecord {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @map("user_id")
+  bookingId     Int      @unique @map("booking_id")
+  occurredAt    DateTime @default(now()) @map("occurred_at")
+  consumed      Boolean  @default(false)
+  consumedAt    DateTime? @map("consumed_at")
+  suspendedFor  Int?     @map("suspended_for")
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+
+  @@index([userId, consumed, occurredAt])
+  @@map("noshow_records")
+}
+
+model Suspension {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  startAt   DateTime @map("start_at")
+  endAt     DateTime @map("end_at")
+  reason    String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, endAt])
+  @@map("suspensions")
+}
+
+model CreditLog {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  delta       Int
+  balance     Int
+  reason      String // NO_SHOW | LATE_CANCEL | COMPLETE | APPEAL_ROLLBACK | ADMIN_ADJUST
+  refType     String?  @map("ref_type")
+  refId       Int?     @map("ref_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+  @@map("credit_logs")
+}
+
+model Appeal {
+  id          Int       @id @default(autoincrement())
+  bookingId   Int       @map("booking_id")
+  userId      Int       @map("user_id")
+  type        String // 签到异常 | 设备故障 | 其他
+  description String
+  evidence    String? // 凭证图片 URL，逗号分隔
+  status      String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  handledBy   Int?      @map("handled_by")
+  handledAt   DateTime? @map("handled_at")
+  handleNote  String?   @map("handle_note")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@index([status, createdAt])
+  @@map("appeals")
+}
+
+// 操作日志：只增不改不删（应用账号在数据库层不给 DELETE 权限，见数据库设计说明）
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int?     @map("actor_id")
+  actorRole  String   @map("actor_role")
+  action     String
+  targetType String   @map("target_type")
+  targetId   String?  @map("target_id")
+  summary    String
+  resultCode Int      @default(200) @map("result_code")
+  ip         String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}

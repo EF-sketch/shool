@@ -1,0 +1,7 @@
+# pnpm 11 起，构建脚本白名单从 onlyBuiltDependencies 改名为 allowBuilds
+# 这份文件让 `pnpm install` 不再报 ERR_PNPM_IGNORED_BUILDS，Prisma 的引擎与 Nest 的补丁脚本才能正常执行
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': true
+  prisma: true
+  '@nestjs/core': true
