@@ -147,7 +147,7 @@ flowchart LR
 │       │   └── utils/
 │       ├── public/
 │       └── vite.config.ts / package.json
-├── backend/                         # NestJS API（35 个路由，见 docs/api.md）
+├── backend/                         # NestJS API（34 个路由，见 docs/api.md）
 │   ├── src/
 │   │   ├── config/                  # rulecard.ts：六项参数的唯一来源（读 .env）
 │   │   ├── common/                  # 守卫、装饰器、异常过滤器、审计服务、PrismaService（含资源行锁）
@@ -409,7 +409,7 @@ node node_modules/jest/bin/jest.js --runInBand --silent
 | 需求说明书 | `docs/作业一-需求说明书.docx` / `.pdf` | 23 页，正文约 6400 字（不含表格）：项目概述、角色权限、13 条约束、28 条验收用例、非功能需求、原型说明、**附录 B 规则口径冻结表（F-01～F-19）** |
 | 小组分工与贡献表 | `docs/作业一-小组分工与贡献表.docx` / `.pdf` | 首次提交填写分工；作业四补 Git 统计与互评 |
 | 低保真原型 | `docs/作业一-低保真原型.pdf`（9 页） | 小程序 6 页 + 后台 6 模块；DOCX 版同目录 |
-| 接口文档 | `docs/api.md` | 35 个路由、五组接口（预约 / 查询 / 签到 / 取消 / 统计）、请求与响应示例、错误码表 |
+| 接口文档 | `docs/api.md` | 34 个路由、五组接口（预约 / 查询 / 签到 / 取消 / 统计）、请求与响应示例、错误码表 |
 | 数据库设计说明 | `docs/database.md` | 13 张表、索引、关键字段取值、`booking_slots` 与 `occupancy_records` 的分工 |
 | AI 使用日志 | `docs/ai-log.md` | 16 条，含任务 / 提示词要点 / 采纳或驳回 / 发现的问题 |
 | 课程原始材料 | `docs/materials/` | 课件、四次作业要求、五个模板（只读留档） |

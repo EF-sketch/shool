@@ -11,11 +11,13 @@ module.exports = {
   me: () => call({ url: '/auth/me' }),
 
   // 场地与空档
-  rulecard: () => call({ url: '/venues/rulecard', auth: false }),
-  venues: (params) => call({ url: '/venues', data: params, auth: false }),
-  availability: (venueId, date) => call({ url: `/venues/${venueId}/availability?date=${date}`, auth: false }),
+  // 注意：这几个接口后端都要求登录（全局 JwtAuthGuard，只有 /auth/login 是 @Public），
+  // 所以这里**不能**写 auth: false —— 否则请求不带 Authorization，整页会 401 跳回登录。
+  rulecard: () => call({ url: '/venues/rulecard' }),
+  venues: (params) => call({ url: '/venues', data: params }),
+  availability: (venueId, date) => call({ url: `/venues/${venueId}/availability?date=${date}` }),
   // AI 只做「查什么」的翻译，能不能约仍由后端判定（4.4 节）
-  aiSearch: (text) => call({ url: '/ai/search', method: 'POST', data: { text }, auth: false }),
+  aiSearch: (text) => call({ url: '/ai/search', method: 'POST', data: { text } }),
 
   // 预约
   createBooking: (body) => call({ url: '/bookings', method: 'POST', data: body }),

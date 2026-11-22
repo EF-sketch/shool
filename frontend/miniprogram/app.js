@@ -15,14 +15,16 @@ App({
     const session = getToken();
     if (session && session.user) {
       this.globalData.user = session.user;
+      // 只有已登录才去拉规则卡：该接口需要 Bearer token，
+      // 未登录时请求会 401，而 401 分支会 reLaunch 到登录页——启动即重定向，体验很怪
+      this.loadRulecard();
     }
-    this.loadRulecard();
   },
 
   // 规则卡参数从后端读，不在小程序里硬编码：
   // 换一张规则卡只改后端配置，小程序不需要发版（答辩参数扰动题）
   loadRulecard() {
-    return this.request({ url: '/venues/rulecard', auth: false })
+    return this.request({ url: '/venues/rulecard' })
       .then((card) => {
         this.globalData.rulecard = card;
         return card;
