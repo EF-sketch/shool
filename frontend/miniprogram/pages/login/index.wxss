@@ -1,0 +1,26 @@
+.login {
+  padding-top: 80rpx;
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 48rpx;
+}
+
+.logo {
+  width: 120rpx;
+  height: 120rpx;
+  line-height: 120rpx;
+  margin: 0 auto 20rpx;
+  border-radius: 28rpx;
+  background: #2563eb;
+  color: #fff;
+  font-size: 56rpx;
+  font-weight: 700;
+}
+
+.name {
+  font-size: 36rpx;
+  font-weight: 700;
+  margin-bottom: 10rpx;
+}

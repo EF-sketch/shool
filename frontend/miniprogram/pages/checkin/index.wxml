@@ -1,0 +1,37 @@
+<view class="wrap">
+  <view class="card scan" bindtap="onScan">
+    <view class="frame">
+      <view class="corner tl"></view>
+      <view class="corner tr"></view>
+      <view class="corner bl"></view>
+      <view class="corner br"></view>
+      <text class="muted">对准门牌二维码</text>
+    </view>
+    <view class="muted" style="margin-top: 16rpx">识别到「场地门牌码」后自动提交签到</view>
+  </view>
+
+  <view class="card">
+    <view class="field">
+      <text class="field-label">或手动输入预约码后 6 位</text>
+      <input class="input code" type="number" maxlength="12" value="{{code}}" bindinput="onInput" placeholder="例如 000731" />
+    </view>
+    <view class="btn-primary {{loading ? 'disabled' : ''}}" bindtap="submit">{{loading ? '签到中…' : '提交签到'}}</view>
+    <view class="btn-ghost" style="margin-top: 16rpx" bindtap="onDemo">用演示码试一次（{{demoCode}}）</view>
+  </view>
+
+  <view class="card" wx:if="{{result}}">
+    <view class="card-title"><text>签到成功</text><text class="tag tag-green">已签到</text></view>
+    <view class="kv"><text class="muted">预约号</text><text>{{result.code}}</text></view>
+    <view class="kv"><text class="muted">场地</text><text>{{result.venueName}}</text></view>
+    <view class="kv"><text class="muted">时段</text><text>{{result.date}} {{result.start}}–{{result.end}}</text></view>
+    <view class="kv"><text class="muted">签到时间</text><text>{{result.checkinAtText}}</text></view>
+  </view>
+
+  <view class="card">
+    <view class="muted" style="line-height: 1.9">
+      <view>签到窗口：开始前 15 分钟 ~ 开始后 20 分钟</view>
+      <view>签到后提前离开不记爽约；结束未签退不影响信用分</view>
+      <view>超过开始后 20 分钟未签到，系统自动置为爽约并释放时段</view>
+    </view>
+  </view>
+</view>

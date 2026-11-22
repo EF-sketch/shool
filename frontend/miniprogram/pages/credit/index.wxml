@@ -1,0 +1,52 @@
+<view class="wrap">
+  <view class="card hero">
+    <view class="ring">
+      <view class="num">{{score}}</view>
+      <view class="muted">信用分</view>
+    </view>
+    <view class="tag tag-green" style="margin-top: 16rpx">{{level}}</view>
+    <view class="muted" style="margin-top: 12rpx">{{levelTip}}</view>
+  </view>
+
+  <view class="card warn" wx:if="{{suspendedEnd}}">
+    <view class="row">
+      <text class="warn-title">账号停权中</text>
+      <text class="tag tag-red">停权至 {{suspendedEnd}}</text>
+    </view>
+    <view class="muted" style="margin-top: 10rpx">
+      停权期间不能新建预约，已有预约仍可取消与查看。到期由定时任务自动解除，解除后爽约计数归零重新累计。
+    </view>
+  </view>
+
+  <view class="card" wx:else>
+    <view class="row">
+      <text class="warn-title">爽约风险提示</text>
+      <text class="tag tag-blue">未停权</text>
+    </view>
+    <view class="muted" style="margin-top: 10rpx">
+      近 30 个自然日已爽约 {{noshowCount}} 次，再爽约 {{3 - noshowCount > 0 ? 3 - noshowCount : 0}} 次将停权 14 天。
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>信用记录</text><text class="muted">近 30 天</text></view>
+    <view wx:if="{{!records.length}}" class="empty">暂无记录</view>
+    <view wx:for="{{records}}" wx:key="id" class="record">
+      <view class="rec-main">
+        <view class="rec-title">{{item.reasonText}}</view>
+        <view class="muted">{{item.refText || item.createdAtText}}</view>
+      </view>
+      <view class="rec-delta {{item.positive ? 'up' : 'down'}}">{{item.positive ? '+' : ''}}{{item.delta}}</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title"><text>计分规则</text></view>
+    <view class="muted" style="line-height: 1.9">
+      <view>初始 100 分，上限 100、下限 0</view>
+      <view>爽约 −10 · 临期取消 −2 · 正常完成 +1</view>
+      <view>申诉成立回滚 +10 并撤销该次爽约记录</view>
+      <view>信用分只用于展示与排序，不单独触发停权；停权只看滚动 30 天内的爽约次数</view>
+    </view>
+  </view>
+</view>

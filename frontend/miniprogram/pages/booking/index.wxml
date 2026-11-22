@@ -1,0 +1,63 @@
+<view class="wrap">
+  <view class="card" wx:if="{{venue}}">
+    <view class="v-name">{{venue.name}}</view>
+    <view class="muted" style="margin-top: 8rpx">
+      {{venue.campus}}{{venue.building}} {{venue.floor}} 层 · 容纳 {{venue.capacity}} 人 · {{venue.equipment}}
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="field">
+      <text class="field-label">使用日期</text>
+      <view class="input">{{date}}</view>
+    </view>
+
+    <view class="field">
+      <text class="field-label">时段（30 分钟为一格）</text>
+      <view class="row">
+        <view class="time-box">{{start}}</view>
+        <text class="muted">至</text>
+        <picker mode="selector" range="{{endOptions}}" range-key="label" bindchange="onPickEnd">
+          <view class="time-box">{{end || '请选择'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="hint {{checkOk ? 'ok' : ''}}">{{checkMsg}}</view>
+
+    <view class="field row">
+      <text class="field-label" style="margin: 0">使用人数</text>
+      <view class="stepper">
+        <view class="step" data-delta="-1" bindtap="onPeople">−</view>
+        <text class="num">{{people}}</text>
+        <view class="step" data-delta="1" bindtap="onPeople">＋</view>
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="field-label">用途（选填）</text>
+      <input class="input" value="{{purpose}}" bindinput="onPurpose" placeholder="如 小组讨论 / 项目评审" />
+    </view>
+
+    <view class="rules">
+      <view>· 开始前 15 分钟可签到，开始后 20 分钟未签到将自动释放并计爽约</view>
+      <view>· 开始前 2 小时以上取消不扣信用分，2 小时内取消 −2 分</view>
+      <view>· 累计 3 次爽约停权 14 天，停权期间不能新建预约</view>
+    </view>
+
+    <view class="agree" bindtap="onAgree">
+      <view class="box {{agree ? 'on' : ''}}">{{agree ? '✓' : ''}}</view>
+      <text>我已阅读并同意《预约与信用规则》</text>
+    </view>
+  </view>
+
+  <view class="bar">
+    <view class="bar-left">
+      <view class="bar-time">{{start}}–{{end}}</view>
+      <view class="muted">{{date}} {{venue.name}}</view>
+    </view>
+    <view class="btn-primary bar-btn {{submitting ? 'disabled' : ''}}" bindtap="submit">
+      {{submitting ? '提交中…' : '提交预约'}}
+    </view>
+  </view>
+</view>

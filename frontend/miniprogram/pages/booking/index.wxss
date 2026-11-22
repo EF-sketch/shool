@@ -1,0 +1,104 @@
+.v-name {
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.time-box {
+  flex: 1;
+  text-align: center;
+  border: 1rpx solid #e5eaf1;
+  border-radius: 12rpx;
+  padding: 20rpx 0;
+  background: #fff;
+  font-size: 30rpx;
+}
+
+.hint.ok {
+  color: #15803d;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.step {
+  width: 60rpx;
+  height: 60rpx;
+  line-height: 56rpx;
+  text-align: center;
+  border: 1rpx solid #e5eaf1;
+  border-radius: 10rpx;
+  background: #f8fafc;
+  font-size: 32rpx;
+}
+
+.num {
+  min-width: 40rpx;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.rules {
+  background: #f8fafc;
+  border-radius: 12rpx;
+  padding: 18rpx 20rpx;
+  font-size: 24rpx;
+  color: #64748b;
+  line-height: 1.9;
+}
+
+.agree {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-top: 20rpx;
+  font-size: 26rpx;
+  color: #334155;
+}
+
+.box {
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 34rpx;
+  text-align: center;
+  border: 2rpx solid #cbd5e1;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 24rpx;
+}
+
+.box.on {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 18rpx 24rpx;
+  background: #fff;
+  border-top: 1rpx solid #e5eaf1;
+}
+
+.bar-left {
+  flex: 1;
+}
+
+.bar-time {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.bar-btn {
+  width: 240rpx;
+}

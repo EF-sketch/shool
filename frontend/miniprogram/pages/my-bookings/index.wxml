@@ -1,0 +1,51 @@
+<view>
+  <view class="tabs">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="tab {{status === item.key ? 'on' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="onPickTab"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="wrap">
+    <view wx:if="{{loading}}" class="empty">加载中…</view>
+    <view wx:if="{{!loading && !items.length}}" class="empty">暂无预约，去「空档」看看</view>
+
+    <view wx:for="{{items}}" wx:key="id" class="card item">
+      <view class="row">
+        <view class="v-name">{{item.venueName}}</view>
+        <view class="tag {{item.statusClass}}">{{item.statusText}}</view>
+      </view>
+      <view class="muted" style="margin: 8rpx 0">
+        {{item.date}} {{item.start}}–{{item.end}} · {{item.people}} 人 · {{item.code}}
+      </view>
+
+      <view class="deadline" wx:if="{{item.canCheckin && item.checkinDeadlineText}}">
+        请在 {{item.checkinDeadlineText}} 前签到，否则自动释放
+      </view>
+      <view class="muted" wx:if="{{item.status === 'NO_SHOW'}}">未签到自动释放，时段已回到可约池</view>
+      <view class="muted" wx:if="{{item.status === 'COMPLETED'}}">已签到并按时结束 · 信用分 +1</view>
+
+      <view class="actions">
+        <view
+          wx:if="{{item.canCancel}}"
+          class="btn-ghost small"
+          data-id="{{item.id}}"
+          data-code="{{item.code}}"
+          bindtap="onCancel"
+        >取消预约</view>
+        <view wx:if="{{item.canCheckin}}" class="btn-primary small" bindtap="onCheckin">扫码签到</view>
+        <view
+          wx:if="{{item.canAppeal}}"
+          class="btn-ghost small"
+          data-id="{{item.id}}"
+          data-code="{{item.code}}"
+          bindtap="onAppeal"
+        >申诉</view>
+        <view wx:if="{{item.status === 'COMPLETED'}}" class="btn-ghost small" data-venue-id="{{item.venueId}}" bindtap="onAgain">再次预约</view>
+      </view>
+    </view>
+  </view>
+</view>

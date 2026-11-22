@@ -1,0 +1,65 @@
+<view class="wrap">
+  <view class="card">
+    <view class="muted">预约号</view>
+    <view class="code">{{code}}</view>
+  </view>
+
+  <view class="switch">
+    <view class="seg {{mode === 'cancel' ? 'on' : ''}}" data-mode="cancel" bindtap="onSwitchMode">取消预约</view>
+    <view class="seg {{mode === 'appeal' ? 'on' : ''}}" data-mode="appeal" bindtap="onSwitchMode">对爽约申诉</view>
+  </view>
+
+  <!-- 取消 -->
+  <block wx:if="{{mode === 'cancel'}}">
+    <view class="card">
+      <view class="field-label">取消原因</view>
+      <radio-group bindchange="onPickReason">
+        <label wx:for="{{reasons}}" wx:key="*this" class="radio-row">
+          <radio value="{{index}}" checked="{{index === reasonIndex}}" color="#2563eb" />
+          <text>{{item}}</text>
+        </label>
+      </radio-group>
+    </view>
+
+    <view class="hint">
+      <view>开始前 2 小时以上取消：不扣信用分，时段立即释放</view>
+      <view>开始前 2 小时内取消：信用分 −2</view>
+      <view>预约已开始：不可取消，未签到按爽约处理</view>
+    </view>
+
+    <view class="card" wx:if="{{reasons[reasonIndex].indexOf('其他') === 0}}">
+      <view class="field-label">补充说明（必填）</view>
+      <textarea class="input area" value="{{description}}" bindinput="onInput" placeholder="请说明具体情况" maxlength="200" />
+    </view>
+
+    <view class="btn-danger" bindtap="submitCancel">{{submitting ? '提交中…' : '确认取消预约'}}</view>
+  </block>
+
+  <!-- 申诉 -->
+  <block wx:else>
+    <view class="card">
+      <view class="field">
+        <text class="field-label">申诉类型</text>
+        <picker mode="selector" range="{{appealTypes}}" bindchange="onPickType">
+          <view class="input">{{appealTypes[appealTypeIndex]}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="field-label">说明（时间、地点、依据）</text>
+        <textarea class="input area" value="{{description}}" bindinput="onInput" maxlength="300"
+          placeholder="如：当日 15:58 已到琴房，扫码提示「不在签到时间范围」，门禁记录可查……" />
+      </view>
+      <view class="upload">
+        <view class="upload-box">＋<view class="muted">凭证</view></view>
+        <view class="muted" style="line-height: 1.7">
+          <view>支持 jpg/png，单张 ≤ 5MB</view>
+          <view>作业二演示版暂不上传文件，凭证字段只存文字说明</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="hint">申诉成立：撤销爽约记录、信用分 +10、爽约次数 −1；若因此达到解除停权条件，管理员可一并解除。</view>
+
+    <view class="btn-primary" bindtap="submitAppeal">{{submitting ? '提交中…' : '提交申诉'}}</view>
+  </block>
+</view>

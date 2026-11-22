@@ -1,0 +1,52 @@
+.tabs {
+  display: flex;
+  background: #fff;
+  border-bottom: 1rpx solid #e5eaf1;
+  padding: 0 12rpx;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  font-size: 27rpx;
+  color: #64748b;
+  padding: 24rpx 0 20rpx;
+}
+
+.tab.on {
+  color: #2563eb;
+  font-weight: 600;
+  border-bottom: 4rpx solid #2563eb;
+}
+
+.item {
+  border-left: 6rpx solid #e5eaf1;
+}
+
+.v-name {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.deadline {
+  font-size: 24rpx;
+  color: #c2410c;
+  background: #fff7ed;
+  border-radius: 10rpx;
+  padding: 12rpx 16rpx;
+  margin: 12rpx 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+
+.small {
+  width: 180rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+  font-size: 26rpx;
+}

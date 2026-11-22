@@ -1,0 +1,144 @@
+page {
+  background: #f5f7fa;
+  color: #0f172a;
+  font-size: 28rpx;
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.wrap {
+  padding: 24rpx 24rpx 40rpx;
+}
+
+.card {
+  background: #fff;
+  border: 1rpx solid #e5eaf1;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.muted {
+  color: #64748b;
+  font-size: 24rpx;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: #fff;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+}
+
+.btn-primary.disabled {
+  background: #c7d2fe;
+}
+
+.btn-ghost {
+  background: #fff;
+  color: #2563eb;
+  border: 1rpx solid #bfdbfe;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  height: 68rpx;
+  line-height: 68rpx;
+  text-align: center;
+}
+
+.btn-danger {
+  background: #dc2626;
+  color: #fff;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 22rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #e5eaf1;
+  color: #64748b;
+  background: #f8fafc;
+}
+
+.tag-green {
+  color: #15803d;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.tag-orange {
+  color: #c2410c;
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.tag-red {
+  color: #b91c1c;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.tag-blue {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.hint {
+  font-size: 24rpx;
+  color: #c2410c;
+  background: #fff7ed;
+  border: 1rpx solid #fed7aa;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  margin: 16rpx 0;
+  line-height: 1.6;
+}
+
+.field {
+  margin-bottom: 24rpx;
+}
+
+.field-label {
+  font-size: 26rpx;
+  color: #334155;
+  margin-bottom: 12rpx;
+  display: block;
+}
+
+.input {
+  border: 1rpx solid #e5eaf1;
+  border-radius: 12rpx;
+  padding: 18rpx 20rpx;
+  background: #fff;
+  font-size: 28rpx;
+}
+
+.empty {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 26rpx;
+  padding: 80rpx 0;
+}

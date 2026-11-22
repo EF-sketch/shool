@@ -1,0 +1,66 @@
+<view class="wrap">
+  <view class="ai-box">
+    <input class="ai-input" value="{{keyword}}" bindinput="onKeyword" placeholder="试试说：「明天下午三点，两个人，安静点的地方」" confirm-type="search" bindconfirm="onAiSearch" />
+    <view class="btn-ghost ai-btn" bindtap="onAiSearch">解析</view>
+  </view>
+  <view class="hint" wx:if="{{aiTip}}">{{aiTip}}</view>
+
+  <scroll-view class="days" scroll-x enable-flex>
+    <view
+      wx:for="{{days}}"
+      wx:key="date"
+      class="day {{item.date === date ? 'on' : ''}}"
+      data-date="{{item.date}}"
+      bindtap="onPickDay"
+    >
+      <view class="day-label">{{item.label}}</view>
+      <view class="day-sub">{{item.sub}}</view>
+    </view>
+  </scroll-view>
+
+  <view class="types">
+    <view
+      wx:for="{{types}}"
+      wx:key="key"
+      class="type {{index === typeIndex ? 'on' : ''}}"
+      data-index="{{index}}"
+      bindtap="onPickType"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="meta row">
+    <text>{{date}} {{rulecard ? '08:00–22:00' : ''}}</text>
+    <text class="muted">共 {{venues.length}} 个场地</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="empty">加载中…</view>
+
+  <view wx:for="{{venues}}" wx:key="id" class="card">
+    <view class="row">
+      <view class="v-name">{{item.name}}</view>
+      <view class="tag {{item.freeCount > 0 ? 'tag-green' : 'tag-orange'}}">{{item.freeCount > 0 ? '可约' : '暂无'}}</view>
+    </view>
+    <view class="muted" style="margin: 8rpx 0 16rpx">
+      {{item.campus}}{{item.building}} {{item.floor}} 层 · {{item.capacity}} 人 · {{item.equipment}}
+    </view>
+    <view class="slots">
+      <view
+        wx:for="{{item.slots}}"
+        wx:for-item="s"
+        wx:key="startMin"
+        class="slot {{s.status === 'AVAILABLE' ? 'free' : 'busy'}}"
+        data-venue-id="{{item.id}}"
+        data-date="{{date}}"
+        data-start="{{s.start}}"
+        data-disabled="{{s.disabled}}"
+        bindtap="onPickSlot"
+      >{{s.label}}</view>
+    </view>
+    <view class="row" style="margin-top: 14rpx">
+      <text class="muted">最长 2 小时 · 相邻两单需间隔 30 分钟</text>
+      <text class="muted">{{item.freeText}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{!loading && !venues.length}}" class="empty">该类型下暂无场地</view>
+</view>

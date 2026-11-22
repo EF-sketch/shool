@@ -1,0 +1,110 @@
+.ai-box {
+  display: flex;
+  gap: 12rpx;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.ai-input {
+  flex: 1;
+  background: #fff;
+  border: 1rpx solid #bfdbfe;
+  border-radius: 14rpx;
+  padding: 18rpx 20rpx;
+  font-size: 26rpx;
+}
+
+.ai-btn {
+  width: 120rpx;
+  flex: none;
+}
+
+.days {
+  display: flex;
+  white-space: nowrap;
+  margin: 16rpx 0;
+}
+
+.day {
+  display: inline-block;
+  min-width: 108rpx;
+  text-align: center;
+  padding: 14rpx 0;
+  margin-right: 12rpx;
+  background: #fff;
+  border: 1rpx solid #e5eaf1;
+  border-radius: 12rpx;
+}
+
+.day.on {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.day-label {
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.day-sub {
+  font-size: 22rpx;
+  opacity: 0.8;
+}
+
+.types {
+  display: flex;
+  gap: 28rpx;
+  border-bottom: 1rpx solid #e5eaf1;
+  padding-bottom: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.type {
+  font-size: 28rpx;
+  color: #64748b;
+  padding-bottom: 10rpx;
+}
+
+.type.on {
+  color: #2563eb;
+  font-weight: 600;
+  border-bottom: 4rpx solid #2563eb;
+}
+
+.meta {
+  font-size: 24rpx;
+  color: #64748b;
+  margin-bottom: 12rpx;
+}
+
+.v-name {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.slot {
+  min-width: 104rpx;
+  text-align: center;
+  font-size: 24rpx;
+  padding: 12rpx 0;
+  border-radius: 10rpx;
+  border: 1rpx solid #e5eaf1;
+}
+
+.slot.free {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.slot.busy {
+  color: #cbd5e1;
+  background: #f8fafc;
+}

@@ -1,0 +1,59 @@
+.hero {
+  text-align: center;
+  padding: 40rpx 24rpx;
+}
+
+.ring {
+  width: 260rpx;
+  height: 260rpx;
+  margin: 0 auto;
+  border: 20rpx solid #2563eb;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.num {
+  font-size: 80rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.warn {
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.warn-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #c2410c;
+}
+
+.record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f1f5f9;
+}
+
+.rec-title {
+  font-size: 28rpx;
+  margin-bottom: 6rpx;
+}
+
+.rec-delta {
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.rec-delta.down {
+  color: #dc2626;
+}
+
+.rec-delta.up {
+  color: #15803d;
+}

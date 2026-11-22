@@ -1,0 +1,25 @@
+<view class="wrap login">
+  <view class="brand">
+    <view class="logo">约</view>
+    <view class="name">「智约」校园共享空间</view>
+    <view class="muted">查空档 · 提交预约 · 到店签到 · 结束释放 · 信用结算</view>
+  </view>
+
+  <view class="card">
+    <view class="field">
+      <text class="field-label">学号</text>
+      <input class="input" data-field="studentNo" value="{{studentNo}}" bindinput="onInput" placeholder="请输入学号" />
+    </view>
+    <view class="field">
+      <text class="field-label">密码</text>
+      <input class="input" data-field="password" value="{{password}}" password bindinput="onInput" placeholder="请输入密码" />
+    </view>
+    <view class="hint" wx:if="{{error}}">{{error}}</view>
+    <view class="btn-primary {{loading ? 'disabled' : ''}}" bindtap="submit">{{loading ? '登录中…' : '登录'}}</view>
+    <view class="muted" style="margin-top: 20rpx; line-height: 1.8">
+      <view>演示账号（prisma/seed.ts 初始化，密码均为 zhijue@123）：</view>
+      <view>学生 202425001431 李明</view>
+      <view>学生 202425001436 王芳（停权中，用于验证 TC-28）</view>
+    </view>
+  </view>
+</view>

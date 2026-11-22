@@ -1,0 +1,40 @@
+{
+  "pages": [
+    "pages/login/index",
+    "pages/slot-search/index",
+    "pages/booking/index",
+    "pages/checkin/index",
+    "pages/my-bookings/index",
+    "pages/cancel-appeal/index",
+    "pages/credit/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#2563eb",
+    "navigationBarTitleText": "智约 · 校园共享空间",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f7fa"
+  },
+  "tabBar": {
+    "color": "#94a3b8",
+    "selectedColor": "#2563eb",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/slot-search/index",
+        "text": "空档"
+      },
+      {
+        "pagePath": "pages/my-bookings/index",
+        "text": "我的预约"
+      },
+      {
+        "pagePath": "pages/credit/index",
+        "text": "信用分"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
