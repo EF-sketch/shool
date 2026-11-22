@@ -8,9 +8,9 @@
 | --- | --- |
 | 项目代号 | 智约（ZhiYue） |
 | 仓库地址 | [github.com/EF-sketch/shool](https://github.com/EF-sketch/shool)（SSH：`git@github.com:EF-sketch/shool.git`，见第 5.4 节） |
-| 当前阶段 | 作业一 · 项目准备（需求 v1.1 + 工程骨架） |
-| 文档版本 | v1.1（2026-11-22，4 人小组；规则口径冻结见需求说明书附录 B） |
-| 技术栈 | 微信小程序原生 · Vue 3 + Element Plus · Node.js + NestJS · MySQL 8 |
+| 当前阶段 | 作业二 · 项目编码（后端 + 后台 + 小程序已跑通，28 条验收用例全绿） |
+| 文档版本 | v1.2（2026-11-22，含接口文档与数据库设计说明） |
+| 技术栈 | 微信小程序原生 · Vue 3 + Element Plus · Node.js + NestJS + Prisma · 本地 SQLite / 云上 MySQL 8 |
 
 ---
 
@@ -96,7 +96,7 @@ flowchart LR
     end
 
     subgraph 数据层
-        DB[(MySQL 8.0<br/>唯一索引兜底并发)]
+        DB[(MySQL 8.0 / 本地 SQLite<br/>唯一索引 + 资源行锁兜底并发)]
         OSS[(对象存储<br/>照片 / 图片)]
     end
 
@@ -113,8 +113,8 @@ flowchart LR
 
 - **接入层**：只做 TLS 终止、静态资源、反向代理，不写业务逻辑；`/api` 与页面同域，因此不存在跨域配置。
 - **应用层**：鉴权（JWT）→ 参数校验（DTO）→ 业务规则（Service）→ 事务提交（Prisma）；所有「能不能约」的判断都在这一层的确定性代码里，模型不参与。
-- **数据层**：预约表对 `(resource_id, slot_start)` 建唯一索引，作为并发超卖的最后一道闸；对象存储只存 URL，二进制不入库。
-- **定时任务**：每分钟扫描一次 `PENDING` 且超过签到时限的预约，置 `NO_SHOW` 并释放时段；扫描粒度必须小于「未签到自动释放 = 20 分钟」。
+- **数据层**：`booking_slots` 对 `(venueId, date, startMin)` 建唯一索引，作并发超卖的最后一道闸；提交事务内先 `SELECT ... FOR UPDATE` 锁**资源行**再判 30 分钟间隔，两道防线缺一不可（见 `docs/database.md` 2.5）。
+- **定时任务**：每 **5 分钟**扫一次：`PENDING` 且开始后 20 分钟未签到 → `NO_SHOW` 并释放时段；`CHECKED_IN` 且已过结束时间 → `COMPLETED`；停权到期自动解除。扫描周期必须小于「未签到自动释放 = 20 分钟」，否则释放会迟到最多一个周期。
 
 ---
 
@@ -147,16 +147,21 @@ flowchart LR
 │       │   └── utils/
 │       ├── public/
 │       └── vite.config.ts / package.json
-├── backend/                         # NestJS API
+├── backend/                         # NestJS API（35 个路由，见 docs/api.md）
 │   ├── src/
-│   │   ├── modules/                 # auth / resource / slot / booking / checkin / credit / stats / log
-│   │   ├── common/                  # 守卫、拦截器、异常过滤器、错误码
-│   │   └── main.ts
+│   │   ├── config/                  # rulecard.ts：六项参数的唯一来源（读 .env）
+│   │   ├── common/                  # 守卫、装饰器、异常过滤器、审计服务、PrismaService（含资源行锁）
+│   │   ├── modules/                 # auth / venues / bookings / checkin / noshow / appeals / stats / users / audit / ai
+│   │   ├── app.module.ts
+│   │   ├── health.controller.ts     # GET /api/health，探活用
+│   │   └── main.ts                  # 先加载 .env，再 bootstrap
 │   ├── prisma/
-│   │   ├── schema.prisma
-│   │   ├── migrations/              # 迁移文件入库，可回滚
-│   │   └── seed.ts                  # 演示数据：≥3 场地、≥5 时段规则、≥10 条历史预约
-│   └── test/                        # 单元测试与 28 条验收用例脚本
+│   │   ├── schema.prisma            # MySQL（上云用）
+│   │   ├── schema.sqlite.prisma     # SQLite（本地演示，与上一份只差 provider 一行）
+│   │   └── seed.ts                  # 5 场地 / 8 账号 / 3024 时隙 / 39 条历史预约
+│   ├── test/                        # api.e2e-spec.ts：28 条验收用例（TC-01～TC-28）
+│   ├── pnpm-workspace.yaml          # allowBuilds：放行 prisma / esbuild 等 postinstall
+│   └── .env.example
 ├── deploy/
 │   ├── nginx/                       # 站点配置（静态托管 + /api 反代 + try_files）
 │   ├── docker/                      # 备用容器化方案
@@ -166,7 +171,9 @@ flowchart LR
 │   ├── 作业一-需求说明书.docx / .pdf
 │   ├── 作业一-小组分工与贡献表.docx / .pdf
 │   ├── 作业一-低保真原型.docx / .pdf
-│   ├── ai-log.md                    # AI 使用日志（作业二起逐条追加）
+│   ├── api.md                       # 接口文档（作业二）：五组接口 + 错误码表 + 调用对照
+│   ├── database.md                  # 数据库设计说明（作业二）：13 张表、索引、字段取值、seed
+│   ├── ai-log.md                    # AI 使用日志（当前 16 条）
 │   ├── prototype/                   # 原型源文件（12 个 HTML，可改后重新截图）
 │   ├── images/prototype/            # 原型截图（由 prototype/*.html 生成）
 │   └── materials/                   # 课程原始材料：课件、四次作业要求、五个模板（只读留档）
@@ -245,64 +252,90 @@ git push origin --all          # 同步各功能分支
 
 | 工具 | 版本 | 用途 |
 | --- | --- | --- |
-| Node.js | ≥ 20.11 LTS | 后端与后台构建 |
-| npm | ≥ 10 | 包管理（仓库内保留 `package-lock.json`） |
-| MySQL | 8.0.x | 本地数据库，字符集 `utf8mb4`，时区 `+08:00` |
+| Node.js | ≥ 20（实测 v24.21.0） | 后端与后台构建 |
+| pnpm | 11.x（实测 11.28.5） | 包管理。**不要用 npm**：构建脚本白名单写在 `pnpm-workspace.yaml`，见 9 节第 1 条 |
+| 数据库 | 本地 **SQLite**（默认，零安装）/ 云上 **MySQL 8.0** | 两份 schema 只差 `provider` 一行，换库只改 `DATABASE_URL` |
 | 微信开发者工具 | 稳定版 | 小程序调试与上传体验版 |
 | Git | ≥ 2.40 | 版本管理 |
 
-> 时区必须统一为 `Asia/Shanghai`。数据库、容器、Node 进程三处时区不一致，会让「20 分钟未签到」的判定整体偏移，这是本项目最容易踩的坑之一。
+> 时区必须统一为 `Asia/Shanghai`。数据库、Node 进程两处时区不一致，会让「20 分钟未签到」的判定整体偏移，这是本项目最容易踩的坑之一。
+>
+> 本机没有安装 MySQL，所以本地演示跑 SQLite；上云切 MySQL 的步骤见作业三的部署文档。
 
 ---
 
 ## 7. 启动步骤
 
-> 当前为**作业一（项目准备）阶段**：仓库骨架、需求文档与原型已就绪，业务代码在作业二按分支并行开发。以下步骤中标注 `[作业二]` 的部分随代码落地逐步补齐，README 会同步更新，保证「换一台干净机器照此可复现」。
+> 作业二阶段：后端、管理后台、小程序三端已全部跑通，28 条验收用例全绿。以下命令按顺序执行即可从零复现。
 
-### 7.1 克隆与环境自检（现在即可执行）
+### 7.1 克隆与环境自检
 
 ```bash
-git clone <远程仓库 URL> campus-space-booking
-cd campus-space-booking
+git clone git@github.com:EF-sketch/shool.git
+cd shool
 git branch -a                 # 应看到 main 与 feat/* 分支
 
-node -v                       # 期望 v20.x
-npm -v                        # 期望 10.x
-mysql --version               # 期望 8.0.x
+node -v                       # 期望 v20 以上
+pnpm -v                       # 期望 11.x
 ```
 
-### 7.2 后端 `[作业二]`
+### 7.2 后端（必须最先起）
 
 ```bash
 cd backend
-npm ci
-cp .env.example .env          # 按第 8 节填写，禁止提交 .env
-npx prisma migrate dev        # 建表 + 迁移
-npx prisma db seed            # 演示数据：3 场地 / 5 时段规则 / 10 条历史预约
-npm run start:dev             # http://localhost:3000/api
+pnpm install                  # 若报 ERR_PNPM_IGNORED_BUILDS，见第 9 节第 1 条
+cp .env.example .env          # 默认已指向本地 SQLite，开箱可用；.env 不入库
+pnpm db:push:sqlite           # 建表，生成 backend/dev.db
+pnpm db:seed                  # 演示数据：5 场地 / 8 账号 / 3024 时隙 / 39 条历史预约
+pnpm start:dev                # http://localhost:3000/api
 ```
 
-### 7.3 管理后台 `[作业二]`
+验证：
+
+```bash
+curl http://localhost:3000/api/health
+# {"ok":true,"provider":"sqlite","rulecard":{"slotMinutes":30,"maxDurationMinutes":120,...}}
+```
+
+演示账号（密码统一 `zhijue@123`）：
+
+| 学号 | 姓名 | 角色 | 绑定场地 |
+| --- | --- | --- | --- |
+| `2024000001` | 惠老师 | 学院管理员 | 全院 |
+| `2024000002` | 陈馆员 | 场地管理员 | A301 / A302 / B205 |
+| `202425001431` | 李明 | 学生 | — |
+| `202425001432` | 王芳 | 学生（停权中，用于演示 403） | — |
+
+### 7.3 管理后台
 
 ```bash
 cd frontend/admin
-npm ci
-npm run dev                   # http://localhost:5173，/api 由 vite 代理到 3000
-npm run build                 # 产物 dist/，交给 Nginx 托管
+pnpm install
+pnpm dev                      # http://localhost:5173，/api 由 vite 代理到 3000
+pnpm build                    # 产物 dist/，交给 Nginx 托管（hash 路由，刷新不 404）
 ```
 
-### 7.4 小程序 `[作业二]`
+### 7.4 小程序
 
-1. 微信开发者工具 → 导入项目 → 目录选 `frontend/miniprogram`；
-2. 填入本组 AppID（测试号即可），勾选「不校验合法域名」用于本地联调；
-3. 修改 `api/config.js` 中的 `BASE_URL` 指向本机后端；
-4. 编译预览，用真机扫码验证签到页相机权限。
+1. 微信开发者工具 → 导入项目 → 目录选 `frontend/miniprogram`（AppID 已填 `touristappid`，测试号即可）；
+2. 「详情 → 本地设置」勾选 **不校验合法域名**，用 `http://127.0.0.1` 联调；
+3. `frontend/miniprogram/app.js` 里 `globalData.baseUrl` 指向本机后端（真机调试改成局域网 IP）；
+4. 编译预览：登录 → 空档查询 → 下单 → 我的预约 → 签到（演示码 `000731`）→ 信用分。
 
-### 7.5 一键自检（脚本）`[作业二]`
+### 7.5 跑 28 条验收用例
 
 ```bash
-bash scripts/check-env.sh     # 校验 Node/MySQL 版本、端口占用、时区
+cd backend
+node node_modules/jest/bin/jest.js --runInBand --silent
+# Test Suites: 1 passed
+# Tests:       28 passed, 28 total
 ```
+
+用例与 `docs/作业一-需求说明书.docx` 第 5 章的表 5-1 一一对应（TC-01～TC-28），`test/global-setup.js` 每次重建独立的 `prisma/test.db`，不污染开发库。
+
+### 7.6 答辩现场「换一张规则卡」
+
+六项参数全部来自 `.env`（`SLOT_MINUTES` / `MAX_DURATION_MINUTES` / `ADJACENT_GAP_MINUTES` / `BOOKING_WINDOW_DAYS` / `CHECKIN_GRACE_MINUTES` / `NOSHOW_THRESHOLD` + `SUSPEND_DAYS`），由 `src/config/rulecard.ts` 统一读取，前端从 `GET /api/venues/rulecard` 拉取并渲染文案。改参数只需：改 `.env` → 重启后端 → 前端自动跟随，**不需要改任何业务代码**。
 
 ---
 
@@ -312,31 +345,38 @@ bash scripts/check-env.sh     # 校验 Node/MySQL 版本、端口占用、时区
 
 | 变量 | 示例值 | 说明 |
 | --- | --- | --- |
-| `NODE_ENV` | `development` | 运行环境 |
-| `PORT` | `3000` | API 端口 |
-| `DATABASE_URL` | `mysql://user:__PASSWORD__@127.0.0.1:3306/zhijue` | Prisma 连接串，密码用占位符 |
+| `DATABASE_URL` | `file:../dev.db`（本地）/ `mysql://user:__PASSWORD__@127.0.0.1:3306/zhijue`（云上） | Prisma 连接串。**SQLite 相对路径以 schema 文件所在目录为基准**，所以是 `../dev.db` 而不是 `./dev.db`（见第 9 节第 3 条） |
+| `DB_PROVIDER` | `sqlite` / `mysql` | 决定 `PrismaService.lockVenueRow()` 走 `FOR UPDATE` 还是普通查询 |
+| `PORT` | `3000` | API 端口，全局前缀 `/api` |
 | `JWT_SECRET` | `__CHANGE_ME__` | 签发令牌密钥，≥32 位随机串 |
 | `JWT_EXPIRES_IN` | `2h` | 令牌有效期 |
 | `TZ` | `Asia/Shanghai` | 进程时区，必须显式设置 |
-| `OSS_ENDPOINT` | `oss-cn-hangzhou.aliyuncs.com` | 对象存储地域节点 |
-| `OSS_BUCKET` | `zhijue-prod` | 存储桶名 |
-| `OSS_ACCESS_KEY_ID` | `__PLACEHOLDER__` | 访问密钥 ID |
-| `OSS_ACCESS_KEY_SECRET` | `__PLACEHOLDER__` | 访问密钥，禁止提交 |
-| `CHECKIN_GRACE_MINUTES` | `20` | 未签到释放阈值，须与规则卡一致 |
-| `SUSPEND_THRESHOLD` | `3` | 爽约停权次数阈值 |
+| `SLOT_MINUTES` | `30` | 规则卡第 1 项：最小预约粒度 |
+| `MAX_DURATION_MINUTES` | `120` | 规则卡第 2 项：单次最长时长 |
+| `ADJACENT_GAP_MINUTES` | `30` | 规则卡第 3 项：相邻时段需间隔 |
+| `BOOKING_WINDOW_DAYS` | `7` | 规则卡第 4 项：提前预约窗口（含当日） |
+| `CHECKIN_GRACE_MINUTES` | `20` | 规则卡第 5 项：未签到自动释放 |
+| `CHECKIN_EARLY_MINUTES` | `15` | 可提前多久签到（签到窗口下界） |
+| `NOSHOW_THRESHOLD` | `3` | 规则卡第 6 项：爽约次数阈值 |
 | `SUSPEND_DAYS` | `14` | 停权天数 |
+| `SUSPEND_WINDOW_DAYS` | `30` | 爽约计数的滚动窗口 |
+| `OPEN_START_MIN` / `OPEN_END_MIN` | `480` / `1320` | 默认开放时间 08:00—22:00（距 00:00 的分钟数） |
+| `AI_PROVIDER` | `rule` / `openai` | `rule` 为本地规则解析，不依赖外部服务 |
+| `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` | `__PLACEHOLDER__` | 仅 `AI_PROVIDER=openai` 时使用 |
+| `DISABLE_CRON` | `1` | 测试用：关掉定时扫描，避免干扰造数 |
 
-前端 `frontend/admin/.env.production`：
+前端 `frontend/admin`：
 
 | 变量 | 示例值 | 说明 |
 | --- | --- | --- |
-| `VITE_API_BASE` | `/api` | 与页面同域，避免跨域 |
+| `VITE_API_BASE` | `/api` | 与页面同域，避免跨域；独立预览 dist 时可临时改成绝对地址 |
+| `VITE_PROXY_TARGET` | `http://127.0.0.1:3000` | 仅 dev 时 vite 代理用 |
 
-小程序 `frontend/miniprogram/api/config.js`：
+小程序 `frontend/miniprogram/app.js`：
 
 | 常量 | 示例值 | 说明 |
 | --- | --- | --- |
-| `BASE_URL` | `https://<已备案域名>/api` | 必须是 HTTPS 且已在小程序后台配置 |
+| `globalData.baseUrl` | `http://127.0.0.1:3000/api`（开发）/ `https://<已备案域名>/api`（上线） | 上线必须 HTTPS 且在小程序后台配置合法域名 |
 
 ---
 
@@ -344,15 +384,20 @@ bash scripts/check-env.sh     # 校验 Node/MySQL 版本、端口占用、时区
 
 | 现象 | 可能原因 | 处理 |
 | --- | --- | --- |
+| `pnpm install` 报 `ERR_PNPM_IGNORED_BUILDS: Ignored build scripts: prisma, @prisma/engines, @nestjs/core, esbuild` | pnpm 11 不再读 `package.json` 的 `pnpm.onlyBuiltDependencies` | 写进 `pnpm-workspace.yaml` 的 `allowBuilds:`（`pnpm approve-builds` 会自动改写），然后重装。装完 `prisma --version` 应能看到 query engine 路径 |
+| 启动即崩，日志 `P1012 Environment variable not found: DATABASE_URL` | `.env` 在 `AppModule` 之后才加载，`PrismaService` 初始化时还读不到 | `main.ts` 第一行必须 `import 'dotenv/config';`（要在 import AppModule 之前）；`dotenv` 需显式加入依赖 |
+| 登录报 500：`The table 'main.users' does not exist` | SQLite 相对路径按 **schema 目录**（`backend/prisma/`）解析，连到了空的 `prisma/dev.db` | `.env` 用 `file:../dev.db`；删掉误建的 `backend/prisma/dev.db` 后重跑 `pnpm db:seed` |
+| `pnpm run build` 报 `'node' is not recognized` | node 不在 PATH（本机 node 装在运行时目录里） | 先把 node 所在目录加进 `$env:PATH` 再执行 |
+| `pnpm run build --reporter=...` 报 `CACError: Unknown option '--reporter'` | 该参数会被透传给 vite | `run` 后面只写脚本名，参数留给 `add/install` |
+| 改了代码但接口仍 404 | 3000 端口上跑的是旧进程 | `Get-NetTCPConnection -LocalPort 3000 -State Listen` 查 PID → `Stop-Process` → 重启 |
 | `git clone` 后目录是空的 | 只推了空仓库，未推提交 | 在源仓库 `git push -u origin main`，确认远端有 `main` |
-| 小程序请求报 `url not in domain list` | 未配置合法域名，或用了 http / IP | 开发阶段勾选「不校验合法域名」；上线前在公众平台配置 HTTPS 域名 |
-| 后台刷新子路由 404 | Nginx 未配置 `try_files $uri $uri/ /index.html` | 见 `deploy/nginx/site.conf` |
+| 小程序请求报 `url not in domain list` | 未配置合法域名，或用了 http / IP | 开发阶段勾选「不校验合法域名」；上线前配置 HTTPS 域名 |
+| 后台刷新子路由 404 | Nginx 未配置 `try_files $uri $uri/ /index.html` | 见 `deploy/nginx/site.conf`；后台本身用的是 hash 路由，天然规避 |
 | 接口 404 但后端在跑 | `/api` 反代漏了路径前缀 | Nginx `proxy_pass http://127.0.0.1:3000;` 不要吃掉 `/api` |
-| 跨域报错 | 前端直连了后端端口 | 生产走同域 `/api` 反代；开发用 Vite proxy |
-| 预约时间整体偏 8 小时 | 时区未设 `Asia/Shanghai` | 数据库、容器、Node 三处同时设置 `TZ` |
+| 预约时间整体偏 8 小时 | 时区未设 `Asia/Shanghai` | 数据库与 Node 同时设置 `TZ` |
 | 明明没人约却提示冲突 | 未排除 `CANCELLED` / `NO_SHOW` 记录 | 冲突查询只统计 `PENDING`、`CHECKED_IN` |
-| 定时任务不释放 | 扫描周期大于释放阈值，或进程未常驻 | 扫描周期 < 20 分钟；PM2 `--instances 1` 防止多实例重复执行 |
-| `prisma migrate` 报字符集错误 | 库未建或非 `utf8mb4` | `CREATE DATABASE zhijue DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_0900_ai_ci;` |
+| 定时任务不释放 | 扫描周期大于释放阈值，或进程未常驻 | 扫描周期（5 分钟）< 20 分钟；PM2 `--instances 1` 防止多实例重复执行 |
+| 用 `Invoke-RestMethod` 测中文参数接口，后端收到的关键字是乱码 | PowerShell 默认用 ANSI 编码发送 body | `[System.Text.Encoding]::UTF8.GetBytes($json)` + `ContentType 'application/json; charset=utf-8'` |
 
 ---
 
@@ -364,10 +409,12 @@ bash scripts/check-env.sh     # 校验 Node/MySQL 版本、端口占用、时区
 | 需求说明书 | `docs/作业一-需求说明书.docx` / `.pdf` | 23 页，正文约 6400 字（不含表格）：项目概述、角色权限、13 条约束、28 条验收用例、非功能需求、原型说明、**附录 B 规则口径冻结表（F-01～F-19）** |
 | 小组分工与贡献表 | `docs/作业一-小组分工与贡献表.docx` / `.pdf` | 首次提交填写分工；作业四补 Git 统计与互评 |
 | 低保真原型 | `docs/作业一-低保真原型.pdf`（9 页） | 小程序 6 页 + 后台 6 模块；DOCX 版同目录 |
-| 原型源文件 | `docs/prototype/*.html` + `docs/images/prototype/*.png` | 改 HTML 后可用其中注释的 Edge 命令重新截图 |
-| AI 使用日志 | `docs/ai-log.md` | 作业一已记 4 条，作业二起逐条追加至 ≥15 条 |
-| 课程原始材料 | `docs/materials/` | 课件、四次作业要求、五个模板，只读留档 |
-| 实践报告 `[作业四]` | `docs/` | 不少于 6000 字，含「AI 帮倒忙」一节 |
+| 接口文档 | `docs/api.md` | 35 个路由、五组接口（预约 / 查询 / 签到 / 取消 / 统计）、请求与响应示例、错误码表 |
+| 数据库设计说明 | `docs/database.md` | 13 张表、索引、关键字段取值、`booking_slots` 与 `occupancy_records` 的分工 |
+| AI 使用日志 | `docs/ai-log.md` | 16 条，含任务 / 提示词要点 / 采纳或驳回 / 发现的问题 |
+| 课程原始材料 | `docs/materials/` | 课件、四次作业要求、五个模板（只读留档） |
+
+
 
 ---
 
@@ -375,10 +422,8 @@ bash scripts/check-env.sh     # 校验 Node/MySQL 版本、端口占用、时区
 
 | 姓名 | 学号 | 角色 | 负责模块 |
 | --- | --- | --- | --- |
-| 【姓名1】 | 【学号1】 | 组长 / 后端 | 项目统筹、Git 主干与发布、预约与冲突判定（时隙模型/资源行锁/唯一索引）、接口文档、答辩主讲 |
-| 【姓名2】 | 【学号2】 | 小程序前端 | P1 空档查询、P2 预约下单、P3 扫码签到、P4 我的预约、P5 取消与申诉、P6 信用分、12 页原型与截图 |
-| 【姓名3】 | 【学号3】 | 后台前端 | 管理后台 B1—B6 六个模块、统计口径与图表、管理端交互自测 |
-| 【姓名4】 | 【学号4】 | 测试与部署 | 28 条用例脚本化与回归、10 并发与幂等压测、Nginx / 云数据库 / 备份、文档校对与提交检查 |
+| 潘炜俊 | 2024030202103 | 组长 / 后端 | 项目统筹、Git 主干与发布、预约与冲突判定（时隙模型/资源行锁/唯一索引）、接口文档、答辩主讲 |
+| 孙树锋 | 2024030202110 | 小程序前端 | P1 空档查询、P2 预约下单、P3 扫码签到、P4 我的预约、P5 取消与申诉、P6 信用分、12 页原型与截图 |
+| 吴亮年 | 2024030202121 | 后台前端 | 管理后台 B1—B6 六个模块、统计口径与图表、管理端交互自测 |
+| 陈玉和 | 2024030202011 | 测试与部署 | 28 条用例脚本化与回归、10 并发与幂等压测、Nginx / 云数据库 / 备份、文档校对与提交检查 |
 
-> 本组 4 人，一人对一个可交付物负责；接口契约由前端两人与后端在作业二开工前共同确认后方可改字段。
-> 详细职责、协作边界与投入见 `docs/作业一-小组分工与贡献表.docx`。提交前请把 `【】` 占位替换为本组真实信息。
