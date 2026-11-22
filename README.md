@@ -333,6 +333,14 @@ node node_modules/jest/bin/jest.js --runInBand --silent
 
 用例与 `docs/作业一-需求说明书.docx` 第 5 章的表 5-1 一一对应（TC-01～TC-28），`test/global-setup.js` 每次重建独立的 `prisma/test.db`，不污染开发库。
 
+### 7.5.1 一条命令做前后端契约自检
+
+```bash
+node scripts/check-api-contract.js
+```
+
+它把「后端 `@Get/@Post/@Patch` 真实路由（34 条）」与「小程序、后台两份接口封装」「`docs/api.md` 的章节」对三遍，任何一处对不上就以退出码 1 结束。防的就是这类事故：后端改了路径、前端忘改，只有点到那一页才 404。
+
 ### 7.6 答辩现场「换一张规则卡」
 
 六项参数全部来自 `.env`（`SLOT_MINUTES` / `MAX_DURATION_MINUTES` / `ADJACENT_GAP_MINUTES` / `BOOKING_WINDOW_DAYS` / `CHECKIN_GRACE_MINUTES` / `NOSHOW_THRESHOLD` + `SUSPEND_DAYS`），由 `src/config/rulecard.ts` 统一读取，前端从 `GET /api/venues/rulecard` 拉取并渲染文案。改参数只需：改 `.env` → 重启后端 → 前端自动跟随，**不需要改任何业务代码**。
