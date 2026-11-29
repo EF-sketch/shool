@@ -31,14 +31,17 @@ Page({
     this.setData({ loading: true });
     try {
       const res = await api.myCredit();
-      const score = res.score || 0;
+      // 后端 /stats/credit 的字段是 balance / noshowInWindow / suspendedUntil，
+      // 不是 score / noshowCount —— 之前读错字段，页面一直显示 0 分
+      const score = res.balance ?? res.score ?? 0;
+      const noshow = res.noshowInWindow ?? res.noshowCount ?? 0;
       this.setData({
         score,
         level: score >= 100 ? '优秀' : score >= 80 ? '良好' : score >= 60 ? '一般' : '较差',
         levelTip: score >= 100 ? '保持满分的预约记录' : `再得 ${Math.max(0, 100 - score)} 分达到「优秀」`,
-        noshowCount: res.noshowCount || 0,
-        suspendedEnd: res.suspendedEnd || '',
-        records: (res.records || res.logs || []).map((r) => ({
+        noshowCount: noshow,
+        suspendedEnd: res.suspendedUntil || '',
+        records: (res.logs || res.records || []).map((r) => ({
           ...r,
           reasonText: REASON_TEXT[r.reason] || r.reason,
           positive: r.delta > 0,

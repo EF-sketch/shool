@@ -19,17 +19,23 @@ Page({
     try {
       const res = await api.myBookings({ status: 'PENDING' });
       const list = (res && res.items) || [];
-      // 取「最早的一条待签到」：列表默认按时间倒序，这里自己排一次，
-      // 保证演示码指向马上要开始的那一单（签到窗口正好开着）
+      const startOf = (b) => new Date(`${b.date}T${b.start || '00:00'}:00`).getTime();
+      const now = Date.now();
+      // 优先挑「此刻正处在签到窗口内」的那一单（窗口 = 开始前 15 分钟 ~ 开始后 20 分钟），
+      // 这样打开页面点一下就能签成功；没有就退回最近的一单并注明「未到窗口」
+      const inWindow = list.find((b) => {
+        const t = startOf(b);
+        return !Number.isNaN(t) && now >= t - 15 * 60 * 1000 && now <= t + 20 * 60 * 1000;
+      });
       const sorted = list.slice().sort((a, b) => `${a.date} ${String(a.startMin).padStart(4, '0')}`.localeCompare(`${b.date} ${String(b.startMin).padStart(4, '0')}`));
-      const target = sorted[0];
+      const target = inWindow || sorted[0];
       if (!target) {
         this.setData({ demoCode: '', demoLabel: '当前没有待签到的预约，先去「空档」下单' });
         return;
       }
       this.setData({
         demoCode: String(target.code).slice(-6),
-        demoLabel: `${target.venueName || '场地'} ${target.start}-${target.end}`,
+        demoLabel: `${target.venueName || '场地'} ${target.start}-${target.end}${inWindow ? '（窗口已开，可直接签）' : '（还没到签到窗口）'}`,
       });
     } catch (e) {
       // 拉不到就不显示演示按钮，不影响手输

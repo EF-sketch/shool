@@ -40,7 +40,11 @@ Page({
   async load() {
     this.setData({ loading: true });
     try {
-      const res = await api.myBookings({ status: this.data.status || undefined, pageSize: 30 });
+      // 不传 undefined：wx.request 会把它序列化成字符串 "undefined" 拼进查询串，
+    // 后端按 status="undefined" 过滤就变成 0 条（实测踩过）
+    const params = { pageSize: 30 };
+    if (this.data.status) params.status = this.data.status;
+    const res = await api.myBookings(params);
       this.setData({
         items: (res.items || []).map((b) => ({
           ...b,

@@ -33,10 +33,20 @@ export class VenuesService {
 
   async list(query: { campus?: string; type?: string; keyword?: string; date?: string }) {
     const where: any = { status: 'ACTIVE' };
-    if (query.campus) where.campus = query.campus;
-    if (query.type) where.type = query.type;
-    if (query.keyword) {
-      where.OR = [{ name: { contains: query.keyword } }, { code: { contains: query.keyword } }];
+    // wx.request 会把 undefined 序列化成字符串 "undefined" 拼进查询串，
+    // 直接拿来当条件会筛出 0 条（实测 /venues?type=undefined → 0 个场地），
+    // 所以这里把空值与 "undefined"/"null" 一律当成「不过滤」。
+    const clean = (v?: string) => {
+      const s = (v || '').trim();
+      return !s || s === 'undefined' || s === 'null' ? '' : s;
+    };
+    const campus = clean(query.campus);
+    const type = clean(query.type);
+    const keyword = clean(query.keyword);
+    if (campus) where.campus = campus;
+    if (type) where.type = type;
+    if (keyword) {
+      where.OR = [{ name: { contains: keyword } }, { code: { contains: keyword } }];
     }
     const venues = await this.prisma.venue.findMany({ where, orderBy: { code: 'asc' } });
     const date = query.date || todayStr();

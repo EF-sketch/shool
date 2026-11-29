@@ -198,8 +198,15 @@ export class BookingsService {
     const page = Math.max(1, Number(query.page) || 1);
     const pageSize = Math.min(50, Math.max(1, Number(query.pageSize) || 20));
     const where: any = {};
-    if (query.status) where.status = query.status;
-    if (query.date) where.date = query.date;
+    // 同 venues.list：小程序会把 undefined 拼成字符串 "undefined"，这里统一当「不过滤」
+    const clean = (v?: string) => {
+      const s = (v || '').trim();
+      return !s || s === 'undefined' || s === 'null' ? '' : s;
+    };
+    const status = clean(query.status);
+    const date = clean(query.date);
+    if (status) where.status = status;
+    if (date) where.date = date;
     if (query.venueId) where.venueId = Number(query.venueId);
 
     if (user.role === 'VENUE_ADMIN') {

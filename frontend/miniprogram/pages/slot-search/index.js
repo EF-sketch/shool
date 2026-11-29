@@ -46,7 +46,10 @@ Page({
   async loadVenues() {
     this.setData({ loading: true });
     try {
-      const list = await api.venues({ type: TYPES[this.data.typeIndex].key || undefined });
+      // 只在选了具体类型时才传 type：传 undefined 会被 wx.request 序列化成
+      // 字符串 "undefined"，后端按 type="undefined" 过滤会返回 0 个场地（实测踩过）
+      const typeKey = TYPES[this.data.typeIndex].key;
+      const list = await api.venues(typeKey ? { type: typeKey } : {});
       // 逐个场地取当天空档（演示项目 5 个场地，串行请求足够；生产应改成批量接口）
       const venues = [];
       for (const v of list) {
