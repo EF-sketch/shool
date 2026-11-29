@@ -4,6 +4,9 @@
  * 内容：5 个场地、3 类角色 9 个账号、前后各 10 天的时隙、近 7 天的历史预约（用于统计与爽约名单）。
  * 幂等：先按顺序清空业务表再写入，本地反复跑不会叠加脏数据。
  */
+// 与 src/main.ts 同理：PrismaClient 一构造就要读 DATABASE_URL，
+// 晚一步加载 .env 就会报 P1012「Environment variable not found: DATABASE_URL」
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 
@@ -216,6 +219,37 @@ async function main() {
     data: { venueId: a301.id, date: tomorrow, startMin: 720, endMin: 780, reason: '日常消杀', createdBy: users.venueAdmin.id },
   });
   await prisma.slot.updateMany({ where: { venueId: a301.id, date: tomorrow, startMin: { gte: 720, lt: 780 } }, data: { status: 'MAINTENANCE' } });
+
+  // 「打开小程序就能演示签到」：给李明造一条此刻正处在签到窗口内的预约
+  // 签到窗口是 [开始-15 分钟, 开始+20 分钟]，所以取当前所在的半小时格子；
+  // 如果当前已经过了格子起点 20 分钟以上，就挪到下一个格子（此时处在「开始前」的窗口内）
+  const nowDate = new Date();
+  const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+  let demoStart = Math.floor(nowMin / RULE.SLOT) * RULE.SLOT;
+  if (nowMin - demoStart > 19) demoStart += RULE.SLOT;
+  if (demoStart + 60 > RULE.OPEN_END) demoStart = RULE.OPEN_END - 60;
+  const demoVenue = venues[1] || venues[0];
+  const demoCode = `ZY${today.replace(/-/g, '')}000900`;
+  const demoBooking = await prisma.booking.create({
+    data: {
+      code: demoCode,
+      userId: users.students[0].id,
+      venueId: demoVenue.id,
+      date: today,
+      startMin: demoStart,
+      endMin: demoStart + 60,
+      people: 2,
+      purpose: '签到演示',
+      status: 'PENDING',
+    },
+  });
+  const demoSlots = await prisma.slot.findMany({
+    where: { venueId: demoVenue.id, date: today, startMin: { gte: demoStart, lt: demoStart + 60 } },
+    orderBy: { startMin: 'asc' },
+  });
+  await prisma.bookingSlot.createMany({
+    data: demoSlots.map((s) => ({ bookingId: demoBooking.id, venueId: demoVenue.id, date: today, startMin: s.startMin, slotId: s.id })),
+  });
 
   const counts = {
     venues: await prisma.venue.count(),

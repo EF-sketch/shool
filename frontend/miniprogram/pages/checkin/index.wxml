@@ -16,7 +16,11 @@
       <input class="input code" type="number" maxlength="12" value="{{code}}" bindinput="onInput" placeholder="例如 000731" />
     </view>
     <view class="btn-primary {{loading ? 'disabled' : ''}}" bindtap="submit">{{loading ? '签到中…' : '提交签到'}}</view>
-    <view class="btn-ghost" style="margin-top: 16rpx" bindtap="onDemo">用演示码试一次（{{demoCode}}）</view>
+    <block wx:if="{{demoCode}}">
+      <view class="btn-ghost" style="margin-top: 16rpx" bindtap="onDemo">用演示码试一次（{{demoCode}}）</view>
+      <view class="muted" style="margin-top: 8rpx">取自你最近一条待签到的预约：{{demoLabel}}</view>
+    </block>
+    <view class="muted" wx:else style="margin-top: 8rpx">{{demoLabel || '当前没有待签到的预约'}}</view>
   </view>
 
   <view class="card" wx:if="{{result}}">
