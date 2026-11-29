@@ -51,7 +51,28 @@ Page({
     wx.scanCode({
       onlyFromCamera: false,
       success: (res) => {
-        const code = String(res.result || '').replace(/\D/g, '');
+        const raw = String(res.result || '').trim();
+        if (!raw) return;
+        // 门牌二维码：内容是场地编号（A301，或写成 ZHIYUE|A301）。
+        // 这种码不认人，由服务端找出「我此刻在该场地可签到的那一单」。
+        const door = raw.match(/^(?:ZHIYUE\s*\|\s*)?([A-Za-z]{1,3}\d{1,3})$/i);
+        if (door) {
+          this.setData({ code: '', loading: true });
+          api.checkin({ venueCode: door[1].toUpperCase() })
+            .then((r) => {
+              this.setData({ result: r });
+              wx.showToast({ title: '签到成功', icon: 'success' });
+            })
+            .catch((e) => this.showError(e))
+            .then(() => this.setData({ loading: false }));
+          return;
+        }
+        // 预约码二维码：完整单号（ZY…）直接用；纯数字按后 6 位处理
+        const code = /^ZY/i.test(raw) ? raw.toUpperCase() : raw.replace(/\D/g, '');
+        if (!code) {
+          wx.showToast({ title: '二维码里没有可用的签到码', icon: 'none' });
+          return;
+        }
         this.setData({ code }, () => this.submit());
       },
       fail: () => {
@@ -76,14 +97,20 @@ Page({
       this.setData({ result: res });
       wx.showToast({ title: '签到成功', icon: 'success' });
     } catch (e) {
-      const map = {
-        CHECKIN_WINDOW: '不在签到窗口内：只能在使用开始前 15 分钟至开始后 20 分钟内签到。',
-        STATE_INVALID: '该预约当前状态不允许签到（已取消 / 已完成 / 已爽约）。',
-        NOT_FOUND: '没有找到这个预约码，请核对门牌上的号码。',
-      };
-      wx.showModal({ title: e.code || '签到失败', content: map[e.code] || e.message, showCancel: false });
+      this.showError(e);
     } finally {
       this.setData({ loading: false });
     }
+  },
+
+  /** 错误码 → 一句能照着做的话（扫码和手输共用） */
+  showError(e) {
+    const map = {
+      CHECKIN_WINDOW: '不在签到窗口内：只能在使用开始前 15 分钟至开始后 20 分钟内签到。',
+      STATE_INVALID: '该预约当前状态不允许签到（已取消 / 已完成 / 已爽约）。',
+      NOT_FOUND: '没有找到这个预约码，请核对门牌上的号码。',
+      FORBIDDEN: '这不是你的预约，只能为自己的预约签到。',
+    };
+    wx.showModal({ title: e.code || '签到失败', content: map[e.code] || e.message, showCancel: false });
   },
 });

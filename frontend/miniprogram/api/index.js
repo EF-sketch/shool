@@ -26,7 +26,8 @@ module.exports = {
   cancelBooking: (id, reason) => call({ url: `/bookings/${id}/cancel`, method: 'POST', data: { reason } }),
 
   // 签到
-  checkin: (code) => call({ url: '/checkin', method: 'POST', data: { code } }),
+  // code = 6 位签到码或完整预约码；venueCode = 门牌二维码里的场地编号（如 A301）
+  checkin: (payload) => call({ url: '/checkin', method: 'POST', data: typeof payload === 'string' ? { code: payload } : payload }),
 
   // 申诉
   createAppeal: (body) => call({ url: '/appeals', method: 'POST', data: body }),

@@ -237,6 +237,34 @@ describe('TC-01 ~ TC-06 正常场景', () => {
     expect(res.body.status).toBe('CHECKED_IN');
     id.checkedIn = booking.id;
   });
+
+  it('TC-06b 扫门牌签到：只传 venueCode 也能命中「我此刻在窗口内的那一单」', async () => {
+    const startMin = startInCheckinWindow(540, 1260);
+    const booking = await seedBooking({
+      venueId: venue.b205,
+      date: D.today,
+      startMin,
+      endMin: startMin + 30,
+      userId: id.s2,
+    });
+    // 门牌二维码内容是 `ZHIYUE|B205` 这种形式，服务端自己找「我此刻在这一格」的单
+    const res = await request(http)
+      .post('/api/checkin')
+      .set(auth(T.s2))
+      .send({ venueCode: 'ZHIYUE|B205' })
+      .expect(201);
+    expect(res.body.code).toBe(booking.code);
+    expect(res.body.status).toBe('CHECKED_IN');
+  });
+
+  it('TC-06c 扫到不存在的门牌 → 404 NOT_FOUND（不会误签到别人的单）', async () => {
+    const res = await request(http)
+      .post('/api/checkin')
+      .set(auth(T.s1))
+      .send({ venueCode: 'ZHIYUE|ZZZ9' })
+      .expect(404);
+    expect(res.body.code).toBe('NOT_FOUND');
+  });
 });
 
 describe('TC-07 ~ TC-17 边界场景（取决于本组规则卡）', () => {

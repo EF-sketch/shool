@@ -7,6 +7,8 @@ import { clientIp } from '../bookings/bookings.controller';
 class CheckinDto {
   @IsOptional() @IsString() code?: string;
   @IsOptional() @IsString() bookingCode?: string;
+  /** 门牌二维码里的场地编号（如 A301），扫码时用这一种 */
+  @IsOptional() @IsString() venueCode?: string;
 }
 
 @Controller('checkin')
