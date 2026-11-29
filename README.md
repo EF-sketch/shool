@@ -202,16 +202,19 @@ feat/...  ●──●──●──●              /            功能分支�
                         feat/... ●──●──●
 ```
 
-- `main`：**主干，永远可跑**。只接受 PR 合并，不允许直接 push；每次合并打 tag（`a1`、`a2`、`a3`、`a5-archive`）。
+- `main`：**主干，永远可跑**。每次合并打 tag（`a1`、`a2`、`a3`、`a5-archive`）。
 - `feat/<阶段>-<模块>`：功能分支，从 `main` 切出，命名小写短横线。例：`feat/s1-slot-model`、`feat/s2-booking-api`、`feat/s3-checkin-job`、`feat/s4-admin-stats`。
 - `fix/<模块>`：缺陷修复分支，例 `fix/slot-conflict-boundary`。
 - `docs/<主题>`：纯文档改动，例 `docs/requirement-v0.2`。
 
 分支已建立（`git branch -a` 可查），功能分支以当前主干为起点，开工时先 `git pull --rebase`。
 
+> **实际用法的说明（避免文档与历史对不上）**：作业一、作业二的后端与前端骨架是组长一人连续开发的，按「一次提交一件事」的粒度直接提交到 `main`（提交信息仍是 Conventional Commits，见 `git log --oneline`）。四条 `feat/*` 已建立并推送到远端，从作业三开始并行推进（部署、接口联调、小程序提审、答辩材料四条线）时按上面的模型走：从 `main` 切分支 → 完成 → PR → Squash 合并。
+
+
 ### 5.2 合并规则
 
-1. 合并前必须：本地跑通 `npm run lint` 与相关用例；PR 描述写清「改了什么、为什么、怎么验」。
+1. 合并前必须：本地跑通 `node scripts/check-api-contract.js`（前端调用与后端路由、接口文档三方一致）与 `backend` 的 28 条用例；PR 描述写清「改了什么、为什么、怎么验」。
 2. 合并方式统一 `Squash and merge`，保持主干历史线性、一次提交一件事。
 3. 冲突由**后提交者**解决，解决后在群里说明改了哪些文件，避免互相覆盖。
 4. 禁止 `git push -f` 到 `main`；禁止提交 `.env`、密钥、数据库导出文件。
