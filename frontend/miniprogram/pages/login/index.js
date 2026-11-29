@@ -7,6 +7,14 @@ Page({
     password: 'zhijue@123',
     loading: false,
     error: '',
+    baseUrl: '',
+  },
+
+  // 把当前使用的接口地址显示在页面底部：真机连不上时先看这一行
+  // ——若是 127.0.0.1，说明手机上跑的是旧包或 platform 判错；
+  //   若是局域网 IP，说明包是新的，问题在网络层（不同 WiFi / 防火墙 / 隔离）
+  onLoad() {
+    this.setData({ baseUrl: getApp().globalData.baseUrl });
   },
 
   onInput(e) {
