@@ -19,6 +19,11 @@
 const LOCAL = 'http://127.0.0.1:3000/api';
 const LAN = 'http://10.73.27.10:3000/api';
 
+// 运行时可覆盖（存在本地缓存里）：小组共用一台后端、或临时起了内网穿透时，
+// 不用改代码重新编译，直接在登录页长按「接口地址」那行改成隧道地址即可，
+// 四个人各自填一次，谁的手机都能连上同一套后端。
+const OVERRIDE_KEY = 'zhijue_api_base';
+
 function detectPlatform() {
   try {
     return wx.getSystemInfoSync().platform || 'devtools';
@@ -27,12 +32,42 @@ function detectPlatform() {
   }
 }
 
+function getOverride() {
+  try {
+    return (wx.getStorageSync(OVERRIDE_KEY) || '').trim();
+  } catch (e) {
+    return '';
+  }
+}
+
+function setOverride(url) {
+  try {
+    const v = (url || '').trim().replace(/\/+$/, '');
+    if (v) wx.setStorageSync(OVERRIDE_KEY, v);
+    else wx.removeStorageSync(OVERRIDE_KEY);
+    return v;
+  } catch (e) {
+    return '';
+  }
+}
+
+function resolveBase() {
+  const override = getOverride();
+  if (override) return override;
+  return detectPlatform() === 'devtools' ? LOCAL : LAN;
+}
+
 const platform = detectPlatform();
 
 module.exports = {
   platform,
   isDevtools: platform === 'devtools',
-  baseUrl: platform === 'devtools' ? LOCAL : LAN,
+  baseUrl: resolveBase(),
   localBase: LOCAL,
   lanBase: LAN,
+  resolveBase,
+  getOverride,
+  setOverride,
+  OVERRIDE_KEY,
 };
+

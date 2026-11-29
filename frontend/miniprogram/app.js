@@ -13,6 +13,8 @@ App({
   },
 
   onLaunch() {
+    // 地址可能在本次启动前被改过（登录页长按「接口地址」可改），这里重新解析一次
+    this.globalData.baseUrl = config.resolveBase();
     const session = getToken();
     if (session && session.user) {
       this.globalData.user = session.user;

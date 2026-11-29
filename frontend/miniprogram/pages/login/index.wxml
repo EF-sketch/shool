@@ -22,9 +22,11 @@
       <view>学生 202425001436 王芳（停权中，用于验证 TC-28）</view>
     </view>
     <!-- 把实际请求地址显示出来：真机连不上时，一眼能看出用的是 127.0.0.1 还是局域网 IP，
-         也能立刻判断手机上跑的是不是最新编译的包 -->
-    <view class="muted" style="margin-top: 24rpx; font-size: 22rpx; color: #94a3b8; word-break: break-all">
-      接口地址：{{baseUrl}}
+         也能立刻判断手机上跑的是不是最新编译的包。
+         长按这一行可以改成任意地址（如内网穿透拿到的 https 隧道），改完立即生效、不用重新编译 -->
+    <view class="muted" style="margin-top: 24rpx; font-size: 22rpx; color: #94a3b8; word-break: break-all"
+          data-url="{{baseUrl}}" bindlongpress="editBaseUrl">
+      接口地址：{{baseUrl}}{{baseIsOverride ? '（已手动指定）' : '（长按可修改）'}}
     </view>
   </view>
 </view>
