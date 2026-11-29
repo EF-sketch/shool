@@ -1,12 +1,13 @@
 // 「智约」小程序入口
 // 只做三件事：读环境变量、恢复登录态、把 request 统一成 Promise（含错误码透传）
 const { getToken, setSession, clearSession } = require('./utils/session');
+const config = require('./config');
 
 App({
   globalData: {
-    // 后端地址：开发者工具里改成 http://127.0.0.1:3000/api；
-    // 真机/体验版必须是 https 且域名已在小程序后台备案（作业三）
-    baseUrl: 'http://127.0.0.1:3000/api',
+    // 后端地址集中在 config.js：开发者工具用 127.0.0.1，真机自动换成局域网 IP
+    // （真机上的 127.0.0.1 指向手机自己，直接写死会报「网络异常」）
+    baseUrl: config.baseUrl,
     user: null,
     rulecard: null,
   },
@@ -63,7 +64,9 @@ App({
           reject(err);
         },
         fail: (e) => {
-          const err = new Error('网络异常，请检查后端是否已启动');
+          // 把实际请求的地址写进错误里：真机调试连不上时，一眼能看出用的是不是
+          // 手机自己那个 127.0.0.1（= 必然失败），省得去猜
+          const err = new Error(`连不上后端（${this.globalData.baseUrl}），请确认后端已启动、手机与电脑在同一个 WiFi`);
           err.code = 'NETWORK';
           err.detail = e;
           reject(err);
