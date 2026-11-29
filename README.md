@@ -361,6 +361,14 @@ node scripts/check-api-contract.js
 
 它把「后端 `@Get/@Post/@Patch` 真实路由（34 条）」与「小程序、后台两份接口封装」「`docs/api.md` 的章节」对三遍，任何一处对不上就以退出码 1 结束。防的就是这类事故：后端改了路径、前端忘改，只有点到那一页才 404。
 
+### 7.5.2 小程序静态自检（打不开开发者工具时也能查）
+
+```bash
+node scripts/check-miniprogram.js          # 加 --verbose 会列出 {{}} 里未声明的字段提示
+```
+
+查三件事：`app.json` 登记的页面四件套是否齐全、WXML 里 `bindtap` 绑定的处理函数在页面 JS 里是否真的存在、`require` 的相对路径是否存在。这三类是「一进页面就报 `xxx is not a function`」的常见原因，在启动工具前就能拦住。
+
 ### 7.6 答辩现场「换一张规则卡」
 
 六项参数全部来自 `.env`（`SLOT_MINUTES` / `MAX_DURATION_MINUTES` / `ADJACENT_GAP_MINUTES` / `BOOKING_WINDOW_DAYS` / `CHECKIN_GRACE_MINUTES` / `NOSHOW_THRESHOLD` + `SUSPEND_DAYS`），由 `src/config/rulecard.ts` 统一读取，前端从 `GET /api/venues/rulecard` 拉取并渲染文案。改参数只需：改 `.env` → 重启后端 → 前端自动跟随，**不需要改任何业务代码**。
