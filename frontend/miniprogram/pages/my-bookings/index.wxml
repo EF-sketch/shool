@@ -22,6 +22,19 @@
         {{item.date}} {{item.start}}–{{item.end}} · {{item.people}} 人 · {{item.code}}
       </view>
 
+      <!-- 闭环五步：查空档 → 提交预约 → 到店签到 → 结束释放 → 信用结算 -->
+      <view class="flow">
+        <view class="flow-dots">
+          <view
+            wx:for="{{item.steps}}"
+            wx:for-item="s"
+            wx:key="n"
+            class="flow-dot {{s.done ? 'done' : ''}} {{s.now ? 'now' : ''}}"
+          >{{s.n}}</view>
+        </view>
+        <view class="flow-cur {{item.step >= 5 ? 'end' : ''}}">第 {{item.step}} 步 · {{item.stepLabel}}</view>
+      </view>
+
       <view class="deadline" wx:if="{{item.canCheckin && item.checkinDeadlineText}}">
         请在 {{item.checkinDeadlineText}} 前签到，否则自动释放
       </view>

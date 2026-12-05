@@ -17,6 +17,37 @@ function hhmmOf(iso) {
   return `${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+/**
+ * 闭环五步：① 查空档 ② 提交预约 ③ 到店签到 ④ 结束释放 ⑤ 信用结算
+ * 返回 { step, steps }：step 是「这张单走到第几步」，steps 给 wxml 渲染用。
+ * 取消的单停在 ②（预约已作废，后面三步不会发生）。
+ */
+const FLOW = [
+  { n: 1, label: '查空档' },
+  { n: 2, label: '提交预约' },
+  { n: 3, label: '到店签到' },
+  { n: 4, label: '结束释放' },
+  { n: 5, label: '信用结算' },
+];
+
+function flowOf(status) {
+  const step =
+    status === 'PENDING' ? 3
+      : status === 'CHECKED_IN' ? 4
+        : status === 'COMPLETED' ? 5
+          : status === 'NO_SHOW' ? 5
+            : 2; // CANCELLED
+  return {
+    step,
+    stepLabel: (FLOW.find((f) => f.n === step) || FLOW[FLOW.length - 1]).label,
+    steps: FLOW.map((f) => ({
+      ...f,
+      done: f.n < step,
+      now: f.n === step,
+    })),
+  };
+}
+
 Page({
   data: {
     tabs: TABS,
@@ -58,6 +89,7 @@ Page({
           canCheckin: b.status === 'PENDING',
           canCancel: b.status === 'PENDING',
           canAppeal: b.status === 'NO_SHOW',
+          ...flowOf(b.status),
         })),
       });
     } finally {

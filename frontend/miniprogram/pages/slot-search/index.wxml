@@ -1,4 +1,17 @@
 <view class="wrap">
+  <!-- 闭环五步的第 ① 步：这一页只负责「查得到空档」，后面四步分别在预约/签到/我的预约/信用分 -->
+  <view class="flowbar">
+    <view class="flowbar-dots">
+      <view class="flow-dot now">1</view>
+      <view class="flow-dot">2</view>
+      <view class="flow-dot">3</view>
+      <view class="flow-dot">4</view>
+      <view class="flow-dot">5</view>
+    </view>
+    <text class="flowbar-text">第 1 步 · 查空档</text>
+    <text class="flowbar-total">共 5 步</text>
+  </view>
+
   <view class="ai-box">
     <input class="ai-input" value="{{keyword}}" bindinput="onKeyword" placeholder="试试说：「明天下午三点，两个人，安静点的地方」" confirm-type="search" bindconfirm="onAiSearch" />
     <view class="btn-ghost ai-btn" bindtap="onAiSearch">解析</view>

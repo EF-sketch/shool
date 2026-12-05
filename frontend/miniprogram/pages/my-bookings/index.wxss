@@ -50,3 +50,50 @@
   line-height: 64rpx;
   font-size: 26rpx;
 }
+
+/* 闭环五步进度：已走过的实心、当前步描边高亮、未到的留白 */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin: 10rpx 0 4rpx;
+}
+
+.flow-dots {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.flow-dot {
+  width: 34rpx;
+  height: 34rpx;
+  line-height: 34rpx;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 20rpx;
+  color: #94a3b8;
+  background: #f1f5f9;
+  border: 1rpx solid #e2e8f0;
+}
+
+.flow-dot.done {
+  color: #fff;
+  background: #93c5fd;
+  border-color: #93c5fd;
+}
+
+.flow-dot.now {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.flow-cur {
+  font-size: 22rpx;
+  color: #2563eb;
+}
+
+.flow-cur.end {
+  color: #16a34a;
+}
