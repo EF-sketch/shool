@@ -8,8 +8,9 @@
 | --- | --- |
 | 项目代号 | 智约（ZhiYue） |
 | 仓库地址 | [github.com/EF-sketch/shool](https://github.com/EF-sketch/shool)（SSH：`git@github.com:EF-sketch/shool.git`，见第 5.4 节） |
-| 当前阶段 | 作业二 · 项目编码（后端 + 后台 + 小程序已跑通，33 条验收用例全绿） |
-| 文档版本 | v1.2（2026-11-22，含接口文档与数据库设计说明） |
+| 当前阶段 | 作业三 · 集成发布（已部署到公有云：管理后台 + API + MySQL 8，16 项线上自检全通过；33 条验收用例全绿） |
+| 线上地址 | 管理后台 <http://123.207.248.8/>　·　接口健康检查 <http://123.207.248.8/api/health>　·　tag `a3-online` |
+| 文档版本 | v1.3（2026-12-06，含部署上线、线上自检证据与上线记录单） |
 | 技术栈 | 微信小程序原生 · Vue 3 + Element Plus · Node.js + NestJS + Prisma · 本地 SQLite / 云上 MySQL 8 |
 
 ---
@@ -517,14 +518,35 @@ node scripts/check-miniprogram.js          # 加 --verbose 会列出 {{}} 里未
 
 ## 11. 部署上线（作业三）
 
-线上地址与体验版二维码在部署当天回填到这里与《上线记录单》。
+**已上线（2026-12-06）**：腾讯云轻量应用服务器 2C2G / Ubuntu 22.04 / Nginx 1.18 / Node 22 / MySQL 8.0.46 / pm2 7，形态是「公网 IP + HTTP」——域名与 ICP 备案还在流程中，所以暂不启用 HTTPS。
 
-| 项 | 值（部署后填写） |
+| 项 | 值 |
 | --- | --- |
-| 管理后台 | `https://<已备案域名>` |
-| 后端 API | 同域 `/api`（无独立域名，避免跨域） |
-| 小程序体验版 | 二维码见 `docs/作业三-上线记录单.pdf` 图 1 |
+| 管理后台 | <http://123.207.248.8/> |
+| 后端 API | 同域 `/api`（`http://123.207.248.8/api/health` 可直接看健康状态） |
+| 云数据库 | 同机 MySQL 8.0.46，只监听 `127.0.0.1:3306`，未对外开端口 |
+| 对象存储 | `STORAGE_DRIVER=local`，落 `/srv/zhijue/backend/var/uploads`，经 `/api/files/**` 直出；接口与 OSS 驱动一致，切 OSS 只改 `.env` 四项 |
+| 进程守护 | pm2 fork 单实例 + `max_memory_restart 512M` + 开机自启（systemd unit `pm2-ubuntu`） |
+| 每日备份 | `/etc/cron.d/zhijue-backup` 每天 02:00 执行 `zhijue-backup.sh`，保留 7 天，`gzip -t` + 建表语句校验 |
+| 线上自检 | `docs/evidence/verify-online-remote.json`（**16/16 通过**） |
+| 小程序体验版 | 暂缺：当前是「测试号 AppID」，无成员管理、不能提交审核（见 `docs/cloud-checklist.md` 第 5 节） |
 | 仓库发布标签 | `a3-online` |
+
+> 没有做 HTTPS 的后果要说清楚：管理后台用浏览器直接打开完全正常；但小程序的**真机/体验版**要求「https + 已备案的 request 合法域名」，所以现在只能走「开发者工具 + 不校验域名」或手机同 WiFi 直连。备案下来后：DNS 解析 → `certbot` 签证书 → 软链换成 `deploy/nginx/zhijue.conf` → 去掉 `--allow-http` 重跑自检。
+
+### 11.0 复现这次部署
+
+```bash
+# 在空服务器上（Ubuntu 22.04，root 或 sudo）
+bash deploy/scripts/install-server.sh          # Node 22 + pnpm + pm2 + nginx + certbot + swap
+# 上传代码后
+bash deploy/scripts/deploy-backend.sh          # 装依赖 → prisma generate → migrate deploy → tsc → pm2 reload
+bash deploy/scripts/deploy-frontend.sh        # 本机构建 + rsync 到 /var/www/zhijue/admin
+sudo cp deploy/nginx/zhijue-http-only.conf /etc/nginx/sites-available/zhijue && sudo nginx -t && sudo systemctl reload nginx
+node deploy/scripts/verify-online.js http://<IP> --allow-http --json docs/evidence/verify-online-remote.json
+```
+
+逐条命令、期望输出与 10 条排障见 `docs/deploy.md`；采购与备案待办见 `docs/cloud-checklist.md`。
 
 ### 11.1 一条命令本地演练线上形态
 

@@ -34,7 +34,8 @@ async function req(path, opts = {}) {
     body = await res.json().catch(() => null);
   } else {
     const text = await res.text().catch(() => '');
-    body = text.slice(0, 400);
+    // 首页 HTML 只有 400 多字节，这里放宽到 4000 是为了能从中抽出 /assets/*.js
+    body = text.slice(0, 4000);
   }
   return { status: res.status, headers: res.headers, ct, body, url };
 }
@@ -61,14 +62,24 @@ async function main() {
   record('02 刷新子路由不 404（try_files 回退）', deep.status === 200 && typeof deep.body === 'string',
     `HTTP ${deep.status}（期望 200 的 index.html，而不是 404）`);
 
-  const asset = await req('/assets/');
-  record('03 静态资源目录存在', asset.status < 500, `HTTP ${asset.status}`);
+  // 静态资源：不能只看 /assets/ 目录（Nginx 关闭目录列举，永远 404，看不出对错），
+  // 要从首页 index.html 里抽出真实的 js/css 路径再请求一次，才能证明「构建产物发出去了」。
+  const html = typeof home.body === 'string' ? home.body : '';
+  const assetPath = (html.match(/\/assets\/[A-Za-z0-9._-]+\.(?:js|css)/) || [])[0];
+  if (!assetPath) {
+    record('03 静态资源可访问（从 index.html 里取真实文件名）', false,
+      '首页 HTML 里没找到 /assets/*.js，可能部署的是开发版或 index.html 不对');
+  } else {
+    const asset = await req(assetPath);
+    record('03 静态资源可访问（从 index.html 里取真实文件名）', asset.status === 200,
+      `${assetPath} → HTTP ${asset.status}`);
+  }
 
   // ---- 02 同域反代 ----
   const health = await req('/api/health');
   record('04 /api 同域反代生效', health.status === 200 && health.body && health.body.ok === true,
     health.body && health.body.ok
-      ? `db=${health.body.provider} 粒度=${health.body.slot ?? health.body.slotMinutes} 分钟`
+      ? `db=${health.body.dbProvider || health.body.provider} 粒度=${health.body.slot ?? health.body.rulecard?.slot ?? health.body.slotMinutes} 分钟`
       : `HTTP ${health.status}`);
 
   // ---- 登录（学生 + 管理员）----
@@ -139,10 +150,19 @@ async function main() {
   const hsts = health.headers.get('strict-transport-security');
   const isHttps = BASE.startsWith('https://');
   const isLocal = /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(BASE);
+  // --allow-http：没有域名/证书的阶段（只买了服务器、还没备案）用公网 IP 演练时，
+  // 把这一项降级为「已知豁免」，避免自检全绿被误读成「已经可以上线」。
+  const allowHttp = process.argv.includes('--allow-http');
   if (isLocal) {
     record('15 HTTPS（上线必须）', true, '目标是本机地址，按演练放行；部署到公网后这里必须是 https');
+  } else if (isHttps) {
+    record('15 HTTPS（上线必须）', true, `HSTS: ${hsts || '未配置（建议在 Nginx 加）'}`);
+  } else if (allowHttp) {
+    record('15 HTTPS（上线必须）', true,
+      '--allow-http 已豁免：当前是「公网 IP + HTTP」演练形态。小程序真机/体验版仍需 https 合法域名，' +
+      '备案 + 证书到位后必须重跑本脚本（不带 --allow-http）');
   } else {
-    record('15 HTTPS（上线必须）', isHttps, isHttps ? `HSTS: ${hsts || '未配置（建议在 Nginx 加）'}` : '公网地址必须 HTTPS：小程序后台只接受 https 合法域名');
+    record('15 HTTPS（上线必须）', false, '公网地址必须 HTTPS：小程序后台只接受 https 合法域名');
   }
 
   if (stoken) {

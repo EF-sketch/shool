@@ -21,10 +21,14 @@ STAMP="$(date '+%Y%m%d-%H%M%S')"
 OUT="$BACKUP_DIR/${DB_NAME}-${STAMP}.sql.gz"
 
 echo "[$(date '+%F %T')] 开始备份 $DB_NAME → $OUT"
-# --single-transaction：InnoDB 下不锁表；--routines/--triggers 保证可完整恢复
+# --single-transaction：InnoDB 下不锁表，拿到的是一致性快照
+# --no-tablespaces：不带这个参数时 mysqldump 会去 dump 表空间，需要 PROCESS 权限；
+#   应用账号按最小权限只给了 SELECT/INSERT/UPDATE，会直接 Access denied（真实踩过）
+# 本项目没有存储过程/触发器/定时事件，所以不加 --routines/--triggers/--events
+#   （那三个选项分别需要额外权限，加了反而会让备份失败）
 mysqldump \
   --host="$DB_HOST" --user="$DB_USER" --password="$DB_PASS" \
-  --single-transaction --quick --routines --triggers --events \
+  --single-transaction --quick --no-tablespaces \
   --set-gtid-purged=OFF --default-character-set=utf8mb4 \
   "$DB_NAME" | gzip -9 > "$OUT"
 

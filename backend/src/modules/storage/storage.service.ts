@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { createHash, randomBytes } from 'crypto';
 import { existsSync, mkdirSync, createReadStream } from 'fs';
 import { stat, writeFile } from 'fs/promises';
-import { extname, join, resolve } from 'path';
+import { dirname, extname, join, resolve } from 'path';
 import { BizError, Errors } from '../../common/errors';
 
 /**
@@ -59,8 +59,12 @@ export class StorageService {
   }
 
   private async putLocal(key: string, file: { buffer: Buffer; size: number; mimetype: string }, ext: string): Promise<PutResult> {
-    const abs = join(this.root, key.replace(/\//g, '\\'));
-    mkdirSync(resolve(abs, '..'), { recursive: true });
+    // 注意：这里必须用 path.join 按段拼接，不能 `key.replace(/\//g, '\\')`。
+    // 那种写法在 Windows 上是对的，到了 Linux 会把整个 key 当成一个文件名
+    // （生成一个叫 `misc\2026\12\xxx.png` 的文件），结果上传成功但读的时候 404 ——
+    // 这个 bug 就是在第一次真机部署时被 verify-online 第 13 项抓出来的。
+    const abs = join(this.root, ...key.split('/'));
+    mkdirSync(dirname(abs), { recursive: true });
     await writeFile(abs, file.buffer);
     const url = `${this.baseUrl}/api/files/${key}`;
     this.logger.log(`local 存储 ${key} (${file.size} B)`);
