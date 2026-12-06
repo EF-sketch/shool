@@ -74,7 +74,23 @@
           <template #default="{ row }">{{ row.booking?.code }}</template>
         </el-table-column>
         <el-table-column prop="type" label="类型" width="120" />
-        <el-table-column prop="description" label="说明" min-width="220" show-overflow-tooltip />
+        <el-table-column prop="description" label="说明" min-width="200" show-overflow-tooltip />
+        <el-table-column label="凭证" width="150">
+          <template #default="{ row }">
+            <div v-if="evidenceList(row).length" class="ev">
+              <el-image
+                v-for="(u, i) in evidenceList(row)"
+                :key="u"
+                :src="u"
+                :preview-src-list="evidenceList(row)"
+                :initial-index="i"
+                fit="cover"
+                class="ev-img"
+              />
+            </div>
+            <span v-else class="muted-text">无</span>
+          </template>
+        </el-table-column>
         <el-table-column label="提交时间" width="170">
           <template #default="{ row }">{{ fmt(row.createdAt) }}</template>
         </el-table-column>
@@ -101,6 +117,19 @@ const loading = ref(false);
 
 function fmt(v) {
   return new Date(v).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' });
+}
+
+/**
+ * 学生端把凭证上传到对象存储后，evidence 里存的是逗号分隔的 URL（不是二进制）。
+ * 这里只做拆分与过滤，真正的图片由浏览器按 URL 去 GET /api/files/... 拉。
+ */
+function evidenceList(row) {
+  const raw = row && row.evidence;
+  if (!raw) return [];
+  return String(raw)
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => /^https?:\/\//i.test(s));
 }
 
 async function load() {

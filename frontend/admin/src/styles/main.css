@@ -87,3 +87,23 @@ body,
 .mono {
   font-family: 'Consolas', 'Courier New', monospace;
 }
+
+/* 申诉凭证缩略图：学生端上传到对象存储，后台只按 URL 取图（evidence 是逗号分隔的 URL 字符串） */
+.ev {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.ev-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  cursor: zoom-in;
+  background: #f1f5f9;
+}
+
+.muted-text {
+  color: var(--zj-sub);
+  font-size: 12px;
+}
