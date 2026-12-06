@@ -25,22 +25,25 @@ const id: Record<string, number> = {};
 const venue: Record<string, number> = {};
 const D = { today: todayStr(), d1: '', d2: '', d3: '', d4: '', d5: '', d6: '' };
 
-/** 找一个「现在正处于签到窗口 [start-15, start+20] 内」的 30 分钟网格起点 */
-function startInCheckinWindow(openStart = 480, openEnd = 1320) {
-  const now = nowMinutes();
-  for (let m = openStart; m + 30 <= openEnd; m += 30) {
-    if (now >= m - 15 && now <= m + 20) return m;
-  }
-  return Math.min(openEnd - 30, Math.max(openStart, Math.floor(now / 30) * 30));
+/**
+ * 「现在正处于签到窗口」的网格起点。
+ *
+ * 为什么直接取当前网格、不再在 [openStart, openEnd] 里搜：
+ * 签到窗口是 [start-15min, start+20min]，只要 start = 当前网格，窗口必然包含「现在」。
+ * 旧实现只在 08:00—22:00 里找，深夜跑测试时找不到就把 start 夹回 21:30，
+ * 于是窗口早关了、签到直接 400——白天绿、深夜红的假失败就是这么来的。
+ * 用例是直接写库造单（seedBooking），不经过「下单必须未来时间」的校验，
+ * 所以这里也不必受开放时间限制。
+ */
+function startInCheckinWindow(_openStart = 480, _openEnd = 1420) {
+  return Math.floor(nowMinutes() / 30) * 30;
 }
 
-/** 找一个「已经超过签到截止（start+20）」的网格起点 */
-function startAlreadyExpired(openStart = 480) {
+/** 找一个「已经超过签到截止（start+20）」的网格起点；深夜没有更早的格子时返回 0 点那格 */
+function startAlreadyExpired(_openStart = 0) {
   const now = nowMinutes();
-  for (let m = openStart; m + 30 <= now - 25; m += 30) {
-    if (now > m + 20) return m;
-  }
-  return openStart;
+  const candidate = Math.floor((now - 25) / 30) * 30;
+  return candidate >= 0 ? candidate : 0;
 }
 
 function auth(token: string) {
@@ -498,19 +501,39 @@ describe('TC-25 ~ TC-28 状态流转', () => {
   });
 
   it('TC-26 开始后 20 分钟仍未签到 → NO_SHOW，信用 −10，时段可被他人预约', async () => {
-    // 造一条「已经超过签到截止」、仍在 PENDING 的单
-    const startMin = startAlreadyExpired(480);
-    const b = await seedBooking({ venueId: venue.b205, date: D.today, startMin, endMin: startMin + 60, userId: id.s3 });
+    // 用一个本用例专属的学生：sweep 会把「该用户所有已过截止的 PENDING」一次性判爽约，
+    // 若借 s3 造单，前面用例遗留的过期单会一起扣分，断言就随执行顺序漂移。
+    const base = await prisma.user.findUnique({ where: { id: id.s1 } });
+    const victim = await prisma.user.create({
+      data: {
+        studentNo: '202425009900',
+        name: '超时用例',
+        phone: '13000000099',
+        passwordHash: base!.passwordHash,
+        role: 'STUDENT',
+        creditScore: 100,
+      },
+    });
 
-    const before = (await prisma.user.findUnique({ where: { id: id.s3 } }))!.creditScore;
+    // 造一条「已经超过签到截止」、仍在 PENDING 的单
+    const startMin = startAlreadyExpired(0);
+    const b = await seedBooking({
+      venueId: venue.b205,
+      date: D.today,
+      startMin,
+      endMin: startMin + 60,
+      userId: victim.id,
+    });
+
+    const before = (await prisma.user.findUnique({ where: { id: victim.id } }))!.creditScore;
+    expect(before).toBe(100);
 
     const sweep = await request(http).post('/api/system/sweep').set(auth(T.ca)).expect(201);
     expect(sweep.body.noShow).toBeGreaterThanOrEqual(1);
 
     const after = await prisma.booking.findUnique({ where: { id: b.id } });
     expect(after?.status).toBe('NO_SHOW');
-    const user = await prisma.user.findUnique({ where: { id: id.s3 } });
-    // 不清扫别的用例遗留：只断言「这一单扣了 10 分」，绝对值受同批次其它过期单影响
+    const user = await prisma.user.findUnique({ where: { id: victim.id } });
     expect(user?.creditScore).toBe(before - 10);
     // 时隙已释放：booking_slots 里不再有它
     const held = await prisma.bookingSlot.count({ where: { bookingId: b.id } });
