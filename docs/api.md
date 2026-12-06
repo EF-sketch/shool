@@ -313,6 +313,8 @@
 6. 冲突与间隔（事务内） → 409 SLOT_CONFLICT（带冲突单号与还需间隔分钟数）
 ```
 
+另有一条防守性检查：**这一天还没生成过时隙**时返回 `409 STATE_INVALID`「该时段还没有生成时隙，请让场地管理员在「场地与时段」里刷新这一天」。时隙是按天懒生成的（见 `docs/database.md` §6.1），正常查过空档页的日期都已生成；这条是为了避免 `slot_id=0` 触发外键错误、最后变成一个没有信息量的 500。
+
 第 6 步在**一个事务**里完成：`SELECT ... FOR UPDATE` 锁 `venues` 行 → 查该场地该日的占用 → 判定 → 写 `bookings` + `booking_slots`。唯一索引 `uk_booking_slot(venueId, date, startMin)` 兜底，命中 `P2002` 也翻成 `SLOT_CONFLICT`。
 
 冲突示例（**这就是「需间隔 30 分钟」的直接证据**）：
