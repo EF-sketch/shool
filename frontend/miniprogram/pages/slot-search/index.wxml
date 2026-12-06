@@ -61,15 +61,23 @@
         wx:for="{{item.slots}}"
         wx:for-item="s"
         wx:key="startMin"
-        class="slot {{s.status === 'AVAILABLE' ? 'free' : 'busy'}}"
+        class="slot {{s.cls}}"
         data-venue-id="{{item.id}}"
         data-date="{{date}}"
         data-start="{{s.start}}"
         data-disabled="{{s.disabled}}"
+        data-tip="{{s.tip}}"
+        data-status="{{s.status}}"
         bindtap="onPickSlot"
       >{{s.label}}</view>
     </view>
-    <view class="row" style="margin-top: 14rpx">
+    <view class="legend">
+      <text class="lg"><text class="lg-dot free"></text>可约</text>
+      <text class="lg"><text class="lg-dot booked"></text>已被约</text>
+      <text class="lg"><text class="lg-dot adjacent"></text>间隔不足</text>
+      <text class="lg"><text class="lg-dot past"></text>已过时</text>
+    </view>
+    <view class="row" style="margin-top: 10rpx">
       <text class="muted">最长 2 小时 · 相邻两单需间隔 30 分钟</text>
       <text class="muted">{{item.freeText}}</text>
     </view>

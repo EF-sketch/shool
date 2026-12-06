@@ -104,7 +104,70 @@
   border-color: #bfdbfe;
 }
 
-.slot.busy {
-  color: #cbd5e1;
-  background: #f8fafc;
+/* 已被约：实心灰、不可点 —— 一眼看出「这格被占着」 */
+.slot.booked {
+  color: #94a3b8;
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+}
+
+/* 间隔不足：紫色虚线 —— 与「被占（灰实心）」「已过时（极淡）」明确区分，
+   因为这三者以前都是同一片灰色，最容易被误读成「被这一单覆盖了」 */
+.slot.adjacent {
+  color: #7c3aed;
+  background: #f5f3ff;
+  border: 1rpx dashed #c4b5fd;
+}
+
+/* 已过时：几乎透明，视觉上退到最底层 */
+.slot.past {
+  color: #dbe2ec;
+  background: transparent;
+  border-color: #f1f5f9;
+}
+
+/* 维护 / 未开放：橙色系，和「人为关闭」对应 */
+.slot.maintain,
+.slot.closed {
+  color: #b45309;
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18rpx;
+  margin-top: 12rpx;
+}
+
+.lg {
+  font-size: 21rpx;
+  color: #94a3b8;
+}
+
+.lg-dot {
+  display: inline-block;
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 4rpx;
+  margin-right: 6rpx;
+  vertical-align: middle;
+}
+
+.lg-dot.free {
+  background: #bfdbfe;
+}
+
+.lg-dot.booked {
+  background: #cbd5e1;
+}
+
+.lg-dot.adjacent {
+  background: #f5f3ff;
+  border: 1rpx dashed #c4b5fd;
+}
+
+.lg-dot.past {
+  background: #f1f5f9;
 }

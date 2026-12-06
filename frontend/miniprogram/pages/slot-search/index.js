@@ -9,6 +9,30 @@ const TYPES = [
   { key: '琴房', label: '琴房' },
 ];
 
+// 六种状态用**不同的视觉**：以前只有「可约/忙」两色，学生分不清
+// 「被占了」「已过时」「间隔不足」——尤其间隔不足最容易被误读成「被这一单覆盖了」。
+const CLS = {
+  AVAILABLE: 'free',
+  BOOKED: 'booked',
+  ADJACENT: 'adjacent',
+  MAINTENANCE: 'maintain',
+  CLOSED: 'closed',
+  PAST: 'past',
+};
+
+function clsOf(status) {
+  return CLS[status] || 'past';
+}
+
+// 后端每个格都带 reason（如「与 19:30-20:00 的预约间隔不足 30 分钟」），直接拿来用
+function tipOf(slot) {
+  if (slot.status === 'AVAILABLE') return '';
+  if (slot.status === 'ADJACENT') {
+    return slot.reason || `与相邻预约需间隔 ${getApp().globalData.rulecard?.adjacentGapMinutes || 30} 分钟`;
+  }
+  return slot.reason || slotText(slot.status);
+}
+
 Page({
   data: {
     days: [],
@@ -63,8 +87,11 @@ Page({
           slots: slots.slice(0, 28).map((s) => ({
             ...s,
             label: s.start,
+            cls: clsOf(s.status),
             statusText: slotText(s.status),
             disabled: s.status !== 'AVAILABLE',
+            // 点灰格时要能说清「为什么不能点」：BOOKED 显示被谁占了，ADJACENT 显示间隔规则
+            tip: tipOf(s),
           })),
         });
       }
@@ -109,9 +136,15 @@ Page({
 
   // 点某个起约格 → 进下单页，把场地/日期/起点带过去
   onPickSlot(e) {
-    const { venueId, date, start, disabled } = e.currentTarget.dataset;
+    const { venueId, date, start, disabled, tip, status } = e.currentTarget.dataset;
     if (disabled) {
-      wx.showToast({ title: '该时段不可约', icon: 'none' });
+      // 说清楚是「被谁占了 / 已过时 / 间隔不足」，而不是笼统的「不可约」
+      wx.showModal({
+        title: slotText(status),
+        content: tip || '该时段不可预约',
+        showCancel: false,
+        confirmText: '知道了',
+      });
       return;
     }
     wx.navigateTo({ url: `/pages/booking/index?venueId=${venueId}&date=${date}&start=${start}` });
