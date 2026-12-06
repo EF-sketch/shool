@@ -594,15 +594,25 @@ curl -X PATCH https://<域名>/api/venues/1/photo -H "Authorization: Bearer $TOK
 
 ### 11.4 上线当天：一条命令自检
 
-《上线记录单》里 13 项检查不用手点，直接跑：
+《上线记录单》里 13 项检查不用手点，直接跑（当前线上是「IP + HTTP」形态，所以要带 `--allow-http`）：
 
 ```bash
-node deploy/scripts/verify-online.js https://<域名> --json docs/evidence/verify-online-prod.json
+node deploy/scripts/verify-online.js http://123.207.248.8 --allow-http --json docs/evidence/verify-online-remote.json
 ```
 
-它发真实 HTTP，逐项检查 16 条：首页可访问、**刷新 `/utilization` 返回 200 而不是 404**、`/api/health` 同域反代、规则卡参数来自接口（不是前端写死）、管理员/学生登录、场地≥3、开放时段齐全、统计接口、图片上传并回读、无多余 CORS 头、HTTPS。全绿退出码 0，失败会打印期望与实际。
+它发真实 HTTP，逐项检查 16 条：首页可访问、**刷新 `/utilization` 返回 200 而不是 404**、`/api/health` 同域反代、规则卡参数来自接口（不是前端写死）、管理员/学生登录、场地≥3、开放时段齐全、统计接口、图片上传并回读、无多余 CORS 头、HTTPS。全绿退出码 0，失败会打印期望与实际。线上实测 **16/16**，证据在 `docs/evidence/verify-online-remote.json`。
 
-本地演练的实测输出在 `docs/evidence/verify-online-local.json`（16/16）。采购与备案怎么一步步办，见 **`docs/cloud-setup-guide.md`**（第 0 节是一张「谁卡谁、要多久、多少钱」的表）；只想看清单而不想看操作步骤，看 `docs/cloud-checklist.md`。
+### 11.4.1 本组没做域名与备案：边界写在这里
+
+| 受影响 | 不受影响 |
+| --- | --- |
+| 小程序**体验版**（测试号无提审资格 + 体验版需 https 合法域名） | 管理后台（浏览器直接开公网 IP） |
+| 小程序**真机/体验版**发请求（需 https 合法域名，演示时关闭域名校验） | 全部 API、MySQL、Nginx 托管与反代、对象存储 |
+| 证书、备案号 | 「公有云地址可打开」「陌生手机能进」（用手机 4G 打开后台即可证明） |
+
+替换证据与答辩口径写在 `docs/作业三-上线记录单.pdf` 第 3.1 节；现场怎么演、被问到怎么答，见 **`docs/demo-script.md`**（9 分钟时间轴 + 三种演示路径 + 4 条兜底）。
+
+> 一句话：这套形态**放弃的是「小程序体验版」这一条**，不是「上线」。判据原话是「公有云地址现场打开就能用、换一台陌生手机也能进」——公网 IP 满足这两点，而体验版反而要求先把微信号加成体验成员。
 
 ### 11.5 对象存储先验证，再部署
 
