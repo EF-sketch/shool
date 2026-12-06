@@ -25,7 +25,7 @@ echo "[$(date '+%F %T')] 开始备份 $DB_NAME → $OUT"
 mysqldump \
   --host="$DB_HOST" --user="$DB_USER" --password="$DB_PASS" \
   --single-transaction --quick --routines --triggers --events \
-  --set-gtid-purged=OFF \
+  --set-gtid-purged=OFF --default-character-set=utf8mb4 \
   "$DB_NAME" | gzip -9 > "$OUT"
 
 SIZE="$(du -h "$OUT" | cut -f1)"
@@ -34,9 +34,14 @@ echo "[$(date '+%F %T')] 备份完成，大小 $SIZE"
 # 删掉超过保留天数的备份
 find "$BACKUP_DIR" -name "${DB_NAME}-*.sql.gz" -type f -mtime "+$KEEP_DAYS" -print -delete
 
-# 校验：能解压且能看到表结构，才算这份备份是「可恢复」的
-if gzip -t "$OUT" && zcat "$OUT" | grep -q "CREATE TABLE"; then
-  echo "[$(date '+%F %T')] 校验通过（gzip 完整、含 CREATE TABLE）"
+# 校验：能解压且能看到表结构，才算这份备份是「可恢复」的。
+# 注意不要写 `zcat "$OUT" | grep -q ...`：grep 命中即退出会让 zcat 收到 SIGPIPE(141)，
+# 在 set -o pipefail 下整条管道返回非 0，把「校验通过」误判成「备份失败」。
+CHECK_TMP="$(mktemp)"
+trap 'rm -f "$CHECK_TMP"' EXIT
+if gzip -t "$OUT" && gzip -dc "$OUT" > "$CHECK_TMP" && grep -q "CREATE TABLE" "$CHECK_TMP"; then
+  TABLES="$(grep -c "CREATE TABLE" "$CHECK_TMP")"
+  echo "[$(date '+%F %T')] 校验通过（gzip 完整，含 $TABLES 张表的建表语句）"
 else
   echo "[$(date '+%F %T')] ❌ 备份校验失败，请检查 mysqldump 输出" >&2
   exit 1

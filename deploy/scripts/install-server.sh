@@ -18,9 +18,10 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 node -v
 
-echo "==> pnpm（corepack 启用，避免再装一份）"
-sudo corepack enable || true
-corepack prepare pnpm@11.28.5 --activate || sudo npm i -g pnpm@11.28.5
+echo "==> pnpm（优先 corepack，失败退回 npm 全局安装）"
+# 注意：不要在 sudo 下跑 corepack（sudo 的 PATH 里通常没有 corepack）
+corepack enable 2>/dev/null || true
+corepack prepare pnpm@latest --activate 2>/dev/null || sudo npm i -g pnpm
 pnpm -v
 
 echo "==> pm2（进程守护，记录单 03 段要用）"
