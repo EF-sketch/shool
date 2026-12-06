@@ -438,13 +438,19 @@ pnpm db:seed
 DATABASE_URL="mysql://zhijue:__PASSWORD__@127.0.0.1:3306/zhijue"
 DB_PROVIDER=mysql
 
-# 2) 生成迁移并应用（生产用 migrate deploy，不用 db push）
-npx prisma migrate dev --name init --schema prisma/schema.prisma   # 本地生成迁移文件，入库
-npx prisma migrate deploy --schema prisma/schema.prisma            # 服务器执行
+# 2) 应用仓库里已有的 baseline 迁移（backend/prisma/migrations/20261206000000_init/migration.sql，13 张表 + 22 条索引）
+npx prisma migrate deploy --schema prisma/schema.prisma
 
 # 3) 建库时就定死字符集与时区
 CREATE DATABASE zhijue DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 ```
+
+> 这份 baseline 不是手写的：`prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script` 离线生成（本机没有 MySQL 也能生成，只做 schema 到 SQL 的翻译），所以它和 `schema.prisma` 一定一致。生成脚本在 `.build/make_migration.py`。
+>
+> **如果这台库之前用 `db push` 建过表**，`migrate deploy` 会报「table already exists」。此时不要删库重来，执行一次 baseline 登记即可：
+> `npx prisma migrate resolve --applied 20261206000000_init --schema prisma/schema.prisma`，之后 `migrate deploy` 就只跑后续新增的迁移。
+>
+> 本地开发走的是 SQLite（`prisma/schema.sqlite.prisma` + `db push`），**不读 migrations**，两条路互不干扰。
 
 上云必须确认的三件事：
 

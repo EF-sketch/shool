@@ -1,0 +1,2 @@
+# 由 Prisma 维护：迁移文件的 provider 必须与 schema.prisma 一致
+provider = "mysql"

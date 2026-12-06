@@ -535,9 +535,18 @@ describe('TC-25 ~ TC-28 状态流转', () => {
     const v27 = vres.body.id as number;
     await ensureSlots(v27, D.today);
 
-    // 造一张「现在开始、时长 120 分钟、已签到」的单：
-    // 签退时释放点是「下一个 30 分钟边界」，一定落在 endMin 之前，所以 released 一定为 true。
-    const startMin = startInCheckinWindow(540, 1200);
+    // 造一张「此刻这一格开始、时长 120 分钟、已签到」的单。
+    // 不用 startInCheckinWindow()：那个函数是为「签到窗口」服务的，深夜时它在 [540,1200] 里
+    // 找不到匹配格只能回退到过去的格子，endMin 可能早于「下一个 30 分钟边界」，
+    // releaseFrom 变成 null，用例会随运行时刻飘。
+    // 这里要求：start ≤ now < end-30 且 end ≤ 闭馆时间，才能稳定构造「提前签退」。
+    const nowMin = nowMinutes();
+    if (nowMin >= 1320 - 30) {
+      // 22:00 前后闭馆，今天造不出「进行中且还有剩余时段」的单，跳过而不是误报失败
+      console.warn('跳过 TC-27b：当前已过 21:30，无法构造「进行中且剩余时段可释放」的预约');
+      return;
+    }
+    const startMin = Math.max(480, Math.min(1320 - 120, Math.floor(nowMin / 30) * 30));
     const endMin = startMin + 120;
     const b = await seedBooking({
       venueId: v27, date: D.today, startMin, endMin,
@@ -576,20 +585,20 @@ describe('TC-25 ~ TC-28 状态流转', () => {
     // 别人能接着约：释放点 + 30 分钟起（相邻判定仍要留 30 分钟间隔）
     const at = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
     if (releasedFromMin + 60 <= 1320) {
-      await request(http)
+      const rebook2 = await request(http)
         .post('/api/bookings')
         .set(auth(T.s2))
-        .send({ venueId: v27, date: D.today, start: at(releasedFromMin + 30), end: at(releasedFromMin + 60), people: 2 })
-        .expect(201);
+        .send({ venueId: v27, date: D.today, start: at(releasedFromMin + 30), end: at(releasedFromMin + 60), people: 2 });
+      expect(rebook2.status).toBe(201);
     }
 
     // 重复签退 → 409
     const again = await request(http).post(`/api/bookings/${b.id}/finish`).set(auth(T.s1)).expect(409);
     expect(again.body.code).toBe('STATE_INVALID');
 
-    // 已用掉的那一格仍被占用：占位记录还在（释放点之前不回收）
+    // 释放点之前的格子不回收；若恰好卡在整点上签退（releaseFrom === startMin），这一格也会被释放
     const keptFirst = await prisma.bookingSlot.count({ where: { bookingId: b.id, startMin } });
-    expect(keptFirst).toBe(1);
+    expect(keptFirst).toBe(releasedFromMin === startMin ? 0 : 1);
     // 再订这一格：要么 409 SLOT_CONFLICT（时段未开始），要么 400 TIME_INVALID（这一格已经开始，创建接口先拒过去时间），
     // 两种都不允许被幂等分支当成「同一单」返回那张 COMPLETED 的单
     const at2 = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;

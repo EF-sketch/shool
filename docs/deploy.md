@@ -144,11 +144,17 @@ bash deploy/scripts/deploy-backend.sh
 脚本做六件事：拉代码 → `pnpm install` → `prisma generate` → `migrate deploy` → `tsc` → `pm2 startOrReload`。
 它是幂等的，第二次跑也安全。
 
+两点容易踩：
+
+- 脚本开头会**先检查 `backend/.env`**，不存在就直接退出并提示 `cp .env.example .env`（否则 pm2 起不来只报 `P1012`，很难查）。
+- 迁移走的是仓库里的 baseline `backend/prisma/migrations/20261206000000_init/`（13 张表 + 唯一索引）。如果你这台库之前用 `db push` 建过表，第一次会报 table already exists —— 执行一次
+  `npx prisma migrate resolve --applied 20261206000000_init` 登记，之后 `migrate deploy` 只跑增量。
+
 成功标志：
 
 ```bash
 curl -s 127.0.0.1:3000/api/health
-# {"ok":true,"service":"zhijue-api","provider":"mysql","slotMinutes":30,...}
+# {"ok":true,"service":"zhijue-api","provider":"mysql","slot":30}
 pm2 ls
 # zhijue-api  online  ...  ↺ 0
 ```

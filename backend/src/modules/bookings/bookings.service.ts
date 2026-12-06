@@ -95,6 +95,12 @@ export class BookingsService {
         const slotRows = await tx.slot.findMany({
           where: { venueId: venue.id, date: input.date, startMin: { in: slotsStart } },
         });
+        // 时隙是按天懒生成的：如果这一天还没生成过（管理员刚改过开放时间、或这天从没被查过），
+        // 这里的 slot_id 会落成 0 触发外键错误，最后变成一个没有信息量的 500。
+        // 与其让用户看到「服务器内部错误」，不如明确告诉他去后台刷新这一天。
+        if (slotRows.length !== slotsStart.length) {
+          throw Errors.stateInvalid('该时段还没有生成时隙，请让场地管理员在「场地与时段」里刷新这一天');
+        }
         const blocked = slotRows.find((s) => s.status === 'MAINTENANCE' || s.status === 'CLOSED');
         if (blocked) {
           throw blocked.status === 'MAINTENANCE'
