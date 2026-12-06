@@ -506,6 +506,8 @@ node scripts/check-miniprogram.js          # 加 --verbose 会列出 {{}} 里未
 | 部署文档（作业三） | `docs/deploy.md` | 从空服务器到可访问的 13 节，含 Nginx / HTTPS / 云 MySQL / OSS / 体验版 / 排障 10 条 |
 | 上线记录单（作业三） | `docs/作业三-上线记录单.docx` / `.pdf` | 六段 13 项检查 + 演示账号 + 初始化数据 + 自检六问，4 页 |
 | 上云采购清单 | `docs/cloud-checklist.md` | 服务器/备案/云 MySQL/OSS/正式 AppID 五件事的逐项操作与 8 条卡点 |
+| 上云逐步操作单 | `docs/cloud-setup-guide.md` | 菜单级的「第一步点哪里」：买服务器/域名、**ICP 备案材料与时限**、DNS、HTTPS、云 MySQL、COS、正式 AppID、体验版，附时间成本表与 6 个坑 |
+| OSS 连通性验证 | `deploy/scripts/verify-oss.js` | `put` → 匿名 GET → `delete` 三步，专治「桶私有读导致图片全 403」 |
 | 上线自检脚本 | `deploy/scripts/verify-online.js` | 发真实 HTTP 逐项验 16 条上线检查，`--json` 出证据文件 |
 | 自检证据 | `docs/evidence/verify-online-local.json` | 本地演练 16/16 的原始输出 |
 | 部署演练截图 | `docs/images/online/` | 生产构建经同域反代后的 6 个后台页面（本地演练证据） |
@@ -578,7 +580,21 @@ node deploy/scripts/verify-online.js https://<域名> --json docs/evidence/verif
 
 它发真实 HTTP，逐项检查 16 条：首页可访问、**刷新 `/utilization` 返回 200 而不是 404**、`/api/health` 同域反代、规则卡参数来自接口（不是前端写死）、管理员/学生登录、场地≥3、开放时段齐全、统计接口、图片上传并回读、无多余 CORS 头、HTTPS。全绿退出码 0，失败会打印期望与实际。
 
-本地演练的实测输出在 `docs/evidence/verify-online-local.json`（16/16）。采购与备案怎么一步步办，见 **`docs/cloud-checklist.md`**（含备案材料清单、DNS 记录、小程序合法域名、8 条常见卡点）。
+本地演练的实测输出在 `docs/evidence/verify-online-local.json`（16/16）。采购与备案怎么一步步办，见 **`docs/cloud-setup-guide.md`**（第 0 节是一张「谁卡谁、要多久、多少钱」的表）；只想看清单而不想看操作步骤，看 `docs/cloud-checklist.md`。
+
+### 11.5 对象存储先验证，再部署
+
+`STORAGE_DRIVER=oss` 这条路径在本机跑不到（没有 AK），最容易在上线当天翻车：桶是私有读、AK 没授 `PutObject`、`OSS_PUBLIC_BASE` 写错，症状都是「图片全 403/500」。拿到 AK 后先跑一次：
+
+```bash
+OSS_REGION=oss-cn-shenzhen OSS_BUCKET=zhijue-1250000000 \
+OSS_ACCESS_KEY_ID=xxx OSS_ACCESS_KEY_SECRET=yyy \
+OSS_PUBLIC_BASE=https://zhijue-1250000000.cos.ap-shenzhen.myqcloud.com \
+node deploy/scripts/verify-oss.js
+```
+
+三个动作：`put`（能不能写）、**匿名 GET**（桶必须「公有读私有写」，否则小程序 `<image src>` 全部 403）、`delete`（清理测试图）。变量名与 `backend/.env` 的 `OSS_*` 完全一致，验证通过就直接抄过去，把 `STORAGE_DRIVER` 改成 `oss`。
+
 
 ---
 

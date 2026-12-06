@@ -4,6 +4,8 @@
 > 代码与部署脚本已经就绪（`docs/deploy.md`），缺的只是这五样东西。
 >
 > 顺序很重要：**备案是唯一的硬等待（7–20 个工作日）**，其余都能在一天内办完。所以第 2 项今天就要提交。
+>
+> 需要「**点哪个菜单、填哪个框、成功标志是什么**」的版本见 `docs/cloud-setup-guide.md`（菜单级逐步操作单）；本文件是速查清单，那份是照着做的操作单。
 
 ## 0. 一页纸总览
 
@@ -55,6 +57,7 @@
 - [ ] 建 RAM 子账号，只授 `oss:PutObject` / `oss:GetObject`，范围限定到这个 Bucket
 - [ ] 生成 AccessKey 并把 **AK/SK 只写进服务器 `backend/.env`**（不进仓库、不写进文档）
 - [ ] 记下：`OSS_REGION=________`、`OSS_BUCKET=________`
+- [ ] **先验一遍再部署**：`node deploy/scripts/verify-oss.js`（put → 匿名 GET → delete 三步全过，才算桶和 AK 都对）
 
 > 本地不配 OSS 也能跑：`STORAGE_DRIVER=local` 会把图片写到 `backend/uploads/`，接口完全一样。
 > 答辩现场如果想演示「真的进了 OSS」，把驱动切成 `oss` 后重新上传一张即可，数据库里始终只有 URL。
