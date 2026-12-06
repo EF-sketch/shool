@@ -8,6 +8,7 @@ Page({
     date: '',
     start: '',
     end: '',
+    endFromAi: '',
     endOptions: [],
     startOptions: [],
     people: 2,
@@ -23,8 +24,10 @@ Page({
     const venueId = Number(query.venueId);
     const date = query.date;
     const start = query.start;
+    // AI 候选卡会带上 end：带上就按 AI 建议的时长预选，不带就按规则卡默认 1 小时
+    const endFromAi = query.end || '';
     const card = getApp().globalData.rulecard || (await api.rulecard().catch(() => null));
-    this.setData({ venueId, date, start, rulecard: card, purpose: '小组讨论' });
+    this.setData({ venueId, date, start, endFromAi, rulecard: card, purpose: '小组讨论' });
 
     const venues = await api.venues();
     const venue = venues.find((v) => v.id === venueId) || null;
@@ -41,7 +44,10 @@ Page({
     for (let m = startMin + step; m <= startMin + max; m += step) {
       options.push({ value: hhmm(m), label: `${hhmm(m)}（${(m - startMin) / 60} 小时）` });
     }
-    this.setData({ endOptions: options, end: options[1] ? options[1].value : options[0].value });
+    // AI 给了结束时间且落在选项里就用它，否则退回第二个（默认 1 小时）
+    const aiIndex = options.findIndex((o) => o.value === this.data.endFromAi);
+    const picked = aiIndex >= 0 ? options[aiIndex].value : (options[1] ? options[1].value : options[0].value);
+    this.setData({ endOptions: options, end: picked });
     this.verify();
   },
 

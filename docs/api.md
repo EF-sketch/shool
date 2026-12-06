@@ -195,7 +195,7 @@
 { "text": "明天下午三点，两个人，安静点的地方" }
 ```
 
-响应：
+响应（原句没说时长 → 先追问，同时给一份用默认时长算出来的预览）：
 
 ```json
 {
@@ -204,22 +204,46 @@
     "date": "2026-11-23", "start": "15:00", "end": "16:00",
     "durationMinutes": 60, "people": 2, "venueType": null, "keywords": ["安静"]
   },
+  "clarify": {
+    "needed": true, "slot": "duration",
+    "question": "打算用多久？（单次最长 2 小时）",
+    "field": "durationMinutes",
+    "options": [
+      { "label": "30 分钟", "append": "半小时" },
+      { "label": "1 小时", "append": "一小时" },
+      { "label": "2 小时", "append": "两小时" }
+    ]
+  },
   "venues": [
     { "venueId": 1, "code": "A301", "name": "图书馆 A301 研讨室", "type": "研讨室",
-      "capacity": 6, "available": true, "reason": "该时段连续可用", "suggestedStart": "15:00" },
+      "capacity": 6, "available": true, "reason": "该时段连续可用",
+      "suggestedStart": "15:00", "suggestedEnd": "16:00" },
     { "venueId": 3, "code": "B205", "name": "学生活动中心 B205", "type": "研讨室",
-      "capacity": 10, "available": true, "reason": "该时段连续可用", "suggestedStart": "15:00" }
+      "capacity": 10, "available": false, "reason": "15:00-15:30 已被预约",
+      "suggestedStart": "15:30", "suggestedEnd": null }
   ],
+  "candidatesTotal": 4,
   "note": "规则解析：日期/时段/钟点/时长/人数/场地类型六个槽位，未识别的部分按默认值补全",
   "boundary": "AI 只把自然语言翻译成条件；是否可约由 availability 接口的规则判定给出，AI 不参与判定。"
 }
 ```
 
-三个设计要点（答辩必问）：
+槽位补齐后（`"明天下午两点，两小时，研讨室"`）`clarify.needed` 变 `false`，`venues` 最多 3 个、可约的排前面：
+
+```json
+{ "clarify": { "needed": false, "slot": null, "question": "", "field": null, "options": [] },
+  "venues": [ { "venueId": 3, "name": "学生活动中心 B205", "available": true,
+                "reason": "该时段连续可用", "suggestedStart": "14:00", "suggestedEnd": "16:00" } ],
+  "candidatesTotal": 2 }
+```
+
+五个设计要点（答辩必问）：
 
 1. **AI 只做六槽位抽取**，不做「能不能约」的判断。`available` 字段是拿 `parsed` 去查 availability 后由**规则**得出的，不是模型说的。
-2. `AI_PROVIDER=rule` 时完全不联网，纯正则 + 词表；`AI_PROVIDER=openai` 时先调模型，**失败自动回落规则解析**，演示现场断网也不会挂。
-3. `boundary` 字段把「AI 不判可用性」这句话写进了接口返回，是可被评审直接看到的约束，而不是文档里的一句口号。
+2. **缺槽位就追问，不猜**：没给时间 → 问「想约几点？」；没给时长 → 问「打算用多久？」，各配 3 个可直接点的选项。`options[].append` 是拼回原句的词（前端把「一小时」接到原文本末尾再请求一次，对话观感一致，后端只认一个入口）。人数不追问——它只影响容量过滤，默认 1 人足够安全。
+3. **给候选最多 3 个，每个都带一句人话理由**：`reason` 会说明「该时段连续可用」「14:00-14:30 已被预约」「12:00-13:00 处于维护窗口」；不可约的还会给 `suggestedStart`（下一个能排开整段时长的起点）。
+4. **点「约这个」不构成授权**：前端只是把 `venueId + date + suggestedStart + suggestedEnd` 带进下单页，最终仍走 `POST /api/bookings`，被规则卡拒绝就是 409（TC-05c 专门验证「AI 说可以不算数」）。
+5. `AI_PROVIDER=rule` 时完全不联网，纯正则 + 词表；`AI_PROVIDER=openai` 时先调模型，**失败自动回落规则解析**，模型漏槽位同样会触发追问。`boundary` 字段把「AI 不判可用性」写进接口返回，是可被评审直接看到的约束，不是文档里的一句口号。
 
 ### 3.7 `POST /api/venues` — 新建场地（学院管理员）
 
@@ -835,7 +859,7 @@ curl -s "$BASE/stats/utilization?days=30" -H "Authorization: Bearer $ADMIN" | jq
 | `GET /venues/:id/availability` | TC-02、TC-06 |
 | `POST /bookings` | TC-03、TC-07～TC-19 |
 | `GET /bookings/mine` | TC-04 |
-| `POST /ai/search` | TC-05 |
+| `POST /ai/search` | TC-05、TC-05b、TC-05c |
 | `POST /checkin` | TC-03、TC-25 |
 | `GET /bookings/:id`、`GET /bookings` | TC-20、TC-21、TC-22 |
 | `GET /audit-logs`（无 DELETE） | TC-23 |
@@ -844,7 +868,7 @@ curl -s "$BASE/stats/utilization?days=30" -H "Authorization: Bearer $ADMIN" | jq
 | `POST /bookings/:id/cancel` | TC-27 |
 | `POST /bookings/:id/finish` | TC-27b |
 
-28 条用例的可执行版本在 `backend/test/api.e2e-spec.ts`（另含 TC-06b/06c 门牌扫码、TC-27b 签退，共 **31 条**），`node node_modules/jest/bin/jest.js --runInBand` 一键跑完。
+28 条用例的可执行版本在 `backend/test/api.e2e-spec.ts`（另含 AI 追问 TC-05b/05c、门牌扫码 TC-06b/06c、签退 TC-27b，共 **33 条**），`node node_modules/jest/bin/jest.js --runInBand` 一键跑完。
 
 ---
 
@@ -855,6 +879,7 @@ curl -s "$BASE/stats/utilization?days=30" -H "Authorization: Bearer $ADMIN" | jq
 | v1.0 | 2026-11-22 | 首版，34 个路由全量 | 作业二交付 |
 | v1.1 | 2026-11-29 | 签到支持门牌码 `venueCode`，补 TC-06b/06c | 让「扫门牌」真的能扫 |
 | v1.2 | 2026-12-06 | 新增 `POST /bookings/:id/finish`（签退），补 TC-27b | 闭环第 ④ 步缺人为入口 |
+| v1.3 | 2026-12-06 | `/ai/search` 增加 `clarify`（缺槽位追问）与 3 个带理由的候选、`suggestedEnd`，补 TC-05b/05c | 对齐课程「AI 五步」：缺就追问、给候选、确认下单走同一套校验 |
 
 > 接口一旦被小程序与后台同时使用，就视为契约：改字段必须同步改两处调用方 + 本文档，并在 PR 描述里贴出「旧 → 新」对照。这条约定来自作业一分工表里的「接口契约三方确认后才改字段」。
 

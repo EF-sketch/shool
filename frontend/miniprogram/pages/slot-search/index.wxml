@@ -18,6 +18,48 @@
   </view>
   <view class="hint" wx:if="{{aiTip}}">{{aiTip}}</view>
 
+  <!-- 02 缺就追问：不猜，给三个能点的答案 -->
+  <view class="clarify" wx:if="{{aiClarify}}">
+    <view class="clarify-q">{{aiClarify.question}}</view>
+    <view class="clarify-opts">
+      <view
+        wx:for="{{aiClarify.options}}"
+        wx:key="label"
+        class="clarify-opt"
+        data-append="{{item.append}}"
+        bindtap="onAiOption"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <!-- 04 给候选：3 个结果，各配一句理由；05 点「约这个」直接带时段进下单页 -->
+  <view class="ai-cands" wx:if="{{aiResult && aiResult.venues.length}}">
+    <view class="ai-cands-title">
+      AI 推荐 {{aiResult.venues.length}} 个（共 {{aiResult.candidatesTotal}} 个匹配）
+      <text class="ai-close" bindtap="clearAi">收起</text>
+    </view>
+    <view class="ai-cand" wx:for="{{aiResult.venues}}" wx:key="venueId">
+      <view class="row">
+        <view class="ai-cand-name">{{item.name}}</view>
+        <view class="tag {{item.available ? 'tag-green' : 'tag-orange'}}">{{item.available ? '可约' : '不可约'}}</view>
+      </view>
+      <view class="ai-cand-line">{{item.reason}}</view>
+      <view class="row" style="margin-top: 10rpx">
+        <text class="muted">{{item.available ? item.suggestedStart + '–' + item.suggestedEnd : '建议改到 ' + (item.suggestedStart || '—')}}</text>
+        <view
+          class="btn-primary ai-pick"
+          data-venue-id="{{item.venueId}}"
+          data-date="{{aiResult.parsed.date}}"
+          data-start="{{item.suggestedStart}}"
+          data-end="{{item.suggestedEnd}}"
+          data-available="{{item.available}}"
+          data-reason="{{item.reason}}"
+          bindtap="onAiPick"
+        >{{item.available ? '约这个' : '看看原因'}}</view>
+      </view>
+    </view>
+  </view>
+
   <scroll-view class="days" scroll-x enable-flex>
     <view
       wx:for="{{days}}"

@@ -223,6 +223,51 @@ describe('TC-01 ~ TC-06 正常场景', () => {
     expect(res.body.parsed.people).toBe(2);
     expect(res.body.venues.length).toBeGreaterThan(0);
     expect(res.body.boundary).toContain('AI');
+    // 原句没说用多久 → 必须追问，而不是默默按 1 小时算
+    expect(res.body.clarify.needed).toBe(true);
+    expect(res.body.clarify.slot).toBe('duration');
+    expect(res.body.clarify.options.length).toBe(3);
+  });
+
+  it('TC-05b 槽位补齐后不再追问，并对同一时段给出 3 个带理由的候选', async () => {
+    const res = await request(http)
+      .post('/api/ai/search')
+      .set(auth(T.s1))
+      .send({ text: '明天下午两点，两小时，研讨室' })
+      .expect(201);
+    expect(res.body.clarify.needed).toBe(false);
+    expect(res.body.venues.length).toBeGreaterThan(0);
+    expect(res.body.venues.length).toBeLessThanOrEqual(3);
+    for (const v of res.body.venues) {
+      expect(typeof v.reason).toBe('string');
+      expect(v.reason.length).toBeGreaterThan(0);
+      expect(typeof v.available).toBe('boolean');
+    }
+  });
+
+  it('TC-05c AI 候选里的不可约场地会说明原因，照它下单仍被同一套校验拒绝', async () => {
+    // 先在 A301 造一单占住 14:00-15:00，让 AI 的候选里出现「不可约 + 原因」
+    await ensureSlots(venue.a301, D.d1);
+    await seedBooking({ venueId: venue.a301, date: D.d1, startMin: 840, endMin: 900, userId: id.s2 });
+
+    const res = await request(http)
+      .post('/api/ai/search')
+      .set(auth(T.s1))
+      .send({ text: '明天下午两点，两小时，研讨室' })
+      .expect(201);
+
+    const blocked = res.body.venues.find((v: any) => v.venueId === venue.a301);
+    expect(blocked).toBeTruthy();
+    expect(blocked.available).toBe(false);
+    expect(blocked.reason).toContain('已被预约');
+
+    // 05 确认下单：AI 给的建议不构成授权，POST /bookings 照样按规则卡拒绝
+    const book = await request(http)
+      .post('/api/bookings')
+      .set(auth(T.s1))
+      .send({ venueId: venue.a301, date: D.d1, start: '14:00', end: '16:00' })
+      .expect(409);
+    expect(book.body.code).toBe('SLOT_CONFLICT');
   });
 
   it('TC-06 签到成功：状态 PENDING → CHECKED_IN', async () => {

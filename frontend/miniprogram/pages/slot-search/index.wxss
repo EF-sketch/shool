@@ -171,3 +171,76 @@
 .lg-dot.past {
   background: #f1f5f9;
 }
+
+/* ---- AI 追问（02）与候选（04/05） ---- */
+.clarify {
+  background: #fff;
+  border: 1rpx solid #bfdbfe;
+  border-radius: 14rpx;
+  padding: 18rpx 20rpx;
+  margin-bottom: 14rpx;
+}
+
+.clarify-q {
+  font-size: 26rpx;
+  color: #1e293b;
+  margin-bottom: 12rpx;
+}
+
+.clarify-opts {
+  display: flex;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.clarify-opt {
+  font-size: 24rpx;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1rpx solid #bfdbfe;
+  border-radius: 999rpx;
+  padding: 10rpx 22rpx;
+}
+
+.ai-cands {
+  background: #fff;
+  border: 1rpx solid #e5eaf1;
+  border-radius: 16rpx;
+  padding: 18rpx 20rpx 8rpx;
+  margin-bottom: 16rpx;
+}
+
+.ai-cands-title {
+  font-size: 24rpx;
+  color: #64748b;
+  margin-bottom: 12rpx;
+}
+
+.ai-close {
+  float: right;
+  color: #2563eb;
+}
+
+.ai-cand {
+  border-top: 1rpx solid #f1f5f9;
+  padding: 16rpx 0;
+}
+
+.ai-cand-name {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.ai-cand-line {
+  font-size: 23rpx;
+  color: #64748b;
+  margin-top: 6rpx;
+}
+
+.ai-pick {
+  height: 56rpx;
+  line-height: 56rpx;
+  padding: 0 28rpx;
+  font-size: 24rpx;
+  border-radius: 999rpx;
+}

@@ -8,7 +8,7 @@
 | --- | --- |
 | 项目代号 | 智约（ZhiYue） |
 | 仓库地址 | [github.com/EF-sketch/shool](https://github.com/EF-sketch/shool)（SSH：`git@github.com:EF-sketch/shool.git`，见第 5.4 节） |
-| 当前阶段 | 作业二 · 项目编码（后端 + 后台 + 小程序已跑通，31 条验收用例全绿） |
+| 当前阶段 | 作业二 · 项目编码（后端 + 后台 + 小程序已跑通，33 条验收用例全绿） |
 | 文档版本 | v1.2（2026-11-22，含接口文档与数据库设计说明） |
 | 技术栈 | 微信小程序原生 · Vue 3 + Element Plus · Node.js + NestJS + Prisma · 本地 SQLite / 云上 MySQL 8 |
 
@@ -74,6 +74,26 @@
 > 后台的四个模块正好对应这条链的「供给侧」与「治理侧」：B1 场地与时段（① 的开放与管理）、B2 预约审批（② 的人工判断项）、B4 爽约名单（④⑤ 的判定与停权）、B5 利用率统计（④ 的口径来源）。
 >
 > 学生端每张预约卡片上都有一排 `①→⑤` 的进度点（`pages/my-bookings`），当前步高亮——这张卡就是「闭环走到哪了」的可视化。
+
+### 1.5 AI 五步：每一格对应哪段代码（答辩对照页）
+
+课程要求「小程序里必须有的 AI 能力」是五步一条链，本项目按这条链实现，逐步可点：
+
+| 步骤 | 课程要求 | 本项目的实现 | 代码位置 | 对应用例 |
+| --- | --- | --- | --- | --- |
+| 01 抽槽位 | LLM 负责：日期·时段·人数·偏好 | 默认走**规则解析**（正则 + 词表，完全不联网）；`AI_PROVIDER=openai` 时先调模型，`response_format=json_object` 固定字段 | `backend/src/modules/ai/ai.service.ts` 的 `ruleParse()` / `parseWithLLM()` | TC-05 |
+| 02 缺就追问 | LLM 负责：不猜，反问「用多久？」 | 缺时间 → 问「想约几点？」；缺时长 → 问「打算用多久？」，各配 3 个可点选项；人数不追问（只影响容量过滤） | `buildClarify()` 返回 `clarify`；小程序 `pages/slot-search/index.js` 的 `onAiOption()` | TC-05、TC-05b |
+| 03 查可用 | 后端负责：确定性查询，排除维护与取消 | 解析完一律回 `venues.availability()`，六种状态由 SQL + 规则算出，AI 不参与 | `AiService.search()` 末尾；`VenuesService.availability()` | TC-02、TC-15 |
+| 04 给候选 | 后端 + LLM：3 个结果，各配一句理由 | 可约的排前面，**最多 3 个**，每个带 `reason`（如「14:00-14:30 已被预约」）与 `suggestedStart` | 同上；小程序 `pages/slot-search/index.wxml` 的 `.ai-cands` | TC-05b、TC-05c |
+| 05 确认下单 | 用户 + 后端：调预约接口，走同一套校验 | 候选卡「约这个」只带 `venueId + date + start + end` 进下单页，最终仍打 `POST /api/bookings`——被规则卡拒绝就是 409 | `onAiPick()` → `pages/booking/index.js`（`end` 预选）→ `POST /api/bookings` | TC-05c |
+
+三条原则的落地方式：
+
+- **只翻译，不判断**：`/ai/search` 的返回体里固定带 `boundary` 字段，写明「可用性由 availability 的规则判定给出，AI 不参与」；模型永远不读数据库。
+- **输出必须结构化**：`parsed` 固定六字段；LLM 走 `response_format: json_object`，解析失败直接回落规则解析，用户不会卡住。
+- **降级处理**：模型超时/报错 → `logger.warn` + 规则解析；规则解析也失败不会发生（纯本地），最坏情况是槽位缺失 → 走 02 追问。
+
+答辩现场的最小演示脚本（30 秒）：输入课程那句「明天下午三点，两个人，安静点的地方」→ 弹出「打算用多久？」→ 点「1 小时」→ 出现 3 张候选卡（各带一句理由）→ 点第一张的「约这个」→ 下单页已填好 15:00–16:00 → 提交，成功或按规则报错，全程 AI 只翻译。
 
 ---
 
@@ -175,7 +195,7 @@ flowchart LR
 │   │   ├── schema.prisma            # MySQL（上云用）
 │   │   ├── schema.sqlite.prisma     # SQLite（本地演示，与上一份只差 provider 一行）
 │   │   └── seed.ts                  # 5 场地 / 8 账号 / 3024 时隙 / 39 条历史预约
-│   ├── test/                        # api.e2e-spec.ts：31 条用例（TC-01～TC-28 + TC-06b/06c/27b）
+│   ├── test/                        # api.e2e-spec.ts：33 条用例（TC-01～TC-28 + TC-05b/05c、TC-06b/06c、TC-27b）
 │   ├── pnpm-workspace.yaml          # allowBuilds：放行 prisma / esbuild 等 postinstall
 │   └── .env.example
 ├── deploy/
@@ -230,7 +250,7 @@ feat/...  ●──●──●──●              /            功能分支�
 
 ### 5.2 合并规则
 
-1. 合并前必须：本地跑通 `node scripts/check-api-contract.js`（前端调用与后端路由、接口文档三方一致）与 `backend` 的 31 条用例；PR 描述写清「改了什么、为什么、怎么验」。
+1. 合并前必须：本地跑通 `node scripts/check-api-contract.js`（前端调用与后端路由、接口文档三方一致）与 `backend` 的 33 条用例；PR 描述写清「改了什么、为什么、怎么验」。
 2. 合并方式统一 `Squash and merge`，保持主干历史线性、一次提交一件事。
 3. 冲突由**后提交者**解决，解决后在群里说明改了哪些文件，避免互相覆盖。
 4. 禁止 `git push -f` 到 `main`；禁止提交 `.env`、密钥、数据库导出文件。
@@ -285,7 +305,7 @@ git push origin --all          # 同步各功能分支
 
 ## 7. 启动步骤
 
-> 作业二阶段：后端、管理后台、小程序三端已全部跑通，31 条用例全绿。以下命令按顺序执行即可从零复现。
+> 作业二阶段：后端、管理后台、小程序三端已全部跑通，33 条用例全绿。以下命令按顺序执行即可从零复现。
 
 ### 7.0 最省事：双击脚本（Windows）
 
@@ -295,7 +315,7 @@ git push origin --all          # 同步各功能分支
 | `scripts\dev-start.cmd` | 一次起「后端 + 后台」两个窗口，并打开浏览器 |
 | `scripts\dev-backend.cmd` | 只起后端（缺 `.env` / `dev.db` / `node_modules` 会自动补齐） |
 | `scripts\dev-admin.cmd` | 只起后台（首次自动 `pnpm install`） |
-| `scripts\dev-test.cmd` | 跑 31 条用例，结束停住不关窗口 |
+| `scripts\dev-test.cmd` | 跑 33 条用例，结束停住不关窗口 |
 
 三个启动脚本都 `call scripts\find-node.cmd`，按 **PATH → `%ProgramFiles%\nodejs` → `%LOCALAPPDATA%\Programs\nodejs` → `%DSH_NODE%`** 的顺序找 `node.exe`，
 找不到时直接打印「装 Node 20+ / `npm install -g pnpm`」而不是静默失败。
@@ -365,7 +385,7 @@ pnpm build                    # 产物 dist/，交给 Nginx 托管（hash 路由
 3. `frontend/miniprogram/app.js` 里 `globalData.baseUrl` 指向本机后端（真机调试改成局域网 IP）；
 4. 编译预览：登录 → 空档查询 → 下单 → 我的预约 → 签到（演示码 `000731`）→ 信用分。
 
-### 7.5 跑 31 条验收用例
+### 7.5 跑 33 条验收用例
 
 ```bash
 cd backend
@@ -465,7 +485,7 @@ node scripts/check-miniprogram.js          # 加 --verbose 会列出 {{}} 里未
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
 | 业务规则卡确认单 | `docs/作业一-业务规则卡确认单.docx` / `.pdf` | 六项参数 + 签字确认，学期内不得更换 |
-| 需求说明书 | `docs/作业一-需求说明书.docx` / `.pdf` | 23 页，正文约 6400 字（不含表格）：项目概述、角色权限、13 条约束、28 条验收用例（作业二自动化扩到 31 条）、非功能需求、原型说明、**附录 B 规则口径冻结表（F-01～F-19）** |
+| 需求说明书 | `docs/作业一-需求说明书.docx` / `.pdf` | 23 页，正文约 6400 字（不含表格）：项目概述、角色权限、13 条约束、28 条验收用例（作业二自动化扩到 33 条）、非功能需求、原型说明、**附录 B 规则口径冻结表（F-01～F-19）** |
 | 小组分工与贡献表 | `docs/作业一-小组分工与贡献表.docx` / `.pdf` | 首次提交填写分工；作业四补 Git 统计与互评 |
 | 低保真原型 | `docs/作业一-低保真原型.pdf`（9 页） | 小程序 6 页 + 后台 6 模块；DOCX 版同目录 |
 | 接口文档 | `docs/api.md` | 35 个路由、五组接口（预约 / 查询 / 签到 / 取消 / 统计）、请求与响应示例、错误码表 |

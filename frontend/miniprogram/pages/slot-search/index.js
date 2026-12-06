@@ -43,6 +43,8 @@ Page({
     venues: [],
     loading: false,
     aiTip: '',
+    aiResult: null,
+    aiClarify: null,
     rulecard: null,
     // 只展示前 8 个可约起点，避免卡片过高；「全部时段」进详情看
     limit: 8,
@@ -119,19 +121,51 @@ Page({
     try {
       const res = await api.aiSearch(text);
       const parsed = res.parsed || {};
+      const clarify = res.clarify && res.clarify.needed ? res.clarify : null;
       this.setData({
-        aiTip: `AI 理解为：${parsed.date || '未指定日期'} ${parsed.start ? hhmm(parsed.startMin) : '未指定时间'}，`
-          + `时长 ${parsed.durationMinutes || 30} 分钟，${parsed.people || 1} 人`
+        aiTip: `AI 理解为：${parsed.date || '未指定日期'} ${parsed.start || '未指定时间'}–${parsed.end || ''}，`
+          + `${parsed.people || 1} 人`
           + `${parsed.keywords && parsed.keywords.length ? '，关键词 ' + parsed.keywords.join('/') : ''}`
-          + '。能否预约仍以后端校验为准。',
+          + '。能不能约仍以后端校验为准。',
+        aiResult: res,
+        aiClarify: clarify,
         date: parsed.date || this.data.date,
       });
       if (parsed.date && this.data.days.some((d) => d.date === parsed.date)) {
         await this.loadVenues();
       }
     } catch (e) {
-      this.setData({ aiTip: `AI 解析失败：${e.message}` });
+      this.setData({ aiTip: `AI 解析失败：${e.message}`, aiResult: null, aiClarify: null });
     }
+  },
+
+  // 02 缺就追问：点选项 = 把「半小时」这类词补进原句再问一次，不自己猜
+  async onAiOption(e) {
+    const append = e.currentTarget.dataset.append;
+    const next = `${this.data.keyword} ${append}`.trim();
+    this.setData({ keyword: next, aiClarify: null });
+    await this.onAiSearch();
+  },
+
+  // 05 确认下单：AI 只给建议，真正下单仍走 POST /bookings 的同一套校验
+  onAiPick(e) {
+    const { venueId, date, start, end, available, reason } = e.currentTarget.dataset;
+    if (available !== 'true' && available !== true) {
+      wx.showModal({
+        title: '这个时段约不了',
+        content: reason || 'AI 给出的候选不可用',
+        showCancel: false,
+        confirmText: '知道了',
+      });
+      return;
+    }
+    wx.navigateTo({
+      url: `/pages/booking/index?venueId=${venueId}&date=${date}&start=${start}&end=${end || ''}`,
+    });
+  },
+
+  clearAi() {
+    this.setData({ aiTip: '', aiResult: null, aiClarify: null });
   },
 
   // 点某个起约格 → 进下单页，把场地/日期/起点带过去
