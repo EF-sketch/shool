@@ -34,6 +34,28 @@
         </div>
         <div class="muted" style="margin: 6px 0 8px">点击格子切换「开放 / 关闭」（绿色可约，灰色关闭，橙色维护，蓝色已被预约）</div>
 
+        <!-- 场地图片（作业三任务 6）：二进制存对象存储，数据库只存 URL -->
+        <div class="photo-row">
+          <el-image
+            v-if="current?.photoUrl"
+            :src="current.photoUrl"
+            :preview-src-list="[current.photoUrl]"
+            fit="cover"
+            class="photo"
+          />
+          <div v-else class="photo photo-empty">暂无图片</div>
+          <div class="photo-side">
+            <el-button size="small" :loading="uploading" @click="pickPhoto">
+              {{ uploading ? '上传中…' : '上传场地图片' }}
+            </el-button>
+            <div class="muted" style="margin-top: 6px">
+              走 <span class="mono">POST /api/uploads</span> → 返回 URL → 写 <span class="mono">venues.photo_url</span>；
+              图片本身不进数据库
+            </div>
+          </div>
+          <input ref="fileInput" type="file" accept="image/*" style="display: none" @change="onFilePicked" />
+        </div>
+
         <el-date-picker v-model="date" type="date" value-format="YYYY-MM-DD" :clearable="false" style="width: 160px; margin-bottom: 10px" @change="loadSlots" />
 
         <div class="slot-grid">
@@ -79,7 +101,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { venueApi } from '../api';
+import { uploadApi, venueApi } from '../api';
 
 const venues = ref([]);
 const current = ref(null);
@@ -88,6 +110,8 @@ const date = ref(new Date().toISOString().slice(0, 10));
 const slots = ref([]);
 const maintenance = ref([]);
 const saving = ref(false);
+const uploading = ref(false);
+const fileInput = ref(null);
 const maint = reactive({ start: '', end: '', reason: '' });
 
 const filtered = computed(() =>
@@ -135,6 +159,32 @@ async function toggle(slot) {
     ElMessage.success(`已${next === 'OPEN' ? '开放' : '关闭'} ${slot.start}`);
   } finally {
     saving.value = false;
+  }
+}
+
+/** 选文件 → 传对象存储 → 把返回的 URL 写回场地（二进制不进数据库） */
+function pickPhoto() {
+  if (uploading.value) return;
+  if (fileInput.value) fileInput.value.click();
+}
+
+async function onFilePicked(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) return ElMessage.warning('图片不能超过 5 MB');
+  uploading.value = true;
+  try {
+    const up = await uploadApi.image(file);
+    await venueApi.setPhoto(current.value.id, up.url);
+    current.value.photoUrl = up.url;
+    const i = venues.value.findIndex((v) => v.id === current.value.id);
+    if (i >= 0) venues.value[i].photoUrl = up.url;
+    ElMessage.success(`已上传（${up.driver} 驱动，${Math.round(up.size / 1024)} KB）`);
+  } catch (e) {
+    ElMessage.error(e.message || '上传失败');
+  } finally {
+    uploading.value = false;
   }
 }
 
@@ -247,5 +297,30 @@ onMounted(loadVenues);
   gap: 8px;
   margin-top: 12px;
   flex-wrap: wrap;
+}
+/* 场地图片：120×90 缩略图 + 右侧上传按钮 */
+.photo-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.photo {
+  width: 120px;
+  height: 90px;
+  border-radius: 8px;
+  border: 1px solid var(--zj-border);
+  background: #f8fafc;
+}
+.photo-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 12px;
+}
+.photo-side {
+  flex: 1;
+  min-width: 0;
 }
 </style>

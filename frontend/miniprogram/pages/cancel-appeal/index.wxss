@@ -62,3 +62,37 @@
   color: #94a3b8;
   font-size: 34rpx;
 }
+
+/* 凭证缩略图（作业三任务 6：上传成功后回显对象存储里的图） */
+.upload-thumbs {
+  display: flex;
+  gap: 12rpx;
+}
+
+.thumb {
+  position: relative;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 10rpx;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+
+.thumb image {
+  width: 100%;
+  height: 100%;
+}
+
+.thumb-del {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 34rpx;
+  height: 34rpx;
+  line-height: 30rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.65);
+  border-bottom-left-radius: 10rpx;
+}

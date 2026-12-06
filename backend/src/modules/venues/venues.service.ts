@@ -64,6 +64,9 @@ export class VenuesService {
           floor: v.floor,
           capacity: v.capacity,
           equipment: v.equipment,
+          photoUrl: v.photoUrl || null,
+          openStart: v.openStart,
+          openEnd: v.openEnd,
           open: `${formatHHMM(v.openStart)}-${formatHHMM(v.openEnd)}`,
           date,
           availableCount: free.length,
@@ -194,8 +197,23 @@ export class VenuesService {
   }
 
   /** 手动开关某个时隙（后台 B1 的表格式操作） */
-  async setSlotStatus(
-    user: { id: number; role: string },
+  /** 场地图片：只存 URL（对象存储返回的地址），不存二进制 */
+  async setPhoto(user: { id: number; role: string }, venueId: number, photoUrl: string, ip?: string) {
+    await this.assertCanManage(user.id, user.role, venueId);
+    const updated = await this.prisma.venue.update({ where: { id: venueId }, data: { photoUrl } });
+    await this.audit.write({
+      actorId: user.id,
+      actorRole: user.role,
+      action: '更新场地图片',
+      targetType: 'venue',
+      targetId: venueId,
+      summary: photoUrl,
+      ip,
+    });
+    return updated;
+  }
+
+  async setSlotStatus(    user: { id: number; role: string },
     venueId: number,
     body: { date: string; startMin: number; status: 'OPEN' | 'CLOSED' },
     ip?: string,

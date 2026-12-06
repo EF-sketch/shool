@@ -26,7 +26,8 @@
 8. [环境变量清单](#8-环境变量清单)
 9. [常见错误排查](#9-常见错误排查)
 10. [文档索引](#10-文档索引)
-11. [小组成员](#11-小组成员)
+11. [部署上线（作业三）](#11-部署上线作业三)
+12. [小组成员](#12-小组成员)
 
 ---
 
@@ -183,11 +184,11 @@ flowchart LR
 │       │   └── utils/
 │       ├── public/
 │       └── vite.config.ts / package.json
-├── backend/                         # NestJS API（35 个路由，见 docs/api.md）
+├── backend/                         # NestJS API（38 个路由，见 docs/api.md）
 │   ├── src/
 │   │   ├── config/                  # rulecard.ts：六项参数的唯一来源（读 .env）
 │   │   ├── common/                  # 守卫、装饰器、异常过滤器、审计服务、PrismaService（含资源行锁）
-│   │   ├── modules/                 # auth / venues / bookings / checkin / noshow / appeals / stats / users / audit / ai
+│   │   ├── modules/                 # auth / venues / bookings / checkin / noshow / appeals / stats / users / audit / ai / storage
 │   │   ├── app.module.ts
 │   │   ├── health.controller.ts     # GET /api/health，探活用
 │   │   └── main.ts                  # 先加载 .env，再 bootstrap
@@ -196,22 +197,29 @@ flowchart LR
 │   │   ├── schema.sqlite.prisma     # SQLite（本地演示，与上一份只差 provider 一行）
 │   │   └── seed.ts                  # 5 场地 / 8 账号 / 3024 时隙 / 39 条历史预约
 │   ├── test/                        # api.e2e-spec.ts：33 条用例（TC-01～TC-28 + TC-05b/05c、TC-06b/06c、TC-27b）
+│   ├── uploads/                     # STORAGE_DRIVER=local 时的图片落点（gitignore）
 │   ├── pnpm-workspace.yaml          # allowBuilds：放行 prisma / esbuild 等 postinstall
 │   └── .env.example
 ├── deploy/
-│   ├── nginx/                       # 站点配置（静态托管 + /api 反代 + try_files）
+│   ├── nginx/zhijue.conf            # 静态托管 + try_files 回退 + /api 同域反代 + HTTPS
+│   ├── pm2/ecosystem.config.js      # fork 单实例、内存上限、日志按日期
 │   ├── docker/                      # 备用容器化方案
-│   └── scripts/                     # 备份、日志轮转、发布脚本
+│   └── scripts/                     # install-server / deploy-backend / backup-db / local-rehearsal
 ├── docs/                            # 全部交付文档
 │   ├── 作业一-业务规则卡确认单.docx / .pdf
 │   ├── 作业一-需求说明书.docx / .pdf
 │   ├── 作业一-小组分工与贡献表.docx / .pdf
 │   ├── 作业一-低保真原型.docx / .pdf
-│   ├── api.md                       # 接口文档（作业二）：五组接口 + 错误码表 + 调用对照
+│   ├── api.md                       # 接口文档（作业二）：五组接口 + 文件存储 + 错误码表 + 调用对照
 │   ├── database.md                  # 数据库设计说明（作业二）：13 张表、索引、字段取值、seed
-│   ├── ai-log.md                    # AI 使用日志（当前 16 条）
+│   ├── deploy.md                    # 部署文档（作业三）：13 节，从空服务器到可访问
+│   ├── 作业三-上线记录单.docx / .pdf  # 上线记录单（作业三）：六段 13 项 + 自检六问
+│   ├── ai-log.md                    # AI 使用日志（当前 17 条）
 │   ├── prototype/                   # 原型源文件（12 个 HTML，可改后重新截图）
 │   ├── images/prototype/            # 原型截图（由 prototype/*.html 生成）
+│   ├── images/miniprogram/          # 小程序真机/模拟器截图（含六态时段、AI 五步、签退）
+│   ├── images/online/               # 部署演练截图（静态托管 + 同域反代后的后台 6 页）
+│   ├── images/qrcodes/              # 场地门牌二维码（ZHIYUE|<场地编号>）
 │   └── materials/                   # 课程原始材料：课件、四次作业要求、五个模板（只读留档）
 ├── scripts/                         # 本地开发辅助脚本
 ├── .gitignore
@@ -442,6 +450,10 @@ node scripts/check-miniprogram.js          # 加 --verbose 会列出 {{}} 里未
 | `OPEN_START_MIN` / `OPEN_END_MIN` | `480` / `1320` | 默认开放时间 08:00—22:00（距 00:00 的分钟数） |
 | `AI_PROVIDER` | `rule` / `openai` | `rule` 为本地规则解析，不依赖外部服务 |
 | `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` | `__PLACEHOLDER__` | 仅 `AI_PROVIDER=openai` 时使用 |
+| `STORAGE_DRIVER` | `local` / `oss` | 图片存储驱动：本地磁盘或阿里云 OSS（作业三） |
+| `STORAGE_LOCAL_DIR` | `./uploads` | 仅 `local` 时用，相对 `backend/` |
+| `OSS_REGION` / `OSS_BUCKET` / `OSS_ACCESS_KEY_ID` / `OSS_ACCESS_KEY_SECRET` | `__PLACEHOLDER__` | 仅 `oss` 时用；密钥只放服务器 `.env` |
+| `PUBLIC_BASE_URL` | `https://<已备案域名>` | 拼对象 URL 用；本地留空则用请求 Host |
 | `DISABLE_CRON` | `1` | 测试用：关掉定时扫描，避免干扰造数 |
 
 前端 `frontend/admin`：
@@ -485,19 +497,77 @@ node scripts/check-miniprogram.js          # 加 --verbose 会列出 {{}} 里未
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
 | 业务规则卡确认单 | `docs/作业一-业务规则卡确认单.docx` / `.pdf` | 六项参数 + 签字确认，学期内不得更换 |
-| 需求说明书 | `docs/作业一-需求说明书.docx` / `.pdf` | 23 页，正文约 6400 字（不含表格）：项目概述、角色权限、13 条约束、28 条验收用例（作业二自动化扩到 33 条）、非功能需求、原型说明、**附录 B 规则口径冻结表（F-01～F-19）** |
+| 需求说明书 | `docs/作业一-需求说明书.docx` / `.pdf` | 25 页，正文约 6900 字（不含表格）：项目概述、角色权限、13 条约束、28 条验收用例（作业二自动化扩到 33 条）、非功能需求、原型说明、**附录 B 规则口径冻结表（F-01～F-19）** |
 | 小组分工与贡献表 | `docs/作业一-小组分工与贡献表.docx` / `.pdf` | 首次提交填写分工；作业四补 Git 统计与互评 |
 | 低保真原型 | `docs/作业一-低保真原型.pdf`（9 页） | 小程序 6 页 + 后台 6 模块；DOCX 版同目录 |
-| 接口文档 | `docs/api.md` | 35 个路由、五组接口（预约 / 查询 / 签到 / 取消 / 统计）、请求与响应示例、错误码表 |
+| 接口文档 | `docs/api.md` | 38 个路由、五组接口（预约 / 查询 / 签到 / 取消 / 统计）+ 文件存储组、请求与响应示例、错误码表 |
 | 数据库设计说明 | `docs/database.md` | 13 张表、索引、关键字段取值、`booking_slots` 与 `occupancy_records` 的分工 |
-| AI 使用日志 | `docs/ai-log.md` | 16 条，含任务 / 提示词要点 / 采纳或驳回 / 发现的问题 |
+| AI 使用日志 | `docs/ai-log.md` | 17 条，含任务 / 提示词要点 / 采纳或驳回 / 发现的问题 |
+| 部署文档（作业三） | `docs/deploy.md` | 从空服务器到可访问的 13 节，含 Nginx / HTTPS / 云 MySQL / OSS / 体验版 / 排障 10 条 |
+| 上线记录单（作业三） | `docs/作业三-上线记录单.docx` / `.pdf` | 六段 13 项检查 + 演示账号 + 初始化数据 + 自检六问，4 页 |
+| 部署演练截图 | `docs/images/online/` | 生产构建经同域反代后的 6 个后台页面（本地演练证据） |
 | 课程原始材料 | `docs/materials/` | 课件、四次作业要求、五个模板（只读留档） |
-
-
 
 ---
 
-## 11. 小组成员
+## 11. 部署上线（作业三）
+
+线上地址与体验版二维码在部署当天回填到这里与《上线记录单》。
+
+| 项 | 值（部署后填写） |
+| --- | --- |
+| 管理后台 | `https://<已备案域名>` |
+| 后端 API | 同域 `/api`（无独立域名，避免跨域） |
+| 小程序体验版 | 二维码见 `docs/作业三-上线记录单.pdf` 图 1 |
+| 仓库发布标签 | `a3-online` |
+
+### 11.1 一条命令本地演练线上形态
+
+真 Nginx 之前先在本机把「静态托管 + SPA 回退 + 同域反代」跑一遍，验证的不是配置文本而是行为：
+
+```powershell
+$env:PATH = 'C:\Users\disguiser\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin;' + $env:PATH
+node deploy/scripts/local-rehearsal.js        # 监听 8080
+```
+
+| 请求 | 期望 |
+| --- | --- |
+| `http://127.0.0.1:8080/` | 200，返回后台首页 |
+| `http://127.0.0.1:8080/utilization` | 200（**不是 404**，SPA 回退生效） |
+| `http://127.0.0.1:8080/api/health` | 200 JSON（同域反代生效，前端不需要 CORS） |
+
+> 这个脚本只复刻两条最关键的行为（`try_files` 回退、`/api` 反代）。HTTPS、gzip、限流、证书续期仍需真 Nginx，见 `docs/deploy.md` 第 7 节。
+
+### 11.2 部署物料清单
+
+| 文件 | 作用 |
+| --- | --- |
+| `deploy/nginx/zhijue.conf` | 443 站点：`try_files … /index.html`、`/api` 反代、`/assets` 长缓存、`client_max_body_size 8m` |
+| `deploy/pm2/ecosystem.config.js` | fork 单实例（2C2G 上 cluster 只会让内存翻倍）、`max_memory_restart 512M`、日志按日期 |
+| `deploy/scripts/install-server.sh` | Node 20 + pnpm + pm2 + nginx + certbot、建目录、logrotate、ufw 只开 22/80/443 |
+| `deploy/scripts/deploy-backend.sh` | 拉代码 → install → generate → migrate → build → `pm2 startOrReload` → `curl /api/health` 自检 |
+| `deploy/scripts/backup-db.sh` | `mysqldump --single-transaction` + gzip + 保留 7 天 + `gzip -t` 校验可恢复 |
+| `deploy/scripts/local-rehearsal.js` | 本地演练「静态托管 + SPA 回退 + 同域反代」，零依赖 |
+
+### 11.3 对象存储（任务 6）
+
+图片不进数据库，只存 URL。两个字段：`venues.photo_url`、`appeals.evidence`。
+
+```bash
+# 1) 传图拿 URL（三种角色都可以）
+curl -X POST https://<域名>/api/uploads -H "Authorization: Bearer $TOKEN" \
+     -F "file=@a301.png" -F "scene=venues"
+# 2) 写回场地
+curl -X PATCH https://<域名>/api/venues/1/photo -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"photoUrl":"https://<bucket>.<region>.aliyuncs.com/venues/2026/12/xxx.png"}'
+```
+
+`STORAGE_DRIVER=local` 时 URL 形如 `/api/files/venues/2026/12/<时间戳>-<随机>.png`，读接口是公开的（`<image src>` 带不上请求头）；切到 `oss` 后 URL 直接指向 OSS，同一套接口不变。详见 `docs/api.md` 第 8A 节。
+
+---
+
+## 12. 小组成员
 
 | 姓名 | 学号 | 角色 | 负责模块 |
 | --- | --- | --- | --- |

@@ -50,10 +50,16 @@
           placeholder="如：当日 15:58 已到琴房，扫码提示「不在签到时间范围」，门禁记录可查……" />
       </view>
       <view class="upload">
-        <view class="upload-box">＋<view class="muted">凭证</view></view>
+        <view class="upload-box" bindtap="onPickEvidence">＋<view class="muted">{{uploading ? '上传中…' : '凭证'}}</view></view>
+        <view class="upload-thumbs" wx:if="{{evidence.length}}">
+          <view class="thumb" wx:for="{{evidence}}" wx:key="*this">
+            <image src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="previewEvidence" />
+            <text class="thumb-del" data-index="{{index}}" catchtap="removeEvidence">×</text>
+          </view>
+        </view>
         <view class="muted" style="line-height: 1.7">
-          <view>支持 jpg/png，单张 ≤ 5MB</view>
-          <view>作业二演示版暂不上传文件，凭证字段只存文字说明</view>
+          <view>支持 jpg/png，单张 ≤ 5MB，最多 3 张</view>
+          <view>图片走对象存储（`POST /api/uploads`），数据库只存 URL —— 作业三任务 6</view>
         </view>
       </view>
     </view>

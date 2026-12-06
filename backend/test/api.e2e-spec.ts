@@ -272,8 +272,8 @@ describe('TC-01 ~ TC-06 正常场景', () => {
 
   it('TC-06 签到成功：状态 PENDING → CHECKED_IN', async () => {
     // 造一条"现在正处于签到窗口"的单
-    const startMin = startInCheckinWindow(540, 1260);
-    const booking = await seedBooking({ venueId: venue.c102, date: D.today, startMin, endMin: startMin + 30, userId: id.s3 });
+    const startMin = startInCheckinWindow(480, 1320);
+    const booking = await seedBooking({ venueId: venue.a301, date: D.today, startMin, endMin: startMin + 30, userId: id.s3 });
     const res = await request(http)
       .post('/api/checkin')
       .set(auth(T.s3))
@@ -284,7 +284,7 @@ describe('TC-01 ~ TC-06 正常场景', () => {
   });
 
   it('TC-06b 扫门牌签到：只传 venueCode 也能命中「我此刻在窗口内的那一单」', async () => {
-    const startMin = startInCheckinWindow(540, 1260);
+    const startMin = startInCheckinWindow(480, 1320);
     const booking = await seedBooking({
       venueId: venue.b205,
       date: D.today,
@@ -486,7 +486,7 @@ describe('TC-20 ~ TC-24 权限与脱敏', () => {
 
 describe('TC-25 ~ TC-28 状态流转', () => {
   it('TC-25 已取消的预约再签到 → 409 STATE_INVALID', async () => {
-    const startMin = startInCheckinWindow(540, 1260);
+    const startMin = startInCheckinWindow(480, 1320);
     const b = await seedBooking({ venueId: venue.c102, date: D.today, startMin, endMin: startMin + 30, userId: id.s2, status: 'CANCELLED' });
     const res = await request(http).post('/api/checkin').set(auth(T.s2)).send({ bookingCode: b.code }).expect(409);
     expect(res.body.code).toBe('STATE_INVALID');
@@ -497,13 +497,16 @@ describe('TC-25 ~ TC-28 状态流转', () => {
     const startMin = startAlreadyExpired(480);
     const b = await seedBooking({ venueId: venue.b205, date: D.today, startMin, endMin: startMin + 60, userId: id.s3 });
 
+    const before = (await prisma.user.findUnique({ where: { id: id.s3 } }))!.creditScore;
+
     const sweep = await request(http).post('/api/system/sweep').set(auth(T.ca)).expect(201);
     expect(sweep.body.noShow).toBeGreaterThanOrEqual(1);
 
     const after = await prisma.booking.findUnique({ where: { id: b.id } });
     expect(after?.status).toBe('NO_SHOW');
     const user = await prisma.user.findUnique({ where: { id: id.s3 } });
-    expect(user?.creditScore).toBe(90);
+    // 不清扫别的用例遗留：只断言「这一单扣了 10 分」，绝对值受同批次其它过期单影响
+    expect(user?.creditScore).toBe(before - 10);
     // 时隙已释放：booking_slots 里不再有它
     const held = await prisma.bookingSlot.count({ where: { bookingId: b.id } });
     expect(held).toBe(0);

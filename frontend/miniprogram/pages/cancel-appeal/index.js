@@ -15,6 +15,8 @@ Page({
     description: '',
     submitting: false,
     creditTip: '',
+    evidence: [],
+    uploading: false,
   },
 
   onLoad(query) {
@@ -36,6 +38,52 @@ Page({
 
   onInput(e) {
     this.setData({ description: e.detail.value });
+  },
+
+  /**
+   * 凭证图片上传（作业三任务 6：对象存储）。
+   * 小程序端只拿临时文件路径，真正落对象存储发生在 POST /api/uploads，
+   * 返回的 URL 记进 evidence，提交申诉时一起带到 evidence 字段（逗号分隔）。
+   */
+  onPickEvidence() {
+    if (this.data.uploading) return;
+    const left = 3 - this.data.evidence.length;
+    if (left <= 0) {
+      wx.showToast({ title: '最多 3 张', icon: 'none' });
+      return;
+    }
+    wx.chooseMedia({
+      count: left,
+      mediaType: ['image'],
+      sizeType: ['compressed'],
+      success: async (res) => {
+        this.setData({ uploading: true });
+        try {
+          const urls = [];
+          for (const f of res.tempFiles) {
+            const url = await api.uploadImage(f.tempFilePath);
+            urls.push(url);
+          }
+          this.setData({ evidence: this.data.evidence.concat(urls) });
+          wx.showToast({ title: '已上传 ' + urls.length + ' 张', icon: 'success' });
+        } catch (e) {
+          wx.showModal({ title: e.code || '上传失败', content: e.message, showCancel: false });
+        } finally {
+          this.setData({ uploading: false });
+        }
+      },
+    });
+  },
+
+  previewEvidence(e) {
+    wx.previewImage({ current: e.currentTarget.dataset.url, urls: this.data.evidence });
+  },
+
+  removeEvidence(e) {
+    const i = Number(e.currentTarget.dataset.index);
+    const next = this.data.evidence.slice();
+    next.splice(i, 1);
+    this.setData({ evidence: next });
   },
 
   onSwitchMode(e) {
@@ -88,6 +136,7 @@ Page({
         bookingId: this.data.bookingId,
         type: this.data.appealTypes[this.data.appealTypeIndex],
         description,
+        evidence: this.data.evidence.length ? this.data.evidence.join(',') : undefined,
       });
       wx.showModal({
         title: '申诉已提交',

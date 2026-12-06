@@ -20,8 +20,13 @@ class SlotStatusDto {
   @IsIn(['OPEN', 'CLOSED']) status: 'OPEN' | 'CLOSED';
 }
 
-class CreateVenueDto {
-  @IsString() code: string;
+class PhotoDto {
+  // 只接受 http(s) URL：既挡住 javascript: 这类伪协议，也明确「这里不传二进制」
+  @Matches(/^https?:\/\/.+/i, { message: 'photoUrl 必须是 http(s) 地址' })
+  photoUrl: string;
+}
+
+class CreateVenueDto {  @IsString() code: string;
   @IsString() name: string;
   @IsString() type: string;
   @IsString() campus: string;
@@ -115,6 +120,17 @@ export class VenuesController {
       summary: `${venue.code} ${venue.name}（${venue.type}）`,
       ip: clientIp(req),
     });
+    return venue;
+  }
+
+  /**
+   * 场地图片（作业三任务 6）。只收 URL，不收二进制：
+   * 二进制先由 `POST /api/uploads` 落到对象存储，这里只把返回的 URL 记到 `venues.photo_url`。
+   */
+  @Roles('VENUE_ADMIN', 'COLLEGE_ADMIN')
+  @Patch(':id/photo')
+  async setPhoto(@CurrentUser() user: AuthUser, @Param('id', ParseIntPipe) id: number, @Body() dto: PhotoDto, @Req() req: any) {
+    const venue = await this.venues.setPhoto(user, id, dto.photoUrl, clientIp(req));
     return venue;
   }
 }

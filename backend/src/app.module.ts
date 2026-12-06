@@ -15,6 +15,7 @@ import { StatsModule } from './modules/stats/stats.module';
 import { UsersController } from './modules/users/users.controller';
 import { AuditController } from './modules/audit/audit.controller';
 import { AiModule } from './modules/ai/ai.module';
+import { StorageModule } from './modules/storage/storage.module';
 import { HealthController } from './health.controller';
 
 @Module({
@@ -29,6 +30,7 @@ import { HealthController } from './health.controller';
     AppealsModule,
     StatsModule,
     AiModule,
+    StorageModule,
   ],
   controllers: [HealthController, UsersController, AuditController],
   providers: [

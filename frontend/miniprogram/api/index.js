@@ -34,6 +34,41 @@ module.exports = {
   createAppeal: (body) => call({ url: '/appeals', method: 'POST', data: body }),
   myAppeals: () => call({ url: '/appeals/mine' }),
 
+  /**
+   * 上传图片（作业三任务 6：对象存储）。
+   * 走 wx.uploadFile 的 multipart，字段名必须是 file（后端 FileInterceptor('file')）；
+   * uploadFile 不经过 app.request，所以这里自己拼 baseUrl 与 token。
+   */
+  uploadImage: (filePath) => {
+    const g = app();
+    const token = require('../utils/session').getToken();
+    return new Promise((resolve, reject) => {
+      wx.uploadFile({
+        url: g.globalData.baseUrl + '/uploads',
+        filePath,
+        name: 'file',
+        header: token ? { Authorization: 'Bearer ' + token } : {},
+        success: (res) => {
+          let body = {};
+          try {
+            body = JSON.parse(res.data || '{}');
+          } catch (e) {
+            body = {};
+          }
+          if (res.statusCode >= 200 && res.statusCode < 300 && body.url) return resolve(body.url);
+          const err = new Error(body.message || '上传失败（HTTP ' + res.statusCode + '）');
+          err.code = body.code || 'UPLOAD_FAILED';
+          reject(err);
+        },
+        fail: (e) => {
+          const err = new Error(e.errMsg || '上传失败');
+          err.code = 'UPLOAD_FAILED';
+          reject(err);
+        },
+      });
+    });
+  },
+
   // 信用
   myCredit: () => call({ url: '/stats/credit' }),
 };

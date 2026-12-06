@@ -14,6 +14,17 @@ export const venueApi = {
   createMaintenance: (id, body) => http.post(`/venues/${id}/maintenance`, body),
   setSlot: (id, body) => http.patch(`/venues/${id}/slots`, body),
   create: (body) => http.post('/venues', body),
+  // 场地图片：先 POST /uploads 拿 URL，再写回 venues.photo_url（二进制不入库）
+  setPhoto: (id, photoUrl) => http.patch(`/venues/${id}/photo`, { photoUrl }),
+};
+
+export const uploadApi = {
+  /** 上传图片到对象存储，返回 { url, driver, size, mime } */
+  image: (file) => {
+    const form = new FormData();
+    form.append('file', file);
+    return http.post('/uploads', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+  },
 };
 
 export const bookingApi = {

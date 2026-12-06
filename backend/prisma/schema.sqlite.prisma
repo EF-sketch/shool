@@ -41,6 +41,7 @@ model Venue {
   floor     String
   capacity  Int
   equipment String
+  photoUrl  String? @map("photo_url") // 场地图片（对象存储 URL，作业三任务 6）
   openStart Int     @default(480) @map("open_start") // 08:00 = 480 分
   openEnd   Int     @default(1320) @map("open_end") // 22:00 = 1320 分
   status    String  @default("ACTIVE") // ACTIVE | CLOSED

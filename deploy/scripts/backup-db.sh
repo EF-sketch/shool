@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# 「智约」数据库每日备份（作业三任务 4 的「每日自动备份已开启」，记录单图 8）
+#
+# 用法：
+#   chmod +x deploy/scripts/backup-db.sh
+#   sudo crontab -e     # 加一行（每天 02:10）：
+#   10 2 * * * /srv/zhijue/deploy/scripts/backup-db.sh >> /var/log/zhijue/backup.log 2>&1
+#
+# 保留 7 天：既满足「每日自动备份」，又不至于把 40G 系统盘写满。
+set -euo pipefail
+
+BACKUP_DIR="${BACKUP_DIR:-/var/backups/zhijue}"
+KEEP_DAYS="${KEEP_DAYS:-7}"
+DB_NAME="${DB_NAME:-zhijue}"
+DB_USER="${DB_USER:-zhijue}"
+DB_PASS="${DB_PASS:?请通过环境变量 DB_PASS 传入数据库密码（不要写进脚本）}"
+DB_HOST="${DB_HOST:-127.0.0.1}"
+
+mkdir -p "$BACKUP_DIR"
+STAMP="$(date '+%Y%m%d-%H%M%S')"
+OUT="$BACKUP_DIR/${DB_NAME}-${STAMP}.sql.gz"
+
+echo "[$(date '+%F %T')] 开始备份 $DB_NAME → $OUT"
+# --single-transaction：InnoDB 下不锁表；--routines/--triggers 保证可完整恢复
+mysqldump \
+  --host="$DB_HOST" --user="$DB_USER" --password="$DB_PASS" \
+  --single-transaction --quick --routines --triggers --events \
+  --set-gtid-purged=OFF \
+  "$DB_NAME" | gzip -9 > "$OUT"
+
+SIZE="$(du -h "$OUT" | cut -f1)"
+echo "[$(date '+%F %T')] 备份完成，大小 $SIZE"
+
+# 删掉超过保留天数的备份
+find "$BACKUP_DIR" -name "${DB_NAME}-*.sql.gz" -type f -mtime "+$KEEP_DAYS" -print -delete
+
+# 校验：能解压且能看到表结构，才算这份备份是「可恢复」的
+if gzip -t "$OUT" && zcat "$OUT" | grep -q "CREATE TABLE"; then
+  echo "[$(date '+%F %T')] 校验通过（gzip 完整、含 CREATE TABLE）"
+else
+  echo "[$(date '+%F %T')] ❌ 备份校验失败，请检查 mysqldump 输出" >&2
+  exit 1
+fi

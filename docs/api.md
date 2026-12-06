@@ -2,7 +2,7 @@
 
 > 对应作业：作业二 · 项目编码　｜　版本 v1.0（2026-11-22）　｜　后端：NestJS 10 + Prisma 5
 >
-> 本文档由 `backend/src` 的实际路由与真实响应整理，**示例 JSON 均为本地跑通后抓取的原始返回**（非手写）。共 35 个路由，按作业要求覆盖**预约、查询、签到、取消、统计**五组。
+> 本文档由 `backend/src` 的实际路由与真实响应整理，**示例 JSON 均为本地跑通后抓取的原始返回**（非手写）。共 38 个路由，按作业要求覆盖**预约、查询、签到、取消、统计**五组，另含文件存储（8A）与管理组。
 
 ---
 
@@ -813,6 +813,69 @@ Authorization: Bearer <token>
 
 ---
 
+## 8A. 文件与对象存储
+
+作业三要求「照片/图片进对象存储，**不把二进制存进数据库**」。本项目把这条落到两个字段上：`venues.photo_url`（场地图片）与 `appeals.evidence`（申诉凭证），两者都只存 URL 字符串。
+
+存储层有两套驱动，由 `STORAGE_DRIVER` 决定，接口完全一样：
+
+| `STORAGE_DRIVER` | 落点 | 用于 |
+| --- | --- | --- |
+| `local`（默认） | 服务器本地 `backend/uploads/<scene>/<y>/<m>/`，经 `GET /api/files/...` 读 | 本地开发、本机演练 |
+| `oss` | 阿里云 OSS，返回 `https://<bucket>.<region>.aliyuncs.com/...` | 云上部署 |
+
+### 8.12 `POST /api/uploads` — 上传图片，返回可访问 URL
+
+`multipart/form-data`，字段名固定为 `file`。三种角色都可上传（学生传申诉凭证、场地管理员传场地图片）。
+
+| 参数 | 位置 | 说明 |
+| --- | --- | --- |
+| `file` | form-data | 图片文件；仅 `image/jpeg`、`image/png`、`image/webp`、`image/gif`；**≤ 5 MB** |
+| `scene` | query（可选） | `appeals`（默认）/ `venues` / `misc`，只影响目录，不影响权限 |
+
+```bash
+curl -X POST http://127.0.0.1:3000/api/uploads \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "file=@door.png" -F "scene=venues"
+```
+
+```json
+{
+  "url": "http://127.0.0.1:3000/api/files/venues/2026/12/1765000000000-a1b2c3d4.png",
+  "driver": "local",
+  "size": 157,
+  "mime": "image/png"
+}
+```
+
+**为什么不用原始文件名**：重复上传同名文件会互相覆盖、原始名可能带 `../`、中文名还要处理编码。所以 key 统一生成为 `<毫秒时间戳>-<8 位随机>.<扩展名>`。
+
+**错误**：超过 5 MB 或不是四种图片之一 → 400 `VALIDATION_FAILED`（提示语直接说清「只支持 jpg / png / webp / gif 四种图片」）。
+
+### 8.13 `GET /api/files/:scene/:y/:m/:name` — 读取本地存储的文件（公开）
+
+`STORAGE_DRIVER=local` 时用它回读刚上传的图。**故意不需要登录**：`<image src="...">` 这类请求带不上 Authorization 头，加了鉴权就只能走 base64 内联，反而把二进制塞回了 JSON。
+
+安全性靠三点：key 里含 8 位随机串（猜不到）、路径做归一化并校验前缀（挡住 `../` 穿越）、只允许读 `uploads/` 下已有的文件。
+
+响应头带 `Cache-Control: public, max-age=86400`。
+
+`STORAGE_DRIVER=oss` 时这个路由用不到——URL 直接指向 OSS。
+
+### 8.14 `PATCH /api/venues/:id/photo` — 设置场地图片
+
+先调 8.12 拿到 `url`，再把它写到场地上。只有该场地的管理员或学院管理员能改（`assertCanManage`），并按 C-02 写一条审计日志。
+
+```json
+{ "photoUrl": "http://127.0.0.1:3000/api/files/venues/2026/12/1765000000000-a1b2c3d4.png" }
+```
+
+`photoUrl` 必须匹配 `^https?://`，`javascript:`、`data:` 之类的伪协议一律 400 `VALIDATION_FAILED`（前端渲染时也不会把它当脚本执行，但服务端先挡一层更稳）。
+
+上传后 `GET /api/venues` 的每一项会带上 `photoUrl`，后台「场地与时段」页左侧列表与右侧预览都能直接显示。
+
+---
+
 ## 9. 端到端调用样例（可直接粘贴执行）
 
 ```bash
@@ -880,6 +943,7 @@ curl -s "$BASE/stats/utilization?days=30" -H "Authorization: Bearer $ADMIN" | jq
 | v1.1 | 2026-11-29 | 签到支持门牌码 `venueCode`，补 TC-06b/06c | 让「扫门牌」真的能扫 |
 | v1.2 | 2026-12-06 | 新增 `POST /bookings/:id/finish`（签退），补 TC-27b | 闭环第 ④ 步缺人为入口 |
 | v1.3 | 2026-12-06 | `/ai/search` 增加 `clarify`（缺槽位追问）与 3 个带理由的候选、`suggestedEnd`，补 TC-05b/05c | 对齐课程「AI 五步」：缺就追问、给候选、确认下单走同一套校验 |
+| v1.4 | 2026-12-07 | 新增 8A 文件存储组：`POST /uploads`、`GET /files/:scene/:y/:m/:name`、`PATCH /venues/:id/photo`，路由 35 → 38 | 作业三任务 6「照片进对象存储、不把二进制存库」 |
 
 > 接口一旦被小程序与后台同时使用，就视为契约：改字段必须同步改两处调用方 + 本文档，并在 PR 描述里贴出「旧 → 新」对照。这条约定来自作业一分工表里的「接口契约三方确认后才改字段」。
 
