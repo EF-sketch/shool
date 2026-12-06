@@ -68,7 +68,7 @@
 | ① 查空档 | 必做 | 空档页顶部「第 1 步 · 查空档」+ 7 天日期条 + 场地卡 + 30 分钟时段格（六态：可约/已约/需间隔/维护/关闭/已过） | `GET /api/venues/:id/availability`（`venues.service.availability()`） | 读 `slots` + `maintenance_windows`；维护窗口内的格子返回 `MAINTENANCE`，学生端不可点 | TC-02、TC-15 |
 | ② 提交预约 | 必做 | 确认预约页：起止时间、人数、用途、规则校验提示、底部提交条 | `POST /api/bookings`（`bookings.service.create()`） | 事务内先 `SELECT … FOR UPDATE` 锁资源行再判间隔，写 `bookings` + `booking_slots`（唯一索引兜底）；并发只成功一个 | TC-03、TC-07～10、TC-18、TC-19 |
 | ③ 到店签到 | 必做 | 签到页：扫门牌 / 输 6 位码 / 演示码 + 「距自动释放 N 分」倒计时 | `POST /api/checkin`（支持 `venueCode` 门牌码） | 窗口 `[开始−15, 开始+20]`；同事务写 `occupancy_records`（利用率分子） | TC-06、TC-06b、TC-25 |
-| ④ 结束释放 | 加分 | P4 我的预约：卡片进度点走到第 4 步；用完点「**结束使用**」签退（提前走不回收时段）；超时未签到则变「已爽约」，注明「时段已回到可约池」 | `POST /api/bookings/:id/finish`（学生签退，`released:false`）+ 定时任务 `sweep()` 兜底（每 5 分钟，可手动触发） | 签退只改状态与信用分，`booking_slots` 保留到自然结束（F-17）；爽约路径才删除 `booking_slots` 释放时段 | TC-27b（签退不释放）、TC-26（爽约释放） |
+| ④ 结束释放 | 加分 | P4 我的预约：卡片进度点走到第 4 步；用完点「**结束使用**」签退，剩余时段立刻回到可约池；超时未签到则变「已爽约」，注明「时段已回到可约池」 | `POST /api/bookings/:id/finish`（学生签退，返回 `released/releasedFrom/releasedSlots`）+ 定时任务 `sweep()` 兜底（每 5 分钟，可手动触发） | 提前签退把「下一个 30 分钟边界」之后的 `booking_slots` 与 `occupancy_records` 一起删掉、`endMin` 截到释放点（F-17 v2）；爽约路径同样删除占位释放时段 | TC-27b（提前签退释放 + 相邻仍留 30 分钟）、TC-26（爽约释放） |
 | ⑤ 信用结算 | 加分 | 信用分页：分数环、流水（+1/−10/−2）、停权横幅与「再爽约几次停权」提示 | `GET /api/stats/credit`、`POST /api/appeals` | `credit_logs` 记流水；累计 3 次（未消费）→ `suspensions` 停权 14 天；申诉成立则撤销爽约并回滚信用分 | TC-26（爽约扣分）、TC-28（停权与解除） |
 
 > 后台的四个模块正好对应这条链的「供给侧」与「治理侧」：B1 场地与时段（① 的开放与管理）、B2 预约审批（② 的人工判断项）、B4 爽约名单（④⑤ 的判定与停权）、B5 利用率统计（④ 的口径来源）。

@@ -387,6 +387,18 @@ export class BookingsService {
    * 利用率就失真了。所以签退只改状态与信用分，`booking_slots` 保留到自然结束。
    * 真正「时段回到可约池」的路径只有两条：取消（② 阶段）与超时爽约（③→④ 未签到）。
    */
+  /**
+   * 学生主动「结束使用」（签退）。
+   *
+   * 为什么需要它：闭环第 ④ 步「结束释放」原来只靠定时任务在结束时间之后兜底，
+   * 学生用完了没有任何按钮，演示时第 4 步是「看不见」的。
+   *
+   * 提前走**要释放**（F-17 v2）：课程把第 4 步直接命名为「结束释放」，不释放等于名字与行为不符。
+   * 释放粒度对齐最小预约粒度：已经开始的格子不回收（可能正在用 / 已经用掉半格），
+   * 从「下一个 30 分钟边界」起把剩余格子还给可约池；被释放的格子连同 occupancy_records 一起删，
+   * 否则利用率分子留着、别人又约了同一格，同一格会被计两次。
+   * 释放后相邻判定照旧生效——下一单最早要等「释放点 + 30 分钟」才能约（规则卡第 3 项）。
+   */
   async finish(id: number, actor: { id: number; role: string }, ip?: string) {
     const booking = await this.mustGet(id);
     if (booking.userId !== actor.id && actor.role === 'STUDENT') {
@@ -397,25 +409,52 @@ export class BookingsService {
     }
 
     const now = new Date();
-    const updated = await this.prisma.$transaction(async (tx) => {
+    const nextGrid = Math.ceil(nowMinutes(now) / RULE.SLOT_MINUTES) * RULE.SLOT_MINUTES;
+    // 释放点：下一个网格边界；不超过原结束时间，也不早于开始时间（刚签到就退出时至少保留当前这格）
+    const cut = Math.min(booking.endMin, Math.max(booking.startMin, nextGrid));
+    const releaseFrom = cut < booking.endMin ? cut : null;
+
+    const { updated, releasedSlots } = await this.prisma.$transaction(async (tx) => {
       const b = await tx.booking.update({
         where: { id },
-        data: { status: BOOKING_STATUS.COMPLETED, completedAt: now, creditDelta: RULE.CREDIT_COMPLETE },
+        data: {
+          status: BOOKING_STATUS.COMPLETED,
+          completedAt: now,
+          creditDelta: RULE.CREDIT_COMPLETE,
+          // 提前结束就把区间截到释放点，availability 与冲突判定都按真实使用区间算
+          endMin: releaseFrom ?? booking.endMin,
+        },
       });
       await this.applyCredit(tx, booking.userId, RULE.CREDIT_COMPLETE, 'COMPLETE', booking.id);
-      return b;
+
+      let released = 0;
+      if (releaseFrom) {
+        const del = await tx.bookingSlot.deleteMany({ where: { bookingId: id, startMin: { gte: releaseFrom } } });
+        await tx.occupancyRecord.deleteMany({ where: { bookingId: id, startMin: { gte: releaseFrom } } });
+        released = del.count;
+      }
+      return { updated: b, releasedSlots: released };
     });
 
+    const cutText = releaseFrom ? formatHHMM(releaseFrom) : null;
     await this.audit.write({
       actorId: actor.id,
       actorRole: actor.role,
       action: '结束使用',
       targetType: 'booking',
       targetId: booking.code,
-      summary: `状态 CHECKED_IN → COMPLETED（学生签退 ${formatHHMM(booking.startMin)}-${formatHHMM(booking.endMin)}），信用 +${RULE.CREDIT_COMPLETE}；按时段不回收（F-17）`,
+      summary: releaseFrom
+        ? `状态 CHECKED_IN → COMPLETED（学生提前签退 ${formatHHMM(booking.startMin)}-${cutText}，原定至 ${formatHHMM(booking.endMin)}），信用 +${RULE.CREDIT_COMPLETE}；释放 ${releasedSlots} 个时隙回可约池（F-17）`
+        : `状态 CHECKED_IN → COMPLETED（学生签退 ${formatHHMM(booking.startMin)}-${formatHHMM(booking.endMin)}），信用 +${RULE.CREDIT_COMPLETE}；已到结束点，无剩余时隙可释放`,
       ip,
     });
-    return { ...this.toView(updated, '', ''), released: false };
+
+    return {
+      ...this.toView(updated, '', ''),
+      released: releasedSlots > 0,
+      releasedFrom: cutText,
+      releasedSlots,
+    };
   }
 
   async mustGet(id: number) {

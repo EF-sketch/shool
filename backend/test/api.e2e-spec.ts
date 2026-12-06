@@ -477,33 +477,73 @@ describe('TC-25 ~ TC-28 状态流转', () => {
     expect(res.body.code).toBe('STATE_INVALID');
   });
 
-  it('TC-27b 签退：CHECKED_IN → COMPLETED，信用 +1，但时段不回收（F-17）', async () => {
-    const startMin = startInCheckinWindow(540, 1260);
+  it('TC-27b 提前签退：剩余时段释放回可约池（F-17 v2），信用 +1', async () => {
+    // 用一个本用例专属的场地：B205 上还有别的用例造的窗口内单，会干扰「这一格归谁」的判断
+    const vres = await request(http)
+      .post('/api/venues')
+      .set(auth(T.ca))
+      .send({ code: 'T27B', name: '签退验证场地', type: '研讨室', campus: '东校区', building: '测试楼', floor: '1', capacity: 4, openStart: 480, openEnd: 1320 })
+      .expect(201);
+    const v27 = vres.body.id as number;
+    await ensureSlots(v27, D.today);
+
+    // 造一张「现在开始、时长 120 分钟、已签到」的单：
+    // 签退时释放点是「下一个 30 分钟边界」，一定落在 endMin 之前，所以 released 一定为 true。
+    const startMin = startInCheckinWindow(540, 1200);
+    const endMin = startMin + 120;
     const b = await seedBooking({
-      venueId: venue.b205, date: D.today, startMin, endMin: startMin + 30,
+      venueId: v27, date: D.today, startMin, endMin,
       userId: id.s1, status: 'CHECKED_IN',
     });
     const slotsHeld = await prisma.bookingSlot.count({ where: { bookingId: b.id } });
 
     const res = await request(http).post(`/api/bookings/${b.id}/finish`).set(auth(T.s1)).expect(201);
     expect(res.body.status).toBe('COMPLETED');
-    expect(res.body.released).toBe(false);
+    expect(res.body.released).toBe(true);
+    expect(res.body.releasedSlots).toBeGreaterThan(0);
+    expect(typeof res.body.releasedFrom).toBe('string');
 
-    // 时段没被释放：占用记录还在，别人也约不了这一格
-    expect(await prisma.bookingSlot.count({ where: { bookingId: b.id } })).toBe(slotsHeld);
+    // 释放点之后的占位与占用记录都被删掉，之前的保留
+    const slotsLeft = await prisma.bookingSlot.count({ where: { bookingId: b.id } });
+    expect(slotsLeft).toBe(slotsHeld - res.body.releasedSlots);
+    const occLeft = await prisma.occupancyRecord.count({ where: { bookingId: b.id } });
+    expect(occLeft).toBeLessThanOrEqual(slotsLeft);
+    const kept = await prisma.bookingSlot.findMany({ where: { bookingId: b.id }, select: { startMin: true } });
+    const releasedFromMin = Number(res.body.releasedFrom.slice(0, 2)) * 60 + Number(res.body.releasedFrom.slice(3, 5));
+    for (const s of kept) expect(s.startMin).toBeLessThan(releasedFromMin);
+
+    // 信用分 +1（起初 100，被上限夹在 100）
     const mine = await prisma.user.findUnique({ where: { id: id.s1 } });
-    expect(mine?.creditScore).toBe(100); // 起初 100，+1 后被上限夹在 100
+    expect(mine?.creditScore).toBe(100);
+
+    // 释放出去的那一格在空档查询里不再是这张单占着
+    const av = await request(http)
+      .get(`/api/venues/${v27}/availability?date=${D.today}`)
+      .set(auth(T.s1))
+      .expect(200);
+    const cell = (av.body as any[]).find((x) => x.start === res.body.releasedFrom);
+    expect(cell.bookingCode).not.toBe(b.code);
+    expect(cell.status).not.toBe('BOOKED');
+
+    // 别人能接着约：释放点 + 30 分钟起（相邻判定仍要留 30 分钟间隔）
+    const at = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    if (releasedFromMin + 60 <= 1320) {
+      await request(http)
+        .post('/api/bookings')
+        .set(auth(T.s2))
+        .send({ venueId: v27, date: D.today, start: at(releasedFromMin + 30), end: at(releasedFromMin + 60), people: 2 })
+        .expect(201);
+    }
 
     // 重复签退 → 409
     const again = await request(http).post(`/api/bookings/${b.id}/finish`).set(auth(T.s1)).expect(409);
     expect(again.body.code).toBe('STATE_INVALID');
 
-    // 已结束的时段再下单：不能被幂等分支当成「同一单」返回一张 COMPLETED 的单，而应判冲突（时段仍被占）
-    const at = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    // 已用掉的那一格仍被占用：再下单判冲突，不能被幂等分支当成「同一单」返回旧单
     const rebook = await request(http)
       .post('/api/bookings')
       .set(auth(T.s1))
-      .send({ venueId: venue.b205, date: D.today, start: at(startMin), end: at(startMin + 30), people: 2 })
+      .send({ venueId: v27, date: D.today, start: at(startMin), end: at(startMin + 30), people: 2 })
       .expect(409);
     expect(rebook.body.code).toBe('SLOT_CONFLICT');
   });

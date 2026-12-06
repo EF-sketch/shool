@@ -424,8 +424,11 @@ Authorization: Bearer <token>
 ```json
 {
   "id": 39, "code": "ZY20261206000001", "status": "COMPLETED",
-  "date": "2026-12-06", "start": "16:00", "end": "17:00",
-  "creditDelta": 1, "released": false
+  "date": "2026-12-06", "start": "16:00", "end": "16:30",
+  "creditDelta": 1,
+  "released": true,
+  "releasedFrom": "16:30",
+  "releasedSlots": 3
 }
 ```
 
@@ -437,11 +440,22 @@ Authorization: Bearer <token>
 | 非本人（学生） | 403 `FORBIDDEN` |
 | 重复签退 | 409 `STATE_INVALID`（TC-27b） |
 
-> **`released` 恒为 `false`，这是刻意的。** 规则口径冻结表 F-17 规定：利用率的分母是「可开放时隙」，
-> 如果早退就把时段还回池子，同一格会被计两次（一次占用、一次被别人再约），利用率失真。
-> 所以签退只改状态与信用分，`booking_slots` 保留到自然结束。
-> 真正的「时段回到可约池」只有两条路：**在 ② 阶段取消**、**在 ③ 阶段超时未签到**。
-> 若到点没人点签退，定时任务（每 5 分钟一次）会自动把 `CHECKED_IN` 置为 `COMPLETED`，效果一致。
+> **`released` 的语义（F-17 v2）：提前签退会把剩余时段还给可约池。**
+> 课程把这个闭环步骤直接命名为「结束释放」，不释放等于名字与行为不符，因此早期版本「早退不回收」的口径已废弃。
+>
+> 释放规则：
+> 1. **释放点** = 「下一个最小粒度边界」（`ceil(now / 30min) × 30min`），不超过原结束时间、不早于开始时间。
+>    ——已经开始的这半格不回收（人可能还在用、也已经用掉了一部分）。
+> 2. 释放点及之后的 `booking_slots` 与 `occupancy_records` 一并删除；该单的 `endMin` 截到释放点，
+>    所以 `availability` 与冲突判定都按**真实使用区间**算。
+> 3. 释放后**相邻判定照旧**：下一单最早从「释放点 + 30 分钟」开始约（规则卡第 3 项）。
+> 4. `occupancy_records` 一起删是为了不让同一格被计两次——利用率分子回归「实际使用」，
+>    分母仍是「可开放时隙」。
+>
+> 响应里 `releasedFrom` 是释放起点（`HH:MM`，没释放则为 `null`），`releasedSlots` 是释放掉的时隙个数。
+> 若刚好在结束点签退，则不产生释放（`released:false`）。
+> 到点没人点签退时，定时任务（每 5 分钟）会把 `CHECKED_IN` 置为 `COMPLETED`，但**不会**产生释放——
+> 自然结束本来就用满了整个区间。
 
 ---
 
