@@ -477,6 +477,28 @@ describe('TC-25 ~ TC-28 状态流转', () => {
     expect(res.body.code).toBe('STATE_INVALID');
   });
 
+  it('TC-27b 签退：CHECKED_IN → COMPLETED，信用 +1，但时段不回收（F-17）', async () => {
+    const startMin = startInCheckinWindow(540, 1260);
+    const b = await seedBooking({
+      venueId: venue.b205, date: D.today, startMin, endMin: startMin + 30,
+      userId: id.s1, status: 'CHECKED_IN',
+    });
+    const slotsHeld = await prisma.bookingSlot.count({ where: { bookingId: b.id } });
+
+    const res = await request(http).post(`/api/bookings/${b.id}/finish`).set(auth(T.s1)).expect(201);
+    expect(res.body.status).toBe('COMPLETED');
+    expect(res.body.released).toBe(false);
+
+    // 时段没被释放：占用记录还在，别人也约不了这一格
+    expect(await prisma.bookingSlot.count({ where: { bookingId: b.id } })).toBe(slotsHeld);
+    const mine = await prisma.user.findUnique({ where: { id: id.s1 } });
+    expect(mine?.creditScore).toBe(100); // 起初 100，+1 后被上限夹在 100
+
+    // 重复签退 → 409
+    const again = await request(http).post(`/api/bookings/${b.id}/finish`).set(auth(T.s1)).expect(409);
+    expect(again.body.code).toBe('STATE_INVALID');
+  });
+
   it('TC-28 停权用户下单 → 403 USER_SUSPENDED；到期解除后 → 201', async () => {
     await prisma.user.update({ where: { id: id.s1 }, data: { suspendedEnd: new Date(Date.now() + 14 * 24 * 3600 * 1000) } });
     const blocked = await request(http)

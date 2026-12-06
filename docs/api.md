@@ -2,7 +2,7 @@
 
 > 对应作业：作业二 · 项目编码　｜　版本 v1.0（2026-11-22）　｜　后端：NestJS 10 + Prisma 5
 >
-> 本文档由 `backend/src` 的实际路由与真实响应整理，**示例 JSON 均为本地跑通后抓取的原始返回**（非手写）。共 34 个路由，按作业要求覆盖**预约、查询、签到、取消、统计**五组。
+> 本文档由 `backend/src` 的实际路由与真实响应整理，**示例 JSON 均为本地跑通后抓取的原始返回**（非手写）。共 35 个路由，按作业要求覆盖**预约、查询、签到、取消、统计**五组。
 
 ---
 
@@ -408,6 +408,41 @@
 
 取消后 `booking_slots` 里的行立刻删除，**下一次 availability 就看不到这一格**（TC-26 的「时段可被他人约到」验证的就是这条链路）。
 
+### 4.8 `POST /api/bookings/:id/finish` — 结束使用（签退）
+
+闭环第 ④ 步的人为入口：学生用完场地后主动结束，不用等到点。
+
+无请求体。权限：本人（或管理员代操作）。
+
+```http
+POST /api/bookings/39/finish
+Authorization: Bearer <token>
+```
+
+成功（201）：
+
+```json
+{
+  "id": 39, "code": "ZY20261206000001", "status": "COMPLETED",
+  "date": "2026-12-06", "start": "16:00", "end": "17:00",
+  "creditDelta": 1, "released": false
+}
+```
+
+约束：
+
+| 场景 | 返回 |
+| --- | --- |
+| 当前不是 `CHECKED_IN` | 409 `STATE_INVALID`（未签到 / 已结束 / 已取消都不能签退） |
+| 非本人（学生） | 403 `FORBIDDEN` |
+| 重复签退 | 409 `STATE_INVALID`（TC-27b） |
+
+> **`released` 恒为 `false`，这是刻意的。** 规则口径冻结表 F-17 规定：利用率的分母是「可开放时隙」，
+> 如果早退就把时段还回池子，同一格会被计两次（一次占用、一次被别人再约），利用率失真。
+> 所以签退只改状态与信用分，`booking_slots` 保留到自然结束。
+> 真正的「时段回到可约池」只有两条路：**在 ② 阶段取消**、**在 ③ 阶段超时未签到**。
+> 若到点没人点签退，定时任务（每 5 分钟一次）会自动把 `CHECKED_IN` 置为 `COMPLETED`，效果一致。
+
 ---
 
 ## 5. 签到组
@@ -793,8 +828,9 @@ curl -s "$BASE/stats/utilization?days=30" -H "Authorization: Bearer $ADMIN" | jq
 | `GET /users` | TC-24 |
 | `POST /system/sweep` | TC-26、TC-28 |
 | `POST /bookings/:id/cancel` | TC-27 |
+| `POST /bookings/:id/finish` | TC-27b |
 
-28 条用例的可执行版本在 `backend/test/api.e2e-spec.ts`，`node node_modules/jest/bin/jest.js --runInBand` 一键跑完（1 个测试套件、28 条断言组全绿）。
+28 条用例的可执行版本在 `backend/test/api.e2e-spec.ts`（另含 TC-06b/06c 门牌扫码、TC-27b 签退，共 **31 条**），`node node_modules/jest/bin/jest.js --runInBand` 一键跑完。
 
 ---
 
@@ -803,6 +839,8 @@ curl -s "$BASE/stats/utilization?days=30" -H "Authorization: Bearer $ADMIN" | jq
 | 版本 | 日期 | 变更 | 原因 |
 | --- | --- | --- | --- |
 | v1.0 | 2026-11-22 | 首版，34 个路由全量 | 作业二交付 |
+| v1.1 | 2026-11-29 | 签到支持门牌码 `venueCode`，补 TC-06b/06c | 让「扫门牌」真的能扫 |
+| v1.2 | 2026-12-06 | 新增 `POST /bookings/:id/finish`（签退），补 TC-27b | 闭环第 ④ 步缺人为入口 |
 
 > 接口一旦被小程序与后台同时使用，就视为契约：改字段必须同步改两处调用方 + 本文档，并在 PR 描述里贴出「旧 → 新」对照。这条约定来自作业一分工表里的「接口契约三方确认后才改字段」。
 

@@ -89,6 +89,7 @@ Page({
           canCheckin: b.status === 'PENDING',
           canCancel: b.status === 'PENDING',
           canAppeal: b.status === 'NO_SHOW',
+          canFinish: b.status === 'CHECKED_IN',
           ...flowOf(b.status),
         })),
       });
@@ -110,6 +111,31 @@ Page({
 
   onCheckin() {
     wx.navigateTo({ url: '/pages/checkin/index' });
+  },
+
+  /**
+   * 第 ④ 步：学生主动「结束使用」（签退）。
+   * 提前走不回收本时段——利用率按「可开放时隙」做分母，回收会让同一格被算两次（F-17），
+   * 所以这里要先把话说清楚，避免学生以为「早点走就能让别人约」。
+   */
+  async onFinish(e) {
+    const { id, code } = e.currentTarget.dataset;
+    const { confirm } = await wx.showModal({
+      title: '结束使用',
+      content: `确认 ${code} 已用完并结束？\n\n结束后信用分 +1；本时段不会因为提前离开而释放给别人（规则卡 F-17：利用率要按实际占用计算）。`,
+      confirmText: '确认结束',
+    }).catch(() => ({ confirm: false }));
+    if (!confirm) return;
+    wx.showLoading({ title: '提交中', mask: true });
+    try {
+      await api.finishBooking(id);
+      wx.hideLoading();
+      wx.showToast({ title: '已结束，信用 +1', icon: 'success' });
+      this.load();
+    } catch (err) {
+      wx.hideLoading();
+      wx.showModal({ title: '结束失败', content: err.message || '请稍后再试', showCancel: false });
+    }
   },
 
   onAppeal(e) {

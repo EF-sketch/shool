@@ -372,6 +372,48 @@ export class BookingsService {
   }
 
   // ------------------------------------------------------------ 内部工具
+  /**
+   * 学生主动「结束使用」（签退）。
+   *
+   * 为什么需要它：闭环第 ④ 步「结束释放」原来只靠定时任务在结束时间之后兜底，
+   * 学生用完了没有任何按钮，演示时第 4 步是「看不见」的。
+   *
+   * 为什么提前走**不回收时段**：规则口径冻结表 F-17 定过——利用率的分母是「可开放时隙」，
+   * 如果早退就把时段还回池子，同一格会被计入两次（一次占用、一次释放后又被别人约），
+   * 利用率就失真了。所以签退只改状态与信用分，`booking_slots` 保留到自然结束。
+   * 真正「时段回到可约池」的路径只有两条：取消（② 阶段）与超时爽约（③→④ 未签到）。
+   */
+  async finish(id: number, actor: { id: number; role: string }, ip?: string) {
+    const booking = await this.mustGet(id);
+    if (booking.userId !== actor.id && actor.role === 'STUDENT') {
+      throw Errors.forbidden('只能结束自己的预约');
+    }
+    if (booking.status !== BOOKING_STATUS.CHECKED_IN) {
+      throw Errors.stateInvalid(`当前状态 ${booking.status} 不可签退（只有已签到使用中的单可以）`);
+    }
+
+    const now = new Date();
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const b = await tx.booking.update({
+        where: { id },
+        data: { status: BOOKING_STATUS.COMPLETED, completedAt: now, creditDelta: RULE.CREDIT_COMPLETE },
+      });
+      await this.applyCredit(tx, booking.userId, RULE.CREDIT_COMPLETE, 'COMPLETE', booking.id);
+      return b;
+    });
+
+    await this.audit.write({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: '结束使用',
+      targetType: 'booking',
+      targetId: booking.code,
+      summary: `状态 CHECKED_IN → COMPLETED（学生签退 ${formatHHMM(booking.startMin)}-${formatHHMM(booking.endMin)}），信用 +${RULE.CREDIT_COMPLETE}；按时段不回收（F-17）`,
+      ip,
+    });
+    return { ...this.toView(updated, '', ''), released: false };
+  }
+
   async mustGet(id: number) {
     const booking = await this.prisma.booking.findUnique({ where: { id } });
     if (!booking) throw Errors.notFound('预约不存在');

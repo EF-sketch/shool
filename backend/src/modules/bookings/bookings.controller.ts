@@ -82,6 +82,12 @@ export class BookingsController {
   cancel(@CurrentUser() user: AuthUser, @Param('id', ParseIntPipe) id: number, @Body() dto: CancelDto, @Req() req: any) {
     return this.bookings.cancel(id, user, dto.reason || '用户取消', clientIp(req));
   }
+
+  /** 学生主动结束使用（签退）：CHECKED_IN → COMPLETED，不回收时段（F-17） */
+  @Post(':id/finish')
+  finish(@CurrentUser() user: AuthUser, @Param('id', ParseIntPipe) id: number, @Req() req: any) {
+    return this.bookings.finish(id, user, clientIp(req));
+  }
 }
 
 export function clientIp(req: any): string {

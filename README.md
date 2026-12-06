@@ -8,7 +8,7 @@
 | --- | --- |
 | 项目代号 | 智约（ZhiYue） |
 | 仓库地址 | [github.com/EF-sketch/shool](https://github.com/EF-sketch/shool)（SSH：`git@github.com:EF-sketch/shool.git`，见第 5.4 节） |
-| 当前阶段 | 作业二 · 项目编码（后端 + 后台 + 小程序已跑通，28 条验收用例全绿） |
+| 当前阶段 | 作业二 · 项目编码（后端 + 后台 + 小程序已跑通，31 条验收用例全绿） |
 | 文档版本 | v1.2（2026-11-22，含接口文档与数据库设计说明） |
 | 技术栈 | 微信小程序原生 · Vue 3 + Element Plus · Node.js + NestJS + Prisma · 本地 SQLite / 云上 MySQL 8 |
 
@@ -68,7 +68,7 @@
 | ① 查空档 | 必做 | 空档页顶部「第 1 步 · 查空档」+ 7 天日期条 + 场地卡 + 30 分钟时段格（六态：可约/已约/需间隔/维护/关闭/已过） | `GET /api/venues/:id/availability`（`venues.service.availability()`） | 读 `slots` + `maintenance_windows`；维护窗口内的格子返回 `MAINTENANCE`，学生端不可点 | TC-02、TC-15 |
 | ② 提交预约 | 必做 | 确认预约页：起止时间、人数、用途、规则校验提示、底部提交条 | `POST /api/bookings`（`bookings.service.create()`） | 事务内先 `SELECT … FOR UPDATE` 锁资源行再判间隔，写 `bookings` + `booking_slots`（唯一索引兜底）；并发只成功一个 | TC-03、TC-07～10、TC-18、TC-19 |
 | ③ 到店签到 | 必做 | 签到页：扫门牌 / 输 6 位码 / 演示码 + 「距自动释放 N 分」倒计时 | `POST /api/checkin`（支持 `venueCode` 门牌码） | 窗口 `[开始−15, 开始+20]`；同事务写 `occupancy_records`（利用率分子） | TC-06、TC-06b、TC-25 |
-| ④ 结束释放 | 加分 | 我的预约卡片上的五步进度点走到第 4 步；超时后卡片变「已爽约」并注明「时段已回到可约池」 | 定时任务 `noshow.service.sweep()`，每 5 分钟一次，也可 `POST /api/system/sweep` 手动触发 | `PENDING` → `NO_SHOW`，删除 `booking_slots` 释放时段，写 `noshow_records` 与 `credit_logs` | TC-26 |
+| ④ 结束释放 | 加分 | P4 我的预约：卡片进度点走到第 4 步；用完点「**结束使用**」签退（提前走不回收时段）；超时未签到则变「已爽约」，注明「时段已回到可约池」 | `POST /api/bookings/:id/finish`（学生签退，`released:false`）+ 定时任务 `sweep()` 兜底（每 5 分钟，可手动触发） | 签退只改状态与信用分，`booking_slots` 保留到自然结束（F-17）；爽约路径才删除 `booking_slots` 释放时段 | TC-27b（签退不释放）、TC-26（爽约释放） |
 | ⑤ 信用结算 | 加分 | 信用分页：分数环、流水（+1/−10/−2）、停权横幅与「再爽约几次停权」提示 | `GET /api/stats/credit`、`POST /api/appeals` | `credit_logs` 记流水；累计 3 次（未消费）→ `suspensions` 停权 14 天；申诉成立则撤销爽约并回滚信用分 | TC-26（爽约扣分）、TC-28（停权与解除） |
 
 > 后台的四个模块正好对应这条链的「供给侧」与「治理侧」：B1 场地与时段（① 的开放与管理）、B2 预约审批（② 的人工判断项）、B4 爽约名单（④⑤ 的判定与停权）、B5 利用率统计（④ 的口径来源）。
@@ -163,7 +163,7 @@ flowchart LR
 │       │   └── utils/
 │       ├── public/
 │       └── vite.config.ts / package.json
-├── backend/                         # NestJS API（34 个路由，见 docs/api.md）
+├── backend/                         # NestJS API（35 个路由，见 docs/api.md）
 │   ├── src/
 │   │   ├── config/                  # rulecard.ts：六项参数的唯一来源（读 .env）
 │   │   ├── common/                  # 守卫、装饰器、异常过滤器、审计服务、PrismaService（含资源行锁）
@@ -175,7 +175,7 @@ flowchart LR
 │   │   ├── schema.prisma            # MySQL（上云用）
 │   │   ├── schema.sqlite.prisma     # SQLite（本地演示，与上一份只差 provider 一行）
 │   │   └── seed.ts                  # 5 场地 / 8 账号 / 3024 时隙 / 39 条历史预约
-│   ├── test/                        # api.e2e-spec.ts：28 条验收用例（TC-01～TC-28）
+│   ├── test/                        # api.e2e-spec.ts：31 条用例（TC-01～TC-28 + TC-06b/06c/27b）
 │   ├── pnpm-workspace.yaml          # allowBuilds：放行 prisma / esbuild 等 postinstall
 │   └── .env.example
 ├── deploy/
@@ -230,7 +230,7 @@ feat/...  ●──●──●──●              /            功能分支�
 
 ### 5.2 合并规则
 
-1. 合并前必须：本地跑通 `node scripts/check-api-contract.js`（前端调用与后端路由、接口文档三方一致）与 `backend` 的 28 条用例；PR 描述写清「改了什么、为什么、怎么验」。
+1. 合并前必须：本地跑通 `node scripts/check-api-contract.js`（前端调用与后端路由、接口文档三方一致）与 `backend` 的 31 条用例；PR 描述写清「改了什么、为什么、怎么验」。
 2. 合并方式统一 `Squash and merge`，保持主干历史线性、一次提交一件事。
 3. 冲突由**后提交者**解决，解决后在群里说明改了哪些文件，避免互相覆盖。
 4. 禁止 `git push -f` 到 `main`；禁止提交 `.env`、密钥、数据库导出文件。
@@ -285,7 +285,7 @@ git push origin --all          # 同步各功能分支
 
 ## 7. 启动步骤
 
-> 作业二阶段：后端、管理后台、小程序三端已全部跑通，28 条验收用例全绿。以下命令按顺序执行即可从零复现。
+> 作业二阶段：后端、管理后台、小程序三端已全部跑通，31 条用例全绿。以下命令按顺序执行即可从零复现。
 
 ### 7.0 最省事：双击脚本（Windows）
 
@@ -294,7 +294,7 @@ git push origin --all          # 同步各功能分支
 | `scripts\dev-start.cmd` | 一次起「后端 + 后台」两个窗口，并打开浏览器 |
 | `scripts\dev-backend.cmd` | 只起后端（首次会自动复制 `.env`、建表、灌演示数据） |
 | `scripts\dev-admin.cmd` | 只起后台（首次自动 `pnpm install`） |
-| `scripts\dev-test.cmd` | 跑 28 条验收用例，结束停住不关窗口 |
+| `scripts\dev-test.cmd` | 跑 31 条用例，结束停住不关窗口 |
 
 脚本会在 `PATH` 里找不到 `node` / `pnpm` 时自动回退到本机 DSH 运行时自带的那一套，所以你不用先配环境变量。等价的手工命令见 7.1～7.5。
 
@@ -358,13 +358,13 @@ pnpm build                    # 产物 dist/，交给 Nginx 托管（hash 路由
 3. `frontend/miniprogram/app.js` 里 `globalData.baseUrl` 指向本机后端（真机调试改成局域网 IP）；
 4. 编译预览：登录 → 空档查询 → 下单 → 我的预约 → 签到（演示码 `000731`）→ 信用分。
 
-### 7.5 跑 28 条验收用例
+### 7.5 跑 31 条验收用例
 
 ```bash
 cd backend
 node node_modules/jest/bin/jest.js --runInBand --silent
 # Test Suites: 1 passed
-# Tests:       28 passed, 28 total
+# Tests:       31 passed, 31 total
 ```
 
 用例与 `docs/作业一-需求说明书.docx` 第 5 章的表 5-1 一一对应（TC-01～TC-28），`test/global-setup.js` 每次重建独立的 `prisma/test.db`，不污染开发库。
@@ -375,7 +375,7 @@ node node_modules/jest/bin/jest.js --runInBand --silent
 node scripts/check-api-contract.js
 ```
 
-它把「后端 `@Get/@Post/@Patch` 真实路由（34 条）」与「小程序、后台两份接口封装」「`docs/api.md` 的章节」对三遍，任何一处对不上就以退出码 1 结束。防的就是这类事故：后端改了路径、前端忘改，只有点到那一页才 404。
+它把「后端 `@Get/@Post/@Patch` 真实路由（35 条）」与「小程序、后台两份接口封装」「`docs/api.md` 的章节」对三遍，任何一处对不上就以退出码 1 结束。防的就是这类事故：后端改了路径、前端忘改，只有点到那一页才 404。
 
 ### 7.5.2 小程序静态自检（打不开开发者工具时也能查）
 
@@ -458,10 +458,10 @@ node scripts/check-miniprogram.js          # 加 --verbose 会列出 {{}} 里未
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
 | 业务规则卡确认单 | `docs/作业一-业务规则卡确认单.docx` / `.pdf` | 六项参数 + 签字确认，学期内不得更换 |
-| 需求说明书 | `docs/作业一-需求说明书.docx` / `.pdf` | 23 页，正文约 6400 字（不含表格）：项目概述、角色权限、13 条约束、28 条验收用例、非功能需求、原型说明、**附录 B 规则口径冻结表（F-01～F-19）** |
+| 需求说明书 | `docs/作业一-需求说明书.docx` / `.pdf` | 23 页，正文约 6400 字（不含表格）：项目概述、角色权限、13 条约束、28 条验收用例（作业二自动化扩到 31 条）、非功能需求、原型说明、**附录 B 规则口径冻结表（F-01～F-19）** |
 | 小组分工与贡献表 | `docs/作业一-小组分工与贡献表.docx` / `.pdf` | 首次提交填写分工；作业四补 Git 统计与互评 |
 | 低保真原型 | `docs/作业一-低保真原型.pdf`（9 页） | 小程序 6 页 + 后台 6 模块；DOCX 版同目录 |
-| 接口文档 | `docs/api.md` | 34 个路由、五组接口（预约 / 查询 / 签到 / 取消 / 统计）、请求与响应示例、错误码表 |
+| 接口文档 | `docs/api.md` | 35 个路由、五组接口（预约 / 查询 / 签到 / 取消 / 统计）、请求与响应示例、错误码表 |
 | 数据库设计说明 | `docs/database.md` | 13 张表、索引、关键字段取值、`booking_slots` 与 `occupancy_records` 的分工 |
 | AI 使用日志 | `docs/ai-log.md` | 16 条，含任务 / 提示词要点 / 采纳或驳回 / 发现的问题 |
 | 课程原始材料 | `docs/materials/` | 课件、四次作业要求、五个模板（只读留档） |

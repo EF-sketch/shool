@@ -24,6 +24,7 @@ module.exports = {
   myBookings: (params) => call({ url: '/bookings/mine', data: params }),
   bookingDetail: (id) => call({ url: `/bookings/${id}` }),
   cancelBooking: (id, reason) => call({ url: `/bookings/${id}/cancel`, method: 'POST', data: { reason } }),
+  finishBooking: (id) => call({ url: `/bookings/${id}/finish`, method: 'POST' }),
 
   // 签到
   // code = 6 位签到码或完整预约码；venueCode = 门牌二维码里的场地编号（如 A301）
