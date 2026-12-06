@@ -35,8 +35,15 @@ const D = { today: todayStr(), d1: '', d2: '', d3: '', d4: '', d5: '', d6: '' };
  * 用例是直接写库造单（seedBooking），不经过「下单必须未来时间」的校验，
  * 所以这里也不必受开放时间限制。
  */
-function startInCheckinWindow(_openStart = 480, _openEnd = 1420) {
-  return Math.floor(nowMinutes() / 30) * 30;
+function startInCheckinWindow(_openStart = 480, _openEnd = 1440) {
+  const now = nowMinutes();
+  const grid = Math.floor(now / 30) * 30;
+  // 签到窗口是 [start-15, start+20]。当前格子只在 now-Grid ≤ 20 时还开着；
+  // 超过 20 分钟（每半小时的 :21—:29）就得用下一格——它的窗口 [G+15, G+50] 同样包含现在。
+  const candidate = now - grid <= 20 ? grid : grid + 30;
+  // 23:51—23:59 这 9 分钟里，当天已没有任何网格的签到窗口还开着，返回 -1 让用例跳过
+  if (candidate + 30 > 1440) return -1;
+  return candidate;
 }
 
 /** 找一个「已经超过签到截止（start+20）」的网格起点；深夜没有更早的格子时返回 0 点那格 */
@@ -275,7 +282,11 @@ describe('TC-01 ~ TC-06 正常场景', () => {
 
   it('TC-06 签到成功：状态 PENDING → CHECKED_IN，可附一张存对象存储的到场照片', async () => {
     // 造一条"现在正处于签到窗口"的单
-    const startMin = startInCheckinWindow(480, 1320);
+    const startMin = startInCheckinWindow();
+    if (startMin < 0) {
+      console.warn('跳过 TC-06：当前时刻（23:51—23:59）当天已无可用签到窗口');
+      return;
+    }
     const booking = await seedBooking({ venueId: venue.a301, date: D.today, startMin, endMin: startMin + 30, userId: id.s3 });
     const photoUrl = 'http://127.0.0.1:3000/api/files/misc/2026/12/test-checkin-photo.png';
     const res = await request(http)
@@ -292,7 +303,11 @@ describe('TC-01 ~ TC-06 正常场景', () => {
   });
 
   it('TC-06b 扫门牌签到：只传 venueCode 也能命中「我此刻在窗口内的那一单」', async () => {
-    const startMin = startInCheckinWindow(480, 1320);
+    const startMin = startInCheckinWindow();
+    if (startMin < 0) {
+      console.warn('跳过 TC-06b：当前时刻（23:51—23:59）当天已无可用签到窗口');
+      return;
+    }
     const booking = await seedBooking({
       venueId: venue.b205,
       date: D.today,
@@ -494,7 +509,8 @@ describe('TC-20 ~ TC-24 权限与脱敏', () => {
 
 describe('TC-25 ~ TC-28 状态流转', () => {
   it('TC-25 已取消的预约再签到 → 409 STATE_INVALID', async () => {
-    const startMin = startInCheckinWindow(480, 1320);
+    // 这条只验状态机：已取消的单签到必须 409，与「现在几点」无关，所以固定用 18:00 那格
+    const startMin = 1080;
     const b = await seedBooking({ venueId: venue.c102, date: D.today, startMin, endMin: startMin + 30, userId: id.s2, status: 'CANCELLED' });
     const res = await request(http).post('/api/checkin').set(auth(T.s2)).send({ bookingCode: b.code }).expect(409);
     expect(res.body.code).toBe('STATE_INVALID');
