@@ -364,6 +364,20 @@ node .build/derive-sqlite-schema.js   # 或按 README 的正则替换步骤手�
 
 > 种子数据刻意做出「四种边界同时可见」的状态：10:00—11:00 已占 → 09:30 与 11:00 是 `ADJACENT`；12:00—13:00 维护 → 不可约；王芳停权 → 下单 403；待审批 1 单 → 后台 B2 有数据可点。这样答辩现场不用现造数据。
 
+### 6.1 「5 个时段规则」在本项目里指什么
+
+作业三要求初始化数据含「≥5 个时段规则」。本项目**没有单独的 `slot_rules` 表**，一条时段规则由两处共同表达：
+
+| 规则要素 | 存在哪里 | 例 |
+| --- | --- | --- |
+| 开放区间（几点到几点） | `venues.openStart` / `venues.openEnd`（分钟数，480 = 08:00） | A302 `07:00–23:00` = `420/1380`、G3 `06:00–22:00` |
+| 切分粒度与最长时长、间隔 | `.env` → `backend/src/config/rulecard.ts` 的 `RULE`（`SLOT_MINUTES=30`、`MAX_DURATION_MINUTES=120`、`ADJACENT_GAP_MINUTES=30`） | 全局唯一，六个场地同一张规则卡 |
+| 具体某格的开关 / 维护 | `slots.status`（`OPEN` / `CLOSED` / `MAINTENANCE`）+ `maintenance_windows` | A301 明天 12:00–13:00 消杀 |
+
+因此「5 个时段规则」= 5 个场地各自的开放区间（彼此不同），时隙本身由 `VenuesService.ensureSlots()` **按需生成**（查询某天时才补那一天，3024 行 ≈ 5 场地 × 21 天 × 最长 32 格）。加第 6 条规则不用改表结构，只要 `POST /api/venues` 建一个新场地并给出 `openStart/openEnd`。
+
+> 为什么不建 `slot_rules` 表：规则卡六项在课程里是「全组统一、学期内不得更换」，多一张表只会引入「某场地用另一套粒度」这种本不该存在的状态；真要按场地差异化，`openStart/openEnd` + `slots.status` 已经够用（见 §10「已知取舍」第 3 条）。
+
 ---
 
 ## 7. 典型查询

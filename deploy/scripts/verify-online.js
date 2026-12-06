@@ -173,7 +173,11 @@ function finish() {
       items: results,
     };
     try {
-      require('fs').writeFileSync(out, JSON.stringify(receipt, null, 2) + '\n', 'utf8');
+      const fs = require('fs');
+      const path = require('path');
+      // 证据目录可能还不存在（首次跑、或换了机器），先建出来再写
+      fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+      fs.writeFileSync(out, JSON.stringify(receipt, null, 2) + '\n', 'utf8');
       console.log(`证据文件：${out}`);
     } catch (e) {
       console.log(`写证据文件失败：${e.message}`);
