@@ -25,7 +25,11 @@ export interface CreateBookingInput {
   purpose?: string;
 }
 
+// 占用态：这三种状态都让「这一格」在 availability 里显示为 BOOKED。
+// 注意它和下面的 IDEMPOTENT 不是一回事——COMPLETED 仍然占着历史时段（F-17 早退/结束都不回收），
+// 但「重复提交返回同一单」只应该对还没结束的单生效，否则用完的时段再点一次会拿到一张已完成的单。
 const OCCUPYING = [BOOKING_STATUS.PENDING, BOOKING_STATUS.CHECKED_IN, BOOKING_STATUS.COMPLETED];
+const IDEMPOTENT = [BOOKING_STATUS.PENDING, BOOKING_STATUS.CHECKED_IN];
 
 @Injectable()
 export class BookingsService {
@@ -83,7 +87,7 @@ export class BookingsService {
             date: input.date,
             startMin,
             endMin,
-            status: { in: OCCUPYING },
+            status: { in: IDEMPOTENT },
           },
         });
         if (dup) return { booking: dup, duplicated: true };

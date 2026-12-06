@@ -497,6 +497,15 @@ describe('TC-25 ~ TC-28 状态流转', () => {
     // 重复签退 → 409
     const again = await request(http).post(`/api/bookings/${b.id}/finish`).set(auth(T.s1)).expect(409);
     expect(again.body.code).toBe('STATE_INVALID');
+
+    // 已结束的时段再下单：不能被幂等分支当成「同一单」返回一张 COMPLETED 的单，而应判冲突（时段仍被占）
+    const at = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    const rebook = await request(http)
+      .post('/api/bookings')
+      .set(auth(T.s1))
+      .send({ venueId: venue.b205, date: D.today, start: at(startMin), end: at(startMin + 30), people: 2 })
+      .expect(409);
+    expect(rebook.body.code).toBe('SLOT_CONFLICT');
   });
 
   it('TC-28 停权用户下单 → 403 USER_SUSPENDED；到期解除后 → 201', async () => {
