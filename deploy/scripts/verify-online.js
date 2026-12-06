@@ -79,7 +79,7 @@ async function main() {
   const health = await req('/api/health');
   record('04 /api 同域反代生效', health.status === 200 && health.body && health.body.ok === true,
     health.body && health.body.ok
-      ? `db=${health.body.dbProvider || health.body.provider} 粒度=${health.body.slot ?? health.body.rulecard?.slot ?? health.body.slotMinutes} 分钟`
+      ? `db=${health.body.dbProvider || health.body.provider} 粒度=${health.body.rulecard?.slotMinutes ?? health.body.slotMinutes ?? health.body.slot} 分钟`
       : `HTTP ${health.status}`);
 
   // ---- 登录（学生 + 管理员）----

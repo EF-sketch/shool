@@ -1,6 +1,6 @@
 {
   "target": "http://123.207.248.8",
-  "checkedAt": "2026-12-06T15:04:21.602Z",
+  "checkedAt": "2026-12-06T15:10:31.609Z",
   "passed": 16,
   "total": 16,
   "failed": 0,
@@ -23,7 +23,7 @@
     {
       "name": "04 /api 同域反代生效",
       "ok": true,
-      "detail": "db=undefined 粒度=undefined 分钟"
+      "detail": "db=mysql 粒度=30 分钟"
     },
     {
       "name": "06 管理员登录成功",
