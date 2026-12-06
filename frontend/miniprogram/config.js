@@ -19,6 +19,12 @@
 const LOCAL = 'http://127.0.0.1:3000/api';
 const LAN = 'http://172.20.197.30:3000/api';
 
+// 上线后（作业三）：把下面这一行填成 https 域名，真机与体验版就直接走生产，
+// 不再依赖电脑开着的后端。填了它之后 LAN 只在「本机调试」时才用得到。
+//   const PROD = 'https://zhijue.example.com/api';
+// 留空 = 还没上云。
+const PROD = '';
+
 // 运行时可覆盖（存在本地缓存里）：小组共用一台后端、或临时起了内网穿透时，
 // 不用改代码重新编译，直接在登录页长按「接口地址」那行改成隧道地址即可，
 // 四个人各自填一次，谁的手机都能连上同一套后端。
@@ -54,7 +60,8 @@ function setOverride(url) {
 function resolveBase() {
   const override = getOverride();
   if (override) return override;
-  return detectPlatform() === 'devtools' ? LOCAL : LAN;
+  if (detectPlatform() === 'devtools') return LOCAL;
+  return PROD || LAN;   // 真机：配了生产域名就用它，否则退回局域网
 }
 
 const platform = detectPlatform();
@@ -65,6 +72,8 @@ module.exports = {
   baseUrl: resolveBase(),
   localBase: LOCAL,
   lanBase: LAN,
+  prodBase: PROD,
+  isProd: !!PROD,
   resolveBase,
   getOverride,
   setOverride,

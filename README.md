@@ -388,10 +388,10 @@ pnpm build                    # 产物 dist/，交给 Nginx 托管（hash 路由
 
 ### 7.4 小程序
 
-1. 微信开发者工具 → 导入项目 → 目录选 `frontend/miniprogram`（AppID 已填 `touristappid`，测试号即可）；
+1. 微信开发者工具 → 导入项目 → 目录选 `frontend/miniprogram`（本地联调用测试号即可；出体验版必须换正式 AppID，见 `docs/cloud-checklist.md` 第 5 节）；
 2. 「详情 → 本地设置」勾选 **不校验合法域名**，用 `http://127.0.0.1` 联调；
-3. `frontend/miniprogram/app.js` 里 `globalData.baseUrl` 指向本机后端（真机调试改成局域网 IP）；
-4. 编译预览：登录 → 空档查询 → 下单 → 我的预约 → 签到（演示码 `000731`）→ 信用分。
+3. 后端地址只在 `frontend/miniprogram/config.js` 一个文件里配：开发者工具自动用 `LOCAL`，真机自动用 `LAN`（局域网 IP 变了就重跑 `node scripts/set-lan-ip.js`），上线后把 `PROD` 填成 `https://<域名>/api`；
+4. 编译预览：登录 → 空档查询 → 下单 → 我的预约 → 签到（页面上有「用演示码试一次」按钮，码是按当前窗口动态算的）→ 信用分。
 
 ### 7.5 跑 33 条验收用例
 
@@ -399,7 +399,7 @@ pnpm build                    # 产物 dist/，交给 Nginx 托管（hash 路由
 cd backend
 node node_modules/jest/bin/jest.js --runInBand --silent
 # Test Suites: 1 passed
-# Tests:       31 passed, 31 total
+# Tests:       33 passed, 33 total
 ```
 
 用例与 `docs/作业一-需求说明书.docx` 第 5 章的表 5-1 一一对应（TC-01～TC-28），`test/global-setup.js` 每次重建独立的 `prisma/test.db`，不污染开发库。
@@ -410,7 +410,7 @@ node node_modules/jest/bin/jest.js --runInBand --silent
 node scripts/check-api-contract.js
 ```
 
-它把「后端 `@Get/@Post/@Patch` 真实路由（35 条）」与「小程序、后台两份接口封装」「`docs/api.md` 的章节」对三遍，任何一处对不上就以退出码 1 结束。防的就是这类事故：后端改了路径、前端忘改，只有点到那一页才 404。
+它把「后端 `@Get/@Post/@Patch` 真实路由（38 条）」与「小程序、后台两份接口封装」「`docs/api.md` 的章节」对三遍，任何一处对不上就以退出码 1 结束。防的就是这类事故：后端改了路径、前端忘改，只有点到那一页才 404。
 
 ### 7.5.2 小程序静态自检（打不开开发者工具时也能查）
 
