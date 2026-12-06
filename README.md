@@ -291,12 +291,19 @@ git push origin --all          # 同步各功能分支
 
 | 脚本 | 作用 |
 | --- | --- |
+| `scripts\setup.cmd` | **第一次**跑：装依赖 → 生成 `.env` → 建 `dev.db` → 灌演示数据（5 场地 / 8 账号 / 39 预约） |
 | `scripts\dev-start.cmd` | 一次起「后端 + 后台」两个窗口，并打开浏览器 |
-| `scripts\dev-backend.cmd` | 只起后端（首次会自动复制 `.env`、建表、灌演示数据） |
+| `scripts\dev-backend.cmd` | 只起后端（缺 `.env` / `dev.db` / `node_modules` 会自动补齐） |
 | `scripts\dev-admin.cmd` | 只起后台（首次自动 `pnpm install`） |
 | `scripts\dev-test.cmd` | 跑 31 条用例，结束停住不关窗口 |
 
-脚本会在 `PATH` 里找不到 `node` / `pnpm` 时自动回退到本机 DSH 运行时自带的那一套，所以你不用先配环境变量。等价的手工命令见 7.1～7.5。
+三个启动脚本都 `call scripts\find-node.cmd`，按 **PATH → `%ProgramFiles%\nodejs` → `%LOCALAPPDATA%\Programs\nodejs` → `%DSH_NODE%`** 的顺序找 `node.exe`，
+找不到时直接打印「装 Node 20+ / `npm install -g pnpm`」而不是静默失败。
+所以**组员的电脑只要装好 Node 20+ 与 pnpm 就能直接双击**，不需要本机这套 DSH 运行时。
+
+> 组员第一次上手看 [`docs/run-locally.md`](docs/run-locally.md)：含两种协作模式（各自跑一套 / 连同一台后端）、
+> `VITE_PROXY_TARGET` 指向别人后端的写法、真机调试改 `LAN` 的方法，以及一张 9 条的报错对照表。
+> 等价的手工命令见 7.1～7.5。
 
 ### 7.1 克隆与环境自检
 

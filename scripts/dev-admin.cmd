@@ -1,41 +1,35 @@
 @echo off
 setlocal
 rem ---------------------------------------------------------------------------
-rem  Start admin dev server (Vite, port 5173, proxies /api to :3000)
-rem  Usage: start backend first, then double-click this file
+rem  Start admin console (Vue 3 + Vite) at http://localhost:5173
+rem  /api is proxied to http://127.0.0.1:3000 by default.
+rem  To use a teammate's backend instead of a local one:
+rem      set VITE_PROXY_TARGET=http://192.168.1.20:3000
+rem  Usage: double-click. Start the backend first.
 rem ---------------------------------------------------------------------------
 cd /d "%~dp0..\frontend\admin"
 
-where node >nul 2>nul
-if not errorlevel 1 goto havenode
-set "DSH_NODE=C:\Users\disguiser\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin"
-if not exist "%DSH_NODE%\node.exe" goto nonode
-set "PATH=%DSH_NODE%;%PATH%"
-echo [info] node not in PATH, using bundled Node from DSH runtime
-goto havenode
+call "%~dp0find-node.cmd"
+if errorlevel 1 exit /b 1
 
-:nonode
-echo [error] node not found, please install Node 20+ first
-exit /b 1
+if not exist "node_modules" (
+  echo [info] first run: installing frontend dependencies ^(1-2 min^)
+  call %PNPM_CMD% install
+  if errorlevel 1 (
+    echo [error] pnpm install failed, see the messages above
+    exit /b 1
+  )
+)
 
-:havenode
-set "DSH_PNPM=C:\Users\disguiser\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\pnpm\bin\pnpm.cjs"
-where pnpm >nul 2>nul
-if not errorlevel 1 goto usepnpm
-if not exist "%DSH_PNPM%" goto nopnpm
-set "PNPM_CMD=node "%DSH_PNPM%""
-goto install
-:nopnpm
-echo [error] pnpm not found, run: npm i -g pnpm
-exit /b 1
-:usepnpm
-set "PNPM_CMD=pnpm"
+if not defined VITE_PROXY_TARGET (
+  echo [info] /api -^> http://127.0.0.1:3000
+) else (
+  echo [info] /api -^> %VITE_PROXY_TARGET%
+)
 
-:install
-if exist "node_modules" goto run
-echo [info] first run: installing frontend dependencies (1-2 min)
-call %PNPM_CMD% install
-
-:run
-echo [info] admin starting at http://localhost:5173  (login 2024000001 / zhijue@123)
-call %PNPM_CMD% dev
+echo.
+echo [info] admin console starting at http://localhost:5173
+echo [info] login 2024000001 / zhijue@123  (college admin)
+echo [info] login 2024000002 / zhijue@123  (venue admin, A301)
+echo.
+call %PNPM_CMD% run dev
