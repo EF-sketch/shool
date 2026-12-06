@@ -15,6 +15,22 @@
       <text class="field-label">或手动输入预约码后 6 位</text>
       <input class="input code" type="number" maxlength="12" value="{{code}}" bindinput="onInput" placeholder="例如 000731" />
     </view>
+    <view class="photo-row">
+      <block wx:if="{{photo}}">
+        <image class="photo-thumb" src="{{photo}}" mode="aspectFill" bindtap="onPreviewPhoto" />
+        <view class="photo-side">
+          <view class="muted">已附签到照片（点击可放大）</view>
+          <view class="photo-del" bindtap="removePhoto">移除</view>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="photo-box" bindtap="onPickPhoto">＋<view class="muted">{{uploading ? '上传中…' : '签到照片'}}</view></view>
+        <view class="photo-side">
+          <view class="muted">可选：拍一张门牌或现场照片作为到场证据</view>
+          <view class="muted">存到对象存储，数据库只记 URL</view>
+        </view>
+      </block>
+    </view>
     <view class="btn-primary {{loading ? 'disabled' : ''}}" bindtap="submit">{{loading ? '签到中…' : '提交签到'}}</view>
     <block wx:if="{{demoCode}}">
       <view class="btn-ghost" style="margin-top: 16rpx" bindtap="onDemo">用演示码试一次（{{demoCode}}）</view>

@@ -496,6 +496,7 @@ Authorization: Bearer <token>
 | `venueCode` | string | 三选一 | **门牌二维码**里的场地编号，`A301` 或 `ZHIYUE\|A301`。服务端自己找「我今天在这个场地、此刻窗口正开着」的那一单 |
 | `code` | string | 三选一 | 预约单号，或**单号后 6 位**（手输签到码走这个） |
 | `bookingCode` | string | 三选一 | `code` 的同义字段（早期接口遗留，等价） |
+| `photoUrl` | string | 可选 | 签到照片地址：先 `POST /api/uploads` 拿到 URL 再带上来。库里只记 `checkin_photo_url`（`VARCHAR(255)`），图片在对象存储 |
 
 扫门牌（最贴近真实使用）：
 
@@ -503,11 +504,13 @@ Authorization: Bearer <token>
 { "venueCode": "ZHIYUE|A301" }
 ```
 
-手输 / 扫预约码：
+手输 / 扫预约码（可附一张到场照片）：
 
 ```json
-{ "code": "000731" }
+{ "code": "000731", "photoUrl": "http://127.0.0.1:3000/api/files/misc/2026/12/1796562565495-ad7d6f30.png" }
 ```
+
+> `photoUrl` 只是「到场证据」，**不参与签到判定**：传了不改变窗口与状态校验，不传也能签成功；`photoUrl` 不是 http(s) 地址时会被 `class-validator` 挡下（400 `VALIDATION_FAILED`）。
 
 成功：
 

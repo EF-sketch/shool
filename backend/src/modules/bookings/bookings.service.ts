@@ -514,6 +514,9 @@ export class BookingsService {
       durationMinutes: booking.endMin - booking.startMin,
       status: booking.status,
       creditDelta: booking.creditDelta,
+      checkinAt: booking.checkinAt || null,
+      // 签到照片 URL（可选）：库里只存地址，图片本身在对象存储
+      checkinPhotoUrl: booking.checkinPhotoUrl || null,
       createdAt: booking.createdAt,
     };
   }

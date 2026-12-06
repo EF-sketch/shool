@@ -98,6 +98,7 @@ CREATE TABLE `bookings` (
     `purpose` VARCHAR(191) NULL,
     `status` VARCHAR(191) NOT NULL DEFAULT 'PENDING',
     `checkin_at` DATETIME(3) NULL,
+    `checkin_photo_url` VARCHAR(255) NULL,
     `completed_at` DATETIME(3) NULL,
     `cancel_reason` VARCHAR(191) NULL,
     `cancelled_by` INTEGER NULL,

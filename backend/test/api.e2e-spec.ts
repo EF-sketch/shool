@@ -270,16 +270,21 @@ describe('TC-01 ~ TC-06 正常场景', () => {
     expect(book.body.code).toBe('SLOT_CONFLICT');
   });
 
-  it('TC-06 签到成功：状态 PENDING → CHECKED_IN', async () => {
+  it('TC-06 签到成功：状态 PENDING → CHECKED_IN，可附一张存对象存储的到场照片', async () => {
     // 造一条"现在正处于签到窗口"的单
     const startMin = startInCheckinWindow(480, 1320);
     const booking = await seedBooking({ venueId: venue.a301, date: D.today, startMin, endMin: startMin + 30, userId: id.s3 });
+    const photoUrl = 'http://127.0.0.1:3000/api/files/misc/2026/12/test-checkin-photo.png';
     const res = await request(http)
       .post('/api/checkin')
       .set(auth(T.s3))
-      .send({ bookingCode: booking.code })
+      .send({ bookingCode: booking.code, photoUrl })
       .expect(201);
     expect(res.body.status).toBe('CHECKED_IN');
+    // 照片只是证据：库里只记 URL，不参与签到判定（作业三任务 6「二进制不进库」）
+    expect(res.body.checkinPhotoUrl).toBe(photoUrl);
+    const row = await prisma.booking.findUnique({ where: { id: booking.id } });
+    expect(row?.checkinPhotoUrl).toBe(photoUrl);
     id.checkedIn = booking.id;
   });
 

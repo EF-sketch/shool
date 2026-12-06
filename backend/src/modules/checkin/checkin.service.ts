@@ -24,7 +24,7 @@ export class CheckinService {
    */
   async checkin(
     user: { id: number; role: string },
-    input: { code?: string; bookingCode?: string; venueCode?: string },
+    input: { code?: string; bookingCode?: string; venueCode?: string; photoUrl?: string },
     ip?: string,
   ) {
     const venueCode = this.normalizeVenueCode(input.venueCode);
@@ -64,7 +64,12 @@ export class CheckinService {
     const updated = await this.prisma.$transaction(async (tx) => {
       const b = await tx.booking.update({
         where: { id: booking.id },
-        data: { status: BOOKING_STATUS.CHECKED_IN, checkinAt: new Date() },
+        data: {
+          status: BOOKING_STATUS.CHECKED_IN,
+          checkinAt: new Date(),
+          // 签到照片只是「到场证据」，落对象存储、库里存 URL（作业三任务 6：二进制不进库）
+          checkinPhotoUrl: input.photoUrl ? String(input.photoUrl).slice(0, 255) : undefined,
+        },
       });
       await this.markOccupancy(tx, booking);
       return b;

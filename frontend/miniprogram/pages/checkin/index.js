@@ -9,6 +9,9 @@ Page({
     // 用它预约码的后 6 位（真实环境扫门牌二维码，内容就是这 6 位）
     demoCode: '',
     demoLabel: '',
+    // 签到照片（可选）：只存对象存储的 URL，二进制不进数据库
+    photo: '',
+    uploading: false,
   },
 
   onLoad() {
@@ -85,6 +88,45 @@ Page({
     this.setData({ code: this.data.demoCode }, () => this.submit());
   },
 
+  /**
+   * 拍一张或从相册选一张作为「到场证据」。
+   * 先传到 POST /api/uploads（对象存储 / 本地驱动），拿到 URL 再随签到一起提交；
+   * 传图失败不影响签到本身 —— 照片是可选的。
+   */
+  onPickPhoto() {
+    if (this.data.uploading) return;
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sizeType: ['compressed'],
+      success: async (res) => {
+        const file = (res.tempFiles || [])[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+          wx.showToast({ title: '照片不能超过 5MB', icon: 'none' });
+          return;
+        }
+        this.setData({ uploading: true });
+        try {
+          const url = await api.uploadImage(file.tempFilePath);
+          this.setData({ photo: url });
+        } catch (e) {
+          wx.showToast({ title: e.code === 'VALIDATION_FAILED' ? '只支持 jpg/png/webp/gif' : '上传失败，可先签到', icon: 'none' });
+        } finally {
+          this.setData({ uploading: false });
+        }
+      },
+    });
+  },
+
+  onPreviewPhoto() {
+    if (this.data.photo) wx.previewImage({ urls: [this.data.photo] });
+  },
+
+  removePhoto() {
+    this.setData({ photo: '' });
+  },
+
   async submit() {
     const code = this.data.code.trim();
     if (code.length < 6) {
@@ -93,7 +135,7 @@ Page({
     }
     this.setData({ loading: true });
     try {
-      const res = await api.checkin(code);
+      const res = await api.checkin({ code, photoUrl: this.data.photo || undefined });
       this.setData({ result: res });
       wx.showToast({ title: '签到成功', icon: 'success' });
     } catch (e) {

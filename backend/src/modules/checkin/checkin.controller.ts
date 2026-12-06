@@ -1,5 +1,5 @@
 import { Body, Controller, Post, Req } from '@nestjs/common';
-import { IsOptional, IsString } from 'class-validator';
+import { IsOptional, IsString, Matches } from 'class-validator';
 import { CheckinService } from './checkin.service';
 import { AuthUser, CurrentUser } from '../../common/auth.decorators';
 import { clientIp } from '../bookings/bookings.controller';
@@ -9,6 +9,9 @@ class CheckinDto {
   @IsOptional() @IsString() bookingCode?: string;
   /** 门牌二维码里的场地编号（如 A301），扫码时用这一种 */
   @IsOptional() @IsString() venueCode?: string;
+
+  /** 可选：签到照片的 URL（先 POST /api/uploads 拿到，再带上来；库里只存 URL） */
+  @IsOptional() @IsString() @Matches(/^https?:\/\/.+/i, { message: 'photoUrl 必须是 http(s) 地址' }) photoUrl?: string;
 }
 
 @Controller('checkin')

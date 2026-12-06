@@ -65,3 +65,45 @@
   border-bottom: 1rpx solid #f1f5f9;
   font-size: 28rpx;
 }
+
+/* 签到照片：可选证据，样式与申诉页的凭证框保持一致 */
+.photo-row {
+  display: flex;
+  gap: 16rpx;
+  align-items: center;
+  margin: 20rpx 0 8rpx;
+}
+
+.photo-box {
+  width: 140rpx;
+  height: 140rpx;
+  border: 2rpx dashed #cbd5e1;
+  border-radius: 12rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 32rpx;
+  flex: none;
+}
+
+.photo-thumb {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 12rpx;
+  background: #f1f5f9;
+  flex: none;
+}
+
+.photo-side {
+  flex: 1;
+  font-size: 24rpx;
+  line-height: 1.7;
+}
+
+.photo-del {
+  margin-top: 8rpx;
+  color: #dc2626;
+  font-size: 24rpx;
+}

@@ -115,6 +115,7 @@ model Booking {
   purpose      String?
   status       String    @default("PENDING") // PENDING | CHECKED_IN | COMPLETED | CANCELLED | NO_SHOW
   checkinAt    DateTime? @map("checkin_at")
+  checkinPhotoUrl String?  @map("checkin_photo_url")
   completedAt  DateTime? @map("completed_at")
   cancelReason String?   @map("cancel_reason")
   cancelledBy  Int?      @map("cancelled_by")

@@ -141,6 +141,7 @@ erDiagram
 | `purpose` | VARCHAR NULL | 用途，审批时看 |
 | `status` | VARCHAR | `PENDING` → `CHECKED_IN` → `COMPLETED`；`CANCELLED` / `NO_SHOW` 为终态 |
 | `checkin_at` | DATETIME NULL | 签到时刻 |
+| `checkin_photo_url` | VARCHAR(255) NULL | 签到照片地址（可选）。**只存 URL**，图片在对象存储 —— 作业三任务 6 的「二进制不进库」 |
 | `completed_at` | DATETIME NULL | 结束时刻 |
 | `cancel_reason` / `cancelled_by` | — | 取消原因与操作人（学生自己取消或被管理员驳回） |
 | `credit_delta` | INT | 本单造成的信用分变化，冗余一列便于列表展示 |
