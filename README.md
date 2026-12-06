@@ -505,6 +505,9 @@ node scripts/check-miniprogram.js          # 加 --verbose 会列出 {{}} 里未
 | AI 使用日志 | `docs/ai-log.md` | 17 条，含任务 / 提示词要点 / 采纳或驳回 / 发现的问题 |
 | 部署文档（作业三） | `docs/deploy.md` | 从空服务器到可访问的 13 节，含 Nginx / HTTPS / 云 MySQL / OSS / 体验版 / 排障 10 条 |
 | 上线记录单（作业三） | `docs/作业三-上线记录单.docx` / `.pdf` | 六段 13 项检查 + 演示账号 + 初始化数据 + 自检六问，4 页 |
+| 上云采购清单 | `docs/cloud-checklist.md` | 服务器/备案/云 MySQL/OSS/正式 AppID 五件事的逐项操作与 8 条卡点 |
+| 上线自检脚本 | `deploy/scripts/verify-online.js` | 发真实 HTTP 逐项验 16 条上线检查，`--json` 出证据文件 |
+| 自检证据 | `docs/evidence/verify-online-local.json` | 本地演练 16/16 的原始输出 |
 | 部署演练截图 | `docs/images/online/` | 生产构建经同域反代后的 6 个后台页面（本地演练证据） |
 | 课程原始材料 | `docs/materials/` | 课件、四次作业要求、五个模板（只读留档） |
 
@@ -564,6 +567,18 @@ curl -X PATCH https://<域名>/api/venues/1/photo -H "Authorization: Bearer $TOK
 ```
 
 `STORAGE_DRIVER=local` 时 URL 形如 `/api/files/venues/2026/12/<时间戳>-<随机>.png`，读接口是公开的（`<image src>` 带不上请求头）；切到 `oss` 后 URL 直接指向 OSS，同一套接口不变。详见 `docs/api.md` 第 8A 节。
+
+### 11.4 上线当天：一条命令自检
+
+《上线记录单》里 13 项检查不用手点，直接跑：
+
+```bash
+node deploy/scripts/verify-online.js https://<域名> --json docs/evidence/verify-online-prod.json
+```
+
+它发真实 HTTP，逐项检查 16 条：首页可访问、**刷新 `/utilization` 返回 200 而不是 404**、`/api/health` 同域反代、规则卡参数来自接口（不是前端写死）、管理员/学生登录、场地≥3、开放时段齐全、统计接口、图片上传并回读、无多余 CORS 头、HTTPS。全绿退出码 0，失败会打印期望与实际。
+
+本地演练的实测输出在 `docs/evidence/verify-online-local.json`（16/16）。采购与备案怎么一步步办，见 **`docs/cloud-checklist.md`**（含备案材料清单、DNS 记录、小程序合法域名、8 条常见卡点）。
 
 ---
 

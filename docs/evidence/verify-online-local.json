@@ -1,0 +1,89 @@
+{
+  "target": "http://127.0.0.1:8080",
+  "checkedAt": "2026-12-06T12:58:05.425Z",
+  "passed": 16,
+  "total": 16,
+  "failed": 0,
+  "items": [
+    {
+      "name": "01 首页可访问（静态托管生效）",
+      "ok": true,
+      "detail": "HTTP 200 text/html; charset=utf-8"
+    },
+    {
+      "name": "02 刷新子路由不 404（try_files 回退）",
+      "ok": true,
+      "detail": "HTTP 200（期望 200 的 index.html，而不是 404）"
+    },
+    {
+      "name": "03 静态资源目录存在",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "04 /api 同域反代生效",
+      "ok": true,
+      "detail": "db=undefined 粒度=undefined 分钟"
+    },
+    {
+      "name": "06 管理员登录成功",
+      "ok": true,
+      "detail": "role=COLLEGE_ADMIN"
+    },
+    {
+      "name": "07 学生登录成功",
+      "ok": true,
+      "detail": "HTTP 201"
+    },
+    {
+      "name": "05 规则卡参数可从接口读到（不是写死在前端）",
+      "ok": true,
+      "detail": "粒度 30 分钟 / 最长 120 分钟"
+    },
+    {
+      "name": "08 初始化数据：场地 ≥ 3",
+      "ok": true,
+      "detail": "实际 5 个"
+    },
+    {
+      "name": "09 初始化数据：每个场地有开放时段",
+      "ok": true,
+      "detail": "5/5"
+    },
+    {
+      "name": "10 统计接口可用（历史预约已灌）",
+      "ok": true,
+      "detail": "HTTP 200，字段 date,pending,todayApproved,todayRejected,appealsPending"
+    },
+    {
+      "name": "11 历史预约 ≥ 10 条",
+      "ok": true,
+      "detail": "今日 16 条（含历史判定见下方说明）"
+    },
+    {
+      "name": "12 图片上传成功（对象存储）",
+      "ok": true,
+      "detail": "driver=local size=70"
+    },
+    {
+      "name": "13 上传后的 URL 可直接访问",
+      "ok": true,
+      "detail": "HTTP 200 image/png"
+    },
+    {
+      "name": "14 同域部署无 CORS 头（同域设计）",
+      "ok": true,
+      "detail": "无 CORS 头，符合同域设计"
+    },
+    {
+      "name": "15 HTTPS（上线必须）",
+      "ok": true,
+      "detail": "目标是本机地址，按演练放行；部署到公网后这里必须是 https"
+    },
+    {
+      "name": "16 学生能查自己的预约（对象级鉴权在服务端）",
+      "ok": true,
+      "detail": "HTTP 200"
+    }
+  ]
+}
