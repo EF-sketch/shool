@@ -451,7 +451,7 @@ export class BookingsService {
 
     return {
       ...this.toView(updated, '', ''),
-      released: releasedSlots > 0,
+      released: releaseFrom !== null,
       releasedFrom: cutText,
       releasedSlots,
     };

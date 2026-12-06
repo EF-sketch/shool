@@ -539,13 +539,19 @@ describe('TC-25 ~ TC-28 状态流转', () => {
     const again = await request(http).post(`/api/bookings/${b.id}/finish`).set(auth(T.s1)).expect(409);
     expect(again.body.code).toBe('STATE_INVALID');
 
-    // 已用掉的那一格仍被占用：再下单判冲突，不能被幂等分支当成「同一单」返回旧单
+    // 已用掉的那一格仍被占用：占位记录还在（释放点之前不回收）
+    const keptFirst = await prisma.bookingSlot.count({ where: { bookingId: b.id, startMin } });
+    expect(keptFirst).toBe(1);
+    // 再订这一格：要么 409 SLOT_CONFLICT（时段未开始），要么 400 TIME_INVALID（这一格已经开始，创建接口先拒过去时间），
+    // 两种都不允许被幂等分支当成「同一单」返回那张 COMPLETED 的单
+    const at2 = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
     const rebook = await request(http)
       .post('/api/bookings')
       .set(auth(T.s1))
-      .send({ venueId: v27, date: D.today, start: at(startMin), end: at(startMin + 30), people: 2 })
-      .expect(409);
-    expect(rebook.body.code).toBe('SLOT_CONFLICT');
+      .send({ venueId: v27, date: D.today, start: at2(startMin), end: at2(startMin + 30), people: 2 });
+    expect([400, 409]).toContain(rebook.status);
+    if (rebook.status === 409) expect(rebook.body.code).toBe('SLOT_CONFLICT');
+    if (rebook.status === 400) expect(rebook.body.code).toBe('TIME_INVALID');
   });
 
   it('TC-28 停权用户下单 → 403 USER_SUSPENDED；到期解除后 → 201', async () => {
