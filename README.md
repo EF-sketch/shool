@@ -391,7 +391,7 @@ pnpm build                    # 产物 dist/，交给 Nginx 托管（hash 路由
 
 1. 微信开发者工具 → 导入项目 → 目录选 `frontend/miniprogram`（本地联调用测试号即可；出体验版必须换正式 AppID，见 `docs/cloud-checklist.md` 第 5 节）；
 2. 「详情 → 本地设置」勾选 **不校验合法域名**，用 `http://127.0.0.1` 联调；
-3. 后端地址只在 `frontend/miniprogram/config.js` 一个文件里配：开发者工具自动用 `LOCAL`，真机自动用 `LAN`（局域网 IP 变了就重跑 `node scripts/set-lan-ip.js`），上线后把 `PROD` 填成 `https://<域名>/api`；
+3. 后端地址只在 `frontend/miniprogram/config.js` 一个文件里配，优先级 **登录页长按改的地址 → 开发者工具用 `LOCAL` → 真机/体验版用 `PROD` → 兜底 `LAN`**。当前 `PROD` 已填 `http://123.207.248.8/api`（公网 IP + HTTP，任何联网手机都能连，但只对**真机调试**有效）；拿到备案域名与证书后，把 `PROD` 换成 `https://<域名>/api` 即可，不用改别的代码；
 4. 编译预览：登录 → 空档查询 → 下单 → 我的预约 → 签到（页面上有「用演示码试一次」按钮，码是按当前窗口动态算的）→ 信用分。
 
 ### 7.5 跑 33 条验收用例
