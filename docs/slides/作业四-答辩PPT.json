@@ -1,0 +1,1585 @@
+{
+  "version": "1.1.4",
+  "schemaVersion": 1,
+  "deckId": "7976e14b-9423-44c4-8680-46dd8070566e",
+  "revision": 2,
+  "title": "智约 · 校园共享空间预约平台 答辩",
+  "theme": "consulting",
+  "language": "zh",
+  "motion": true,
+  "motionProfile": "executive",
+  "taste": "mckinsey-partner",
+  "exemplar": "academic-defense",
+  "targetMinutes": 9,
+  "brand": {
+    "chromeStyle": "consulting-classic",
+    "cardMaterial": "frameless",
+    "iconMode": "explicit",
+    "taste": "mckinsey-partner"
+  },
+  "assets": {},
+  "history": [
+    {
+      "title": "智约 · 校园共享空间预约平台 答辩",
+      "theme": "consulting",
+      "language": "zh",
+      "motion": true,
+      "motionProfile": "executive",
+      "slides": [
+        {
+          "layout": "cover",
+          "kicker": "计算机学院 · 专业基础实践 · 2026—2027-1",
+          "title": "「智约」校园共享空间预约平台",
+          "subtitle": "从「群里喊一声」到可追溯的占用闭环 · 9 分钟答辩",
+          "text": "",
+          "bullets": [],
+          "variant": "architectural",
+          "coverPattern": "editorial-arcs",
+          "notes": "开场 1 分钟：一句话定位 + 规则卡六项，直接进入问题。",
+          "id": "9bdb47a2-e37f-4b1c-bac0-cf5bd374eaf7"
+        },
+        {
+          "layout": "kpi",
+          "kicker": "00 · 一页看全",
+          "title": "33 条验收用例全绿，公网自检 16 项通过，系统跑在 2C2G 上",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "spotlight",
+          "takeaway": "不是「能跑」，是「每条约束都有一条用例在看着」。",
+          "source": "数据来源：backend/test 实跑 | deploy/scripts/verify-online.js | 服务器 pm2/ss 输出",
+          "items": [
+            {
+              "title": "验收用例",
+              "text": "正常 6 / 边界 11 / 并发 2 / 权限 5 / 状态 4 + 5 条增补",
+              "value": "33",
+              "unit": "条",
+              "delta": "全绿",
+              "icon": "check-circle",
+              "status": "positive"
+            },
+            {
+              "title": "后端接口",
+              "text": "契约自检脚本扫描路由 × 前端调用 × 文档三方一致",
+              "value": "38",
+              "unit": "个",
+              "icon": "server"
+            },
+            {
+              "title": "数据库表",
+              "text": "22 条索引，唯一索引兜底并发，audit_logs 库层不可删",
+              "value": "13",
+              "unit": "张",
+              "icon": "database"
+            },
+            {
+              "title": "线上自检",
+              "text": "含刷新不 404、同域反代、上传回读、对象级鉴权",
+              "value": "16",
+              "unit": "/16",
+              "delta": "通过",
+              "icon": "shield",
+              "status": "positive"
+            }
+          ],
+          "id": "1f90eb08-58b3-4e35-bc6e-233d6c431ac3"
+        },
+        {
+          "layout": "table",
+          "kicker": "01 · 规则卡",
+          "title": "六项参数全部不同于示例，且换任何一项都不改代码",
+          "rows": [
+            [
+              "最小预约粒度",
+              "30 分钟",
+              "所有起止落在 30 分钟网格，切出 28 格/天"
+            ],
+            [
+              "单次最长时长",
+              "2 小时",
+              "end − start ≤ 120 分钟，121 分钟即拒"
+            ],
+            [
+              "相邻时段",
+              "需间隔 30 分钟（=1 个粒度）",
+              "边界用例才测得出：11:00 起约冲突、11:30 起约允许"
+            ],
+            [
+              "提前预约窗口",
+              "7 个自然日（含当日）",
+              "第 8 天返回 WINDOW_EXCEEDED"
+            ],
+            [
+              "未签到自动释放",
+              "20 分钟",
+              "签到窗口 [start−15, start+20]，超时置爽约并释放"
+            ],
+            [
+              "爽约停权",
+              "累计 3 次，停 14 天",
+              "滚动 30 自然日；停权时把 3 次标「已消费」防死循环"
+            ]
+          ],
+          "tableStyle": "booktabs",
+          "takeaway": "参数锁数值，附录 B 的口径冻结表锁相互作用——这是「学期内不再改」的依据。",
+          "source": "《业务规则卡确认单》表 1 | 需求说明书 1.3 / 附录 B",
+          "columns": [
+            "参数",
+            "本组取值",
+            "它决定了什么"
+          ],
+          "id": "6f5f1abe-805e-430f-8242-adc7ca807602"
+        },
+        {
+          "layout": "process",
+          "kicker": "02 · 业务闭环",
+          "title": "五步闭环，前三步决定及格线，后两步决定能不能拉开差距",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "steps",
+          "takeaway": "每一步都有「看不见也算数」的机制：定时任务、历史占用表、消费式计数。",
+          "source": "需求说明书 1.2 表 1-2 | 小程序 P1—P6 实际交互",
+          "items": [
+            {
+              "tag": "必做",
+              "title": "查空档",
+              "text": "六态区分：可约 / 已约 / 间隔不足 / 维护 / 关闭 / 已过时"
+            },
+            {
+              "tag": "必做",
+              "title": "提交预约",
+              "text": "五步校验：登录态→规则卡→冲突→容量→写锁，事务内完成"
+            },
+            {
+              "tag": "必做",
+              "title": "到店签到",
+              "text": "扫门牌码或手输后 6 位；窗口外一律拒绝"
+            },
+            {
+              "tag": "加分",
+              "title": "结束释放",
+              "text": "提前签退把剩余时隙从下一个 30 分钟边界起释放"
+            },
+            {
+              "tag": "加分",
+              "title": "信用结算",
+              "text": "爽约 −10、临期取消 −2、完成 +1、申诉回滚 +10"
+            }
+          ],
+          "id": "09489309-aa74-4ce9-9c5d-a7e764c5fa82"
+        },
+        {
+          "layout": "architecture",
+          "kicker": "03 · 架构",
+          "title": "四层很薄：一个域名下只有静态资源和 /api 两条路径",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "layered",
+          "takeaway": "2C2G 上常驻约 500 MB，Nginx 托管 + /api 反代，因此没有跨域、刷新不 404。",
+          "source": "docs/deploy.md 第 7 节 | 服务器 ss -lntp 实测",
+          "items": [
+            {
+              "tag": "端",
+              "title": "微信小程序 7 页",
+              "text": "原生 WXML/WXSS/JS，参数全部从 /venues/rulecard 读，不硬编码"
+            },
+            {
+              "tag": "端",
+              "title": "Vue 3 管理后台 6 模块",
+              "text": "Element Plus + Pinia；hash 路由 + try_files 双保险"
+            },
+            {
+              "tag": "接入",
+              "title": "Nginx 1.18",
+              "text": "80 端口托管 /var/www/zhijue/admin，/api 反代 127.0.0.1:3000"
+            },
+            {
+              "tag": "服务",
+              "title": "NestJS 10 + Prisma 5",
+              "text": "38 个路由、JWT 鉴权、对象级越权一律 403"
+            },
+            {
+              "tag": "存储",
+              "title": "MySQL 8 + 本地对象存储",
+              "text": "13 表 22 索引；图片走 /api/files，库里只有 URL"
+            }
+          ],
+          "id": "9ba4e16b-75e4-44d1-bfdd-89dfd54a177b"
+        },
+        {
+          "layout": "comparison",
+          "kicker": "04 · 技术难点",
+          "title": "并发不靠「先查后写」，靠两道防线：资源行锁 + 唯一索引",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "versus",
+          "takeaway": "先查后写在两个请求同时到达时必然双写成功；锁保证判定与写入是同一个事务。",
+          "source": "后端 bookings.service.ts | TC-18 十并发仅 1 成功",
+          "items": [
+            {
+              "title": "直觉写法（被否）",
+              "status": "negative",
+              "bullets": [
+                "SELECT 查有没有冲突",
+                "没有则 INSERT 一条预约",
+                "两个请求同时通过校验",
+                "结果：两条都成功，超卖"
+              ]
+            },
+            {
+              "title": "本组做法（采纳）",
+              "status": "positive",
+              "bullets": [
+                "事务内 SELECT … FOR UPDATE 锁资源行",
+                "同一事务里再判冲突、再写 booking_slots",
+                "唯一索引 (venue_id, date, start_min) 作第二道防线",
+                "并发失败方拿到 409 + 已被谁占"
+              ]
+            }
+          ],
+          "id": "c8c022c6-b1a9-4c3c-92e4-9724e1156c2b"
+        },
+        {
+          "layout": "table",
+          "kicker": "05 · 数据",
+          "title": "线上真并发：六个账号同一毫秒抢同一格，只成功一个",
+          "rows": [
+            [
+              "李明 202425001431",
+              "201 成功",
+              "ZY20261207000002",
+              "62 ms"
+            ],
+            [
+              "王芳 202425001432",
+              "403 拒绝",
+              "USER_SUSPENDED（停权至 12-21）",
+              "30 ms"
+            ],
+            [
+              "陈晨 202425001433",
+              "409 冲突",
+              "SLOT_CONFLICT",
+              "55 ms"
+            ],
+            [
+              "孙浩 202425001434",
+              "409 冲突",
+              "SLOT_CONFLICT",
+              "58 ms"
+            ],
+            [
+              "周雨 / 郑楠",
+              "409 冲突 ×2",
+              "SLOT_CONFLICT",
+              "63 / 70 ms"
+            ]
+          ],
+          "tableStyle": "consulting",
+          "takeaway": "403 是停权用户，连第一道门都进不去；409 是唯一索引挡下的五位同学。",
+          "source": "docs/evidence/concurrency-online.json（2026-12-07 实测，公网 IP）",
+          "columns": [
+            "账号",
+            "结果",
+            "业务码",
+            "耗时"
+          ],
+          "id": "d5d212ac-5a21-4e07-97a9-dd81ee91f708"
+        },
+        {
+          "layout": "cards",
+          "kicker": "06 · 状态与惩罚",
+          "title": "五个状态、四条转移，停权必须配「计数消费」否则会永久停权",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "frameless",
+          "takeaway": "停权 14 天短于统计窗口 30 天，不做消费就会「到期即再停权」——这是复审时抓到的真漏洞。",
+          "source": "需求说明书 C-09 / C-12 / C-13 | 附录 B F-10 / F-11",
+          "items": [
+            {
+              "tag": "PENDING",
+              "title": "待签到",
+              "text": "可取消、可签到、超 20 分钟转 NO_SHOW"
+            },
+            {
+              "tag": "CHECKED_IN",
+              "title": "使用中",
+              "text": "可提前签退释放；到点由定时任务置 COMPLETED"
+            },
+            {
+              "tag": "COMPLETED",
+              "title": "已完成",
+              "text": "信用 +1；不可再取消"
+            },
+            {
+              "tag": "NO_SHOW",
+              "title": "已爽约",
+              "text": "信用 −10、释放时隙；可申诉回滚"
+            },
+            {
+              "tag": "CANCELLED",
+              "title": "已取消",
+              "text": "距开始 <2 小时扣 2 分；立即释放"
+            },
+            {
+              "tag": "约束",
+              "title": "停权规则",
+              "text": "30 天内未消费爽约达 3 次 → 停 14 天 + 这 3 次标已消费"
+            }
+          ],
+          "id": "3885ec3e-e051-4862-8d02-7d2703cc32fe"
+        },
+        {
+          "layout": "callout",
+          "kicker": "07 · 结束释放",
+          "title": "「结束释放」曾经不释放——改名才暴露出规则漏洞",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "formula",
+          "formula": "cut = min(end, max(start, ceil(now / 30) * 30))",
+          "takeaway": "释放点之后同时删 booking_slots 与 occupancy_records：时段回到可约池，利用率分子也只算真正用过的部分。",
+          "source": "需求说明书 F-17（v2）| TC-27b 断言 released / releasedFrom / 剩余时隙数",
+          "id": "c533f8d5-81ab-4b97-9c80-fafee337da14"
+        },
+        {
+          "layout": "cards",
+          "kicker": "08 · AI 帮倒忙",
+          "title": "AI 写七成，但它三次把我带偏，每次都要人去验证",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "bento",
+          "takeaway": "三处共同点：AI 给的是「看起来对」的答案，正确性必须由数据库与确定性规则兜底。",
+          "source": "docs/ai-log.md 20 条 | 需求说明书 6 章",
+          "items": [
+            {
+              "tag": "案例 1",
+              "title": "BETWEEN 闭区间",
+              "text": "AI 生成 `start_at BETWEEN s-15 AND e+15`，把「相邻」判成「重叠」，还把间隔写成 15 分钟",
+              "icon": "alert-triangle"
+            },
+            {
+              "tag": "案例 2",
+              "title": "被简化的并发防线",
+              "text": "AI 建议只用唯一索引；它挡不住「不共享时隙的间隔违规」，必须加资源行锁",
+              "icon": "lock"
+            },
+            {
+              "tag": "案例 3",
+              "title": "Windows 路径分隔符",
+              "text": "`key.replace(/\\//g,'\\\\')` 在 Linux 上生成字面 `misc\\2026\\..`，上传 201 但回读 404",
+              "icon": "bug"
+            }
+          ],
+          "id": "da9b8c7d-cf9c-49ba-b85c-f7f5bd23c825"
+        },
+        {
+          "layout": "chart-split",
+          "kicker": "09 · 数据",
+          "title": "用例分布与上线自检：不是「能打开」，是每条链路都被点到",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "takeaway": "16 项自检里有 5 项是「别人最容易糊弄」的：刷新 404、同域反代、上传回读、对象级鉴权、HTTPS。",
+          "source": "jest --runInBand 实跑 | docs/evidence/verify-online-remote.json",
+          "items": [
+            {
+              "title": "刷新不 404",
+              "text": "try_files 回退 index.html"
+            },
+            {
+              "title": "/api 反代",
+              "text": "同域，无 CORS 头"
+            },
+            {
+              "title": "上传回读",
+              "text": "201 → GET 200 image/png"
+            },
+            {
+              "title": "对象级鉴权",
+              "text": "越权 403，不返回空列表"
+            }
+          ],
+          "chart": {
+            "kind": "bar",
+            "categories": [
+              "正常",
+              "边界",
+              "并发",
+              "权限",
+              "状态",
+              "增补"
+            ],
+            "series": [
+              {
+                "name": "用例数",
+                "values": [
+                  6,
+                  11,
+                  2,
+                  5,
+                  4,
+                  5
+                ]
+              }
+            ],
+            "highlight": "max",
+            "showValues": true,
+            "unit": "条"
+          },
+          "id": "798ea471-4390-43cb-ad97-c31bc8dd45ae"
+        },
+        {
+          "layout": "code",
+          "kicker": "10 · 代码解释",
+          "title": "换一张规则卡，要改的就是这几个常数和它们的判定式",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "code": "const RULE = {\n  SLOT_MINUTES: num('SLOT_MINUTES', 30),          // ① 粒度\n  MAX_DURATION_MINUTES: num('MAX_DURATION_MINUTES', 120), // ② 单次上限\n  ADJACENT_GAP_MINUTES: num('ADJACENT_GAP_MINUTES', 30),  // ③ 相邻间隔\n  BOOKING_WINDOW_DAYS: num('BOOKING_WINDOW_DAYS', 7),     // ④ 预约窗口\n  CHECKIN_GRACE_MINUTES: num('CHECKIN_GRACE_MINUTES', 20),// ⑤ 未签到释放\n  NOSHOW_THRESHOLD: num('NOSHOW_THRESHOLD', 3),           // ⑥ 爽约停权\n  SUSPEND_DAYS: num('SUSPEND_DAYS', 14),\n};\n\n// 间隔判定：把「间隔」等价扩成区间，只看一条判定式\nexport const conflicts = (end, start, newStart, newEnd, gap) =>\n  newStart < end + gap && newEnd > start - gap;",
+          "language": "typescript",
+          "filename": "backend/src/config/rulecard.ts",
+          "takeaway": "改 `.env` 七项 → pm2 reload；前端从 /venues/rulecard 自动跟随，代码一行不动。",
+          "source": "backend/src/config/rulecard.ts | .env.example 规则卡段",
+          "id": "6071fb89-09ab-44ba-bcad-85a40883519c"
+        },
+        {
+          "layout": "cards",
+          "kicker": "11 · 复盘",
+          "title": "如果重做，我会先改这三件事",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "pillars",
+          "takeaway": "三条都不是「多写功能」，而是把不确定性提前消灭。",
+          "source": "实践报告 7 章",
+          "items": [
+            {
+              "tag": "一",
+              "title": "先冻结规则，再写代码",
+              "text": "参数相互作用（停权 vs 统计窗口）应在第 1 周推演完，而不是编码时才发现死循环"
+            },
+            {
+              "tag": "二",
+              "title": "用例从第一天就是 CI",
+              "text": "33 条用例暴露了 3 次时间敏感脆弱性，越早跑越省返工"
+            },
+            {
+              "tag": "三",
+              "title": "部署脚本与本地同构",
+              "text": "本地 SQLite 能跑通不代表 Linux 能：路径分隔符、tsconfig 产物路径都是部署才炸"
+            }
+          ],
+          "id": "fc649b93-a77e-40f9-9bcb-c91c9dc50a29"
+        },
+        {
+          "layout": "closing",
+          "kicker": "12 · 现场",
+          "title": "现场可验：公网后台 + 三档账号 + 一条命令自检",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "takeaway": "手机浏览器直接开 http://123.207.248.8/ 即可，无需安装任何东西、无需加成员。",
+          "source": "docs/deploy.md | docs/demo-script.md",
+          "items": [
+            {
+              "tag": "公网",
+              "title": "管理后台",
+              "text": "http://123.207.248.8/"
+            },
+            {
+              "tag": "惠老师",
+              "title": "学院管理员",
+              "text": "2024000001 / zhijue@123"
+            },
+            {
+              "tag": "陈馆员",
+              "title": "场地管理员",
+              "text": "2024000002 / zhijue@123"
+            },
+            {
+              "tag": "李明",
+              "title": "学生",
+              "text": "202425001431 / zhijue@123"
+            },
+            {
+              "tag": "16 项",
+              "title": "一条命令",
+              "text": "node deploy/scripts/verify-online.js http://123.207.248.8 --allow-http"
+            }
+          ],
+          "variant": "standard",
+          "id": "59b8e31f-20a6-499d-a86c-5d8caee85e3f"
+        }
+      ],
+      "brand": {
+        "chromeStyle": "consulting-classic",
+        "cardMaterial": "frameless",
+        "iconMode": "explicit",
+        "taste": "mckinsey-partner"
+      },
+      "targetMinutes": 9,
+      "taste": "mckinsey-partner"
+    },
+    {
+      "title": "智约 · 校园共享空间预约平台 答辩",
+      "theme": "consulting",
+      "language": "zh",
+      "motion": true,
+      "motionProfile": "executive",
+      "slides": [
+        {
+          "layout": "cover",
+          "kicker": "计算机学院 · 专业基础实践 · 2026—2027-1",
+          "title": "「智约」共享空间预约平台",
+          "subtitle": "从「群里喊一声」到可追溯的占用闭环 · 9 分钟答辩",
+          "text": "",
+          "bullets": [],
+          "variant": "architectural",
+          "coverPattern": "editorial-arcs",
+          "notes": "开场 1 分钟：一句话定位 + 规则卡六项，直接进入问题。",
+          "id": "9bdb47a2-e37f-4b1c-bac0-cf5bd374eaf7"
+        },
+        {
+          "layout": "kpi",
+          "kicker": "00 · 一页看全",
+          "title": "33 条用例全绿，线上自检 16 项通过",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "spotlight",
+          "takeaway": "系统跑在 2C2G 上、常驻约 500 MB；不是「能跑」，是「每条约束都有一条用例在看着」。",
+          "source": "数据来源：backend/test 实跑 | deploy/scripts/verify-online.js | 服务器 pm2/ss 输出",
+          "items": [
+            {
+              "title": "验收用例",
+              "text": "正常 6 / 边界 11 / 并发 2 / 权限 5 / 状态 4 + 5 条增补",
+              "value": "33",
+              "unit": "条",
+              "delta": "全绿",
+              "icon": "check-circle",
+              "status": "positive"
+            },
+            {
+              "title": "后端接口",
+              "text": "契约自检脚本扫描路由 × 前端调用 × 文档三方一致",
+              "value": "38",
+              "unit": "个",
+              "icon": "server"
+            },
+            {
+              "title": "数据库表",
+              "text": "22 条索引，唯一索引兜底并发，audit_logs 库层不可删",
+              "value": "13",
+              "unit": "张",
+              "icon": "database"
+            },
+            {
+              "title": "线上自检",
+              "text": "含刷新不 404、同域反代、上传回读、对象级鉴权",
+              "value": "16",
+              "unit": "/16",
+              "delta": "通过",
+              "icon": "shield",
+              "status": "positive"
+            }
+          ],
+          "id": "1f90eb08-58b3-4e35-bc6e-233d6c431ac3"
+        },
+        {
+          "layout": "table",
+          "kicker": "01 · 规则卡",
+          "title": "六项参数全部不同于示例，且换任何一项都不改代码",
+          "rows": [
+            [
+              "参数",
+              "本组取值",
+              "它决定了什么"
+            ],
+            [
+              "最小预约粒度",
+              "30 分钟",
+              "起止落在 30 分钟网格，一天切出 28 格"
+            ],
+            [
+              "单次最长时长",
+              "2 小时",
+              "end − start ≤ 120 分钟，121 分钟即拒"
+            ],
+            [
+              "相邻时段",
+              "需间隔 30 分钟",
+              "等于一个粒度：11:00 起约冲突、11:30 起约允许"
+            ],
+            [
+              "提前预约窗口",
+              "7 个自然日",
+              "含当日；第 8 天返回 WINDOW_EXCEEDED"
+            ],
+            [
+              "未签到自动释放",
+              "20 分钟",
+              "签到窗口 [start−15, start+20]，超时置爽约"
+            ],
+            [
+              "爽约停权",
+              "3 次停 14 天",
+              "滚动 30 自然日；停权时 3 次标「已消费」"
+            ]
+          ],
+          "tableStyle": "booktabs",
+          "takeaway": "参数锁数值，附录 B 的口径冻结表锁相互作用——这是「学期内不再改」的依据。",
+          "source": "《业务规则卡确认单》表 1 | 需求说明书 1.3 / 附录 B",
+          "columns": [
+            "参数",
+            "本组取值",
+            "它决定了什么"
+          ],
+          "id": "6f5f1abe-805e-430f-8242-adc7ca807602"
+        },
+        {
+          "layout": "process",
+          "kicker": "02 · 业务闭环",
+          "title": "五步闭环，前三步决定及格线，后两步决定能不能拉开差距",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "steps",
+          "takeaway": "每一步都有「看不见也算数」的机制：定时任务、历史占用表、消费式计数。",
+          "source": "需求说明书 1.2 表 1-2 | 小程序 P1—P6 实际交互",
+          "items": [
+            {
+              "tag": "必做",
+              "title": "查空档",
+              "text": "六态区分：可约 / 已约 / 间隔不足 / 维护 / 关闭 / 已过时"
+            },
+            {
+              "tag": "必做",
+              "title": "提交预约",
+              "text": "五步校验：登录态→规则卡→冲突→容量→写锁，事务内完成"
+            },
+            {
+              "tag": "必做",
+              "title": "到店签到",
+              "text": "扫门牌码或手输后 6 位；窗口外一律拒绝"
+            },
+            {
+              "tag": "加分",
+              "title": "结束释放",
+              "text": "提前签退把剩余时隙从下一个 30 分钟边界起释放"
+            },
+            {
+              "tag": "加分",
+              "title": "信用结算",
+              "text": "爽约 −10、临期取消 −2、完成 +1、申诉回滚 +10"
+            }
+          ],
+          "id": "09489309-aa74-4ce9-9c5d-a7e764c5fa82"
+        },
+        {
+          "layout": "architecture",
+          "kicker": "03 · 架构",
+          "title": "四层很薄：一个域名下只有静态资源和 /api 两条路径",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "layered",
+          "takeaway": "2C2G 上常驻约 500 MB，Nginx 托管 + /api 反代，因此没有跨域、刷新不 404。",
+          "source": "docs/deploy.md 第 7 节 | 服务器 ss -lntp 实测",
+          "items": [
+            {
+              "tag": "端",
+              "title": "微信小程序 7 页",
+              "text": "原生 WXML/WXSS/JS，参数全部从 /venues/rulecard 读，不硬编码"
+            },
+            {
+              "tag": "端",
+              "title": "Vue 3 管理后台 6 模块",
+              "text": "Element Plus + Pinia；hash 路由 + try_files 双保险"
+            },
+            {
+              "tag": "接入",
+              "title": "Nginx 1.18",
+              "text": "80 端口托管 /var/www/zhijue/admin，/api 反代 127.0.0.1:3000"
+            },
+            {
+              "tag": "服务",
+              "title": "NestJS 10 + Prisma 5",
+              "text": "38 个路由、JWT 鉴权、对象级越权一律 403"
+            },
+            {
+              "tag": "存储",
+              "title": "MySQL 8 + 本地对象存储",
+              "text": "13 表 22 索引；图片走 /api/files，库里只有 URL"
+            }
+          ],
+          "id": "9ba4e16b-75e4-44d1-bfdd-89dfd54a177b"
+        },
+        {
+          "layout": "comparison",
+          "kicker": "04 · 技术难点",
+          "title": "并发不靠「先查后写」，靠两道防线：资源行锁 + 唯一索引",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "versus",
+          "takeaway": "先查后写在两个请求同时到达时必然双写成功；锁保证判定与写入是同一个事务。",
+          "source": "后端 bookings.service.ts | TC-18 十并发仅 1 成功",
+          "items": [
+            {
+              "title": "直觉写法（被否）",
+              "status": "negative",
+              "bullets": [
+                "SELECT 查有没有冲突",
+                "没有则 INSERT 一条预约",
+                "两个请求同时通过校验",
+                "结果：两条都成功，超卖"
+              ]
+            },
+            {
+              "title": "本组做法（采纳）",
+              "status": "positive",
+              "bullets": [
+                "事务内 SELECT … FOR UPDATE 锁资源行",
+                "同一事务里再判冲突、再写 booking_slots",
+                "唯一索引 (venue_id, date, start_min) 作第二道防线",
+                "并发失败方拿到 409 + 已被谁占"
+              ]
+            }
+          ],
+          "id": "c8c022c6-b1a9-4c3c-92e4-9724e1156c2b"
+        },
+        {
+          "layout": "table",
+          "kicker": "05 · 数据",
+          "title": "线上真并发：六个账号同一毫秒抢同一格，只成功一个",
+          "rows": [
+            [
+              "账号",
+              "结果",
+              "业务码",
+              "耗时"
+            ],
+            [
+              "李明 202425001431",
+              "201 成功",
+              "ZY20261207000002",
+              "62 ms"
+            ],
+            [
+              "王芳 202425001432",
+              "403 拒绝",
+              "USER_SUSPENDED（停权至 12-21）",
+              "30 ms"
+            ],
+            [
+              "陈晨 202425001433",
+              "409 冲突",
+              "SLOT_CONFLICT",
+              "55 ms"
+            ],
+            [
+              "孙浩 202425001434",
+              "409 冲突",
+              "SLOT_CONFLICT",
+              "58 ms"
+            ],
+            [
+              "周雨 / 郑楠",
+              "409 冲突 ×2",
+              "SLOT_CONFLICT",
+              "63 / 70 ms"
+            ]
+          ],
+          "tableStyle": "consulting",
+          "takeaway": "403 是停权用户，连第一道门都进不去；409 是唯一索引挡下的五位同学。",
+          "source": "docs/evidence/concurrency-online.json（2026-12-07 实测，公网 IP）",
+          "columns": [
+            "账号",
+            "结果",
+            "业务码",
+            "耗时"
+          ],
+          "id": "d5d212ac-5a21-4e07-97a9-dd81ee91f708"
+        },
+        {
+          "layout": "cards",
+          "kicker": "06 · 状态与惩罚",
+          "title": "五个状态、四条转移，停权必须配「计数消费」否则会永久停权",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "frameless",
+          "takeaway": "停权 14 天短于统计窗口 30 天，不做消费就会「到期即再停权」——这是复审时抓到的真漏洞。",
+          "source": "需求说明书 C-09 / C-12 / C-13 | 附录 B F-10 / F-11",
+          "items": [
+            {
+              "tag": "PENDING",
+              "title": "待签到",
+              "text": "可取消、可签到、超 20 分钟转 NO_SHOW"
+            },
+            {
+              "tag": "CHECKED_IN",
+              "title": "使用中",
+              "text": "可提前签退释放；到点由定时任务置 COMPLETED"
+            },
+            {
+              "tag": "COMPLETED",
+              "title": "已完成",
+              "text": "信用 +1；不可再取消"
+            },
+            {
+              "tag": "NO_SHOW",
+              "title": "已爽约",
+              "text": "信用 −10、释放时隙；可申诉回滚"
+            },
+            {
+              "tag": "CANCELLED",
+              "title": "已取消",
+              "text": "距开始 <2 小时扣 2 分；立即释放"
+            },
+            {
+              "tag": "约束",
+              "title": "停权规则",
+              "text": "30 天内未消费爽约达 3 次 → 停 14 天 + 这 3 次标已消费"
+            }
+          ],
+          "id": "3885ec3e-e051-4862-8d02-7d2703cc32fe"
+        },
+        {
+          "layout": "callout",
+          "kicker": "07 · 结束释放",
+          "title": "「结束释放」曾经不释放——改名才暴露出规则漏洞",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "formula",
+          "formula": "cut = min(end, max(start, ceil(now / 30) * 30))",
+          "takeaway": "释放点之后同时删 booking_slots 与 occupancy_records：时段回到可约池，利用率分子也只算真正用过的部分。",
+          "source": "需求说明书 F-17（v2）| TC-27b 断言 released / releasedFrom / 剩余时隙数",
+          "id": "c533f8d5-81ab-4b97-9c80-fafee337da14"
+        },
+        {
+          "layout": "cards",
+          "kicker": "08 · AI 帮倒忙",
+          "title": "AI 写七成，但它三次把我带偏，每次都要人去验证",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "bento",
+          "takeaway": "三处共同点：AI 给的是「看起来对」的答案，正确性必须由数据库与确定性规则兜底。",
+          "source": "docs/ai-log.md 20 条 | 需求说明书 6 章",
+          "items": [
+            {
+              "tag": "案例 1",
+              "title": "BETWEEN 闭区间",
+              "text": "AI 生成 `start_at BETWEEN s-15 AND e+15`，把「相邻」判成「重叠」，还把间隔写成 15 分钟",
+              "icon": "alert-triangle"
+            },
+            {
+              "tag": "案例 2",
+              "title": "被简化的并发防线",
+              "text": "AI 建议只用唯一索引；它挡不住「不共享时隙的间隔违规」，必须加资源行锁",
+              "icon": "lock"
+            },
+            {
+              "tag": "案例 3",
+              "title": "Windows 路径分隔符",
+              "text": "`key.replace(/\\//g,'\\\\')` 在 Linux 上生成字面 `misc\\2026\\..`，上传 201 但回读 404",
+              "icon": "bug"
+            }
+          ],
+          "id": "da9b8c7d-cf9c-49ba-b85c-f7f5bd23c825"
+        },
+        {
+          "layout": "chart-split",
+          "kicker": "09 · 数据",
+          "title": "用例分布与上线自检：不是「能打开」，是每条链路都被点到",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "takeaway": "16 项自检里有 5 项是「别人最容易糊弄」的：刷新 404、同域反代、上传回读、对象级鉴权、HTTPS。",
+          "source": "jest --runInBand 实跑 | docs/evidence/verify-online-remote.json",
+          "items": [
+            {
+              "title": "刷新不 404",
+              "text": "try_files 回退 index.html"
+            },
+            {
+              "title": "/api 反代",
+              "text": "同域，无 CORS 头"
+            },
+            {
+              "title": "上传回读",
+              "text": "201 → GET 200 image/png"
+            },
+            {
+              "title": "对象级鉴权",
+              "text": "越权 403，不返回空列表"
+            }
+          ],
+          "chart": {
+            "kind": "bar",
+            "categories": [
+              "正常",
+              "边界",
+              "并发",
+              "权限",
+              "状态",
+              "增补"
+            ],
+            "series": [
+              {
+                "name": "用例数",
+                "values": [
+                  6,
+                  11,
+                  2,
+                  5,
+                  4,
+                  5
+                ]
+              }
+            ],
+            "highlight": "max",
+            "showValues": true,
+            "unit": "条"
+          },
+          "id": "798ea471-4390-43cb-ad97-c31bc8dd45ae"
+        },
+        {
+          "layout": "code",
+          "kicker": "10 · 代码解释",
+          "title": "换一张规则卡，要改的就是这几个常数和它们的判定式",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "code": "const RULE = {\n  SLOT_MINUTES: num('SLOT_MINUTES', 30),          // ① 粒度\n  MAX_DURATION_MINUTES: num('MAX_DURATION_MINUTES', 120), // ② 单次上限\n  ADJACENT_GAP_MINUTES: num('ADJACENT_GAP_MINUTES', 30),  // ③ 相邻间隔\n  BOOKING_WINDOW_DAYS: num('BOOKING_WINDOW_DAYS', 7),     // ④ 预约窗口\n  CHECKIN_GRACE_MINUTES: num('CHECKIN_GRACE_MINUTES', 20),// ⑤ 未签到释放\n  NOSHOW_THRESHOLD: num('NOSHOW_THRESHOLD', 3),           // ⑥ 爽约停权\n  SUSPEND_DAYS: num('SUSPEND_DAYS', 14),\n};\n\n// 间隔判定：把「间隔」等价扩成区间，只看一条判定式\nexport const conflicts = (end, start, newStart, newEnd, gap) =>\n  newStart < end + gap && newEnd > start - gap;",
+          "language": "typescript",
+          "filename": "backend/src/config/rulecard.ts",
+          "takeaway": "改 `.env` 七项 → pm2 reload；前端从 /venues/rulecard 自动跟随，代码一行不动。",
+          "source": "backend/src/config/rulecard.ts | .env.example 规则卡段",
+          "id": "6071fb89-09ab-44ba-bcad-85a40883519c"
+        },
+        {
+          "layout": "cards",
+          "kicker": "11 · 复盘",
+          "title": "如果重做，我会先改这三件事",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "variant": "pillars",
+          "takeaway": "三条都不是「多写功能」，而是把不确定性提前消灭。",
+          "source": "实践报告 7 章",
+          "items": [
+            {
+              "tag": "一",
+              "title": "先冻结规则，再写代码",
+              "text": "参数相互作用（停权 vs 统计窗口）应在第 1 周推演完，而不是编码时才发现死循环"
+            },
+            {
+              "tag": "二",
+              "title": "用例从第一天就是 CI",
+              "text": "33 条用例暴露了 3 次时间敏感脆弱性，越早跑越省返工"
+            },
+            {
+              "tag": "三",
+              "title": "部署脚本与本地同构",
+              "text": "本地 SQLite 能跑通不代表 Linux 能：路径分隔符、tsconfig 产物路径都是部署才炸"
+            }
+          ],
+          "id": "fc649b93-a77e-40f9-9bcb-c91c9dc50a29"
+        },
+        {
+          "layout": "closing",
+          "kicker": "12 · 现场",
+          "title": "现场可验：公网后台 + 三档账号 + 一条命令自检",
+          "subtitle": "",
+          "text": "",
+          "bullets": [],
+          "takeaway": "手机浏览器直接开 http://123.207.248.8/ 即可，无需安装任何东西、无需加成员。",
+          "source": "docs/deploy.md | docs/demo-script.md",
+          "items": [
+            {
+              "tag": "公网",
+              "title": "管理后台",
+              "text": "http://123.207.248.8/"
+            },
+            {
+              "tag": "惠老师",
+              "title": "学院管理员",
+              "text": "2024000001 / zhijue@123"
+            },
+            {
+              "tag": "陈馆员",
+              "title": "场地管理员",
+              "text": "2024000002 / zhijue@123"
+            },
+            {
+              "tag": "李明",
+              "title": "学生",
+              "text": "202425001431 / zhijue@123"
+            },
+            {
+              "tag": "16 项",
+              "title": "一条命令",
+              "text": "node deploy/scripts/verify-online.js http://123.207.248.8 --allow-http"
+            }
+          ],
+          "variant": "standard",
+          "id": "59b8e31f-20a6-499d-a86c-5d8caee85e3f"
+        }
+      ],
+      "brand": {
+        "chromeStyle": "consulting-classic",
+        "cardMaterial": "frameless",
+        "iconMode": "explicit",
+        "taste": "mckinsey-partner"
+      },
+      "targetMinutes": 9,
+      "taste": "mckinsey-partner"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "cover",
+      "kicker": "计算机学院 · 专业基础实践 · 2026—2027-1",
+      "title": "「智约」共享空间预约平台",
+      "subtitle": "从「群里喊一声」到可追溯的占用闭环 · 9 分钟答辩",
+      "text": "",
+      "bullets": [],
+      "variant": "architectural",
+      "coverPattern": "editorial-arcs",
+      "notes": "开场 1 分钟：一句话定位 + 规则卡六项，直接进入问题。",
+      "id": "9bdb47a2-e37f-4b1c-bac0-cf5bd374eaf7"
+    },
+    {
+      "layout": "kpi",
+      "kicker": "00 · 一页看全",
+      "title": "33 条用例全绿，线上自检 16 项通过",
+      "subtitle": "",
+      "text": "",
+      "bullets": [],
+      "variant": "spotlight",
+      "takeaway": "系统跑在 2C2G 上、常驻约 500 MB；不是「能跑」，是「每条约束都有一条用例在看着」。",
+      "source": "数据来源：backend/test 实跑 | deploy/scripts/verify-online.js | 服务器 pm2/ss 输出",
+      "items": [
+        {
+          "title": "验收用例",
+          "text": "正常 6 / 边界 11 / 并发 2 / 权限 5 / 状态 4 + 5 条增补",
+          "value": "33",
+          "unit": "条",
+          "delta": "全绿",
+          "icon": "check-circle",
+          "status": "positive"
+        },
+        {
+          "title": "后端接口",
+          "text": "契约自检脚本扫描路由 × 前端调用 × 文档三方一致",
+          "value": "38",
+          "unit": "个",
+          "icon": "server"
+        },
+        {
+          "title": "数据库表",
+          "text": "22 条索引，唯一索引兜底并发，audit_logs 库层不可删",
+          "value": "13",
+          "unit": "张",
+          "icon": "database"
+        },
+        {
+          "title": "线上自检",
+          "text": "含刷新不 404、同域反代、上传回读、对象级鉴权",
+          "value": "16",
+          "unit": "/16",
+          "delta": "通过",
+          "icon": "shield",
+          "status": "positive"
+        }
+      ],
+      "id": "1f90eb08-58b3-4e35-bc6e-233d6c431ac3"
+    },
+    {
+      "layout": "table",
+      "kicker": "01 · 规则卡",
+      "title": "六项参数全部不同于示例，且换任何一项都不改代码",
+      "rows": [
+        [
+          "参数",
+          "本组取值",
+          "它决定了什么"
+        ],
+        [
+          "最小预约粒度",
+          "30 分钟",
+          "起止落在 30 分钟网格，一天切出 28 格"
+        ],
+        [
+          "单次最长时长",
+          "2 小时",
+          "end − start ≤ 120 分钟，121 分钟即拒"
+        ],
+        [
+          "相邻时段",
+          "需间隔 30 分钟",
+          "等于一个粒度：11:00 起约冲突、11:30 起约允许"
+        ],
+        [
+          "提前预约窗口",
+          "7 个自然日",
+          "含当日；第 8 天返回 WINDOW_EXCEEDED"
+        ],
+        [
+          "未签到自动释放",
+          "20 分钟",
+          "签到窗口 [start−15, start+20]，超时置爽约"
+        ],
+        [
+          "爽约停权",
+          "3 次停 14 天",
+          "滚动 30 自然日；停权时 3 次标「已消费」"
+        ]
+      ],
+      "tableStyle": "booktabs",
+      "takeaway": "参数锁数值，附录 B 的口径冻结表锁相互作用——这是「学期内不再改」的依据。",
+      "source": "《业务规则卡确认单》表 1 | 需求说明书 1.3 / 附录 B",
+      "columns": [
+        "参数",
+        "本组取值",
+        "它决定了什么"
+      ],
+      "id": "6f5f1abe-805e-430f-8242-adc7ca807602"
+    },
+    {
+      "layout": "process",
+      "kicker": "02 · 业务闭环",
+      "title": "五步闭环，前三步决定及格线，后两步决定能不能拉开差距",
+      "subtitle": "",
+      "text": "",
+      "bullets": [],
+      "variant": "steps",
+      "takeaway": "每一步都有「看不见也算数」的机制：定时任务、历史占用表、消费式计数。",
+      "source": "需求说明书 1.2 表 1-2 | 小程序 P1—P6 实际交互",
+      "items": [
+        {
+          "tag": "必做",
+          "title": "查空档",
+          "text": "六态区分：可约 / 已约 / 间隔不足 / 维护 / 关闭 / 已过时"
+        },
+        {
+          "tag": "必做",
+          "title": "提交预约",
+          "text": "五步校验：登录态→规则卡→冲突→容量→写锁，事务内完成"
+        },
+        {
+          "tag": "必做",
+          "title": "到店签到",
+          "text": "扫门牌码或手输后 6 位；窗口外一律拒绝"
+        },
+        {
+          "tag": "加分",
+          "title": "结束释放",
+          "text": "提前签退把剩余时隙从下一个 30 分钟边界起释放"
+        },
+        {
+          "tag": "加分",
+          "title": "信用结算",
+          "text": "爽约 −10、临期取消 −2、完成 +1、申诉回滚 +10"
+        }
+      ],
+      "id": "09489309-aa74-4ce9-9c5d-a7e764c5fa82"
+    },
+    {
+      "layout": "architecture",
+      "kicker": "03 · 架构",
+      "title": "四层很薄：一个域名下只有静态资源和 /api 两条路径",
+      "subtitle": "",
+      "text": "",
+      "bullets": [],
+      "variant": "layered",
+      "takeaway": "2C2G 上常驻约 500 MB，Nginx 托管 + /api 反代，因此没有跨域、刷新不 404。",
+      "source": "docs/deploy.md 第 7 节 | 服务器 ss -lntp 实测",
+      "items": [
+        {
+          "tag": "端",
+          "title": "微信小程序 7 页",
+          "text": "原生 WXML/WXSS/JS，参数全部从 /venues/rulecard 读，不硬编码"
+        },
+        {
+          "tag": "端",
+          "title": "Vue 3 管理后台 6 模块",
+          "text": "Element Plus + Pinia；hash 路由 + try_files 双保险"
+        },
+        {
+          "tag": "接入",
+          "title": "Nginx 1.18",
+          "text": "80 端口托管 /var/www/zhijue/admin，/api 反代 127.0.0.1:3000"
+        },
+        {
+          "tag": "服务",
+          "title": "NestJS 10 + Prisma 5",
+          "text": "38 个路由、JWT 鉴权、对象级越权一律 403"
+        },
+        {
+          "tag": "存储",
+          "title": "MySQL 8 + 本地对象存储",
+          "text": "13 表 22 索引；图片走 /api/files，库里只有 URL"
+        }
+      ],
+      "id": "9ba4e16b-75e4-44d1-bfdd-89dfd54a177b"
+    },
+    {
+      "layout": "comparison",
+      "kicker": "04 · 技术难点",
+      "title": "并发不靠「先查后写」，靠两道防线：资源行锁 + 唯一索引",
+      "subtitle": "",
+      "text": "",
+      "bullets": [],
+      "variant": "versus",
+      "takeaway": "先查后写在两个请求同时到达时必然双写成功；锁保证判定与写入是同一个事务。",
+      "source": "后端 bookings.service.ts | TC-18 十并发仅 1 成功",
+      "items": [
+        {
+          "title": "直觉写法（被否）",
+          "status": "negative",
+          "bullets": [
+            "SELECT 查有没有冲突",
+            "没有则 INSERT 一条预约",
+            "两个请求同时通过校验",
+            "结果：两条都成功，超卖"
+          ]
+        },
+        {
+          "title": "本组做法（采纳）",
+          "status": "positive",
+          "bullets": [
+            "事务内 SELECT … FOR UPDATE 锁资源行",
+            "同一事务里再判冲突、再写 booking_slots",
+            "唯一索引 (venue_id, date, start_min) 作第二道防线",
+            "并发失败方拿到 409 + 已被谁占"
+          ]
+        }
+      ],
+      "id": "c8c022c6-b1a9-4c3c-92e4-9724e1156c2b"
+    },
+    {
+      "layout": "table",
+      "kicker": "05 · 数据",
+      "title": "线上真并发：六个账号同一毫秒抢同一格，只成功一个",
+      "rows": [
+        [
+          "账号",
+          "结果",
+          "业务码",
+          "耗时"
+        ],
+        [
+          "李明 202425001431",
+          "201 成功",
+          "ZY20261207000002",
+          "62 ms"
+        ],
+        [
+          "王芳 202425001432",
+          "403 拒绝",
+          "USER_SUSPENDED（停权至 12-21）",
+          "30 ms"
+        ],
+        [
+          "陈晨 202425001433",
+          "409 冲突",
+          "SLOT_CONFLICT",
+          "55 ms"
+        ],
+        [
+          "孙浩 202425001434",
+          "409 冲突",
+          "SLOT_CONFLICT",
+          "58 ms"
+        ],
+        [
+          "周雨 / 郑楠",
+          "409 冲突 ×2",
+          "SLOT_CONFLICT",
+          "63 / 70 ms"
+        ]
+      ],
+      "tableStyle": "consulting",
+      "takeaway": "403 是停权用户，连第一道门都进不去；409 是唯一索引挡下的五位同学。",
+      "source": "docs/evidence/concurrency-online.json（2026-12-07 实测，公网 IP）",
+      "columns": [
+        "账号",
+        "结果",
+        "业务码",
+        "耗时"
+      ],
+      "id": "d5d212ac-5a21-4e07-97a9-dd81ee91f708"
+    },
+    {
+      "layout": "cards",
+      "kicker": "06 · 状态与惩罚",
+      "title": "五个状态、四条转移，停权必须配「计数消费」否则会永久停权",
+      "subtitle": "",
+      "text": "",
+      "bullets": [],
+      "variant": "frameless",
+      "takeaway": "停权 14 天短于统计窗口 30 天，不做消费就会「到期即再停权」——这是复审时抓到的真漏洞。",
+      "source": "需求说明书 C-09 / C-12 / C-13 | 附录 B F-10 / F-11",
+      "items": [
+        {
+          "tag": "PENDING",
+          "title": "待签到",
+          "text": "可取消、可签到、超 20 分钟转 NO_SHOW"
+        },
+        {
+          "tag": "CHECKED_IN",
+          "title": "使用中",
+          "text": "可提前签退释放；到点由定时任务置 COMPLETED"
+        },
+        {
+          "tag": "COMPLETED",
+          "title": "已完成",
+          "text": "信用 +1；不可再取消"
+        },
+        {
+          "tag": "NO_SHOW",
+          "title": "已爽约",
+          "text": "信用 −10、释放时隙；可申诉回滚"
+        },
+        {
+          "tag": "CANCELLED",
+          "title": "已取消",
+          "text": "距开始 <2 小时扣 2 分；立即释放"
+        },
+        {
+          "tag": "约束",
+          "title": "停权规则",
+          "text": "30 天内未消费爽约达 3 次 → 停 14 天 + 这 3 次标已消费"
+        }
+      ],
+      "id": "3885ec3e-e051-4862-8d02-7d2703cc32fe"
+    },
+    {
+      "layout": "callout",
+      "kicker": "07 · 结束释放",
+      "title": "「结束释放」曾经不释放——改名才暴露出规则漏洞",
+      "subtitle": "",
+      "text": "",
+      "bullets": [],
+      "variant": "formula",
+      "formula": "cut = min(end, max(start, ceil(now / 30) * 30))",
+      "takeaway": "释放点之后同时删 booking_slots 与 occupancy_records：时段回到可约池，利用率分子也只算真正用过的部分。",
+      "source": "需求说明书 F-17（v2）| TC-27b 断言 released / releasedFrom / 剩余时隙数",
+      "items": [
+        {
+          "tag": "16:00",
+          "title": "签到开始",
+          "text": "CHECKED_IN，写 occupancy_records"
+        },
+        {
+          "tag": "17:30",
+          "title": "提前签退",
+          "text": "cut = 下一个 30 分钟边界 = 17:30"
+        },
+        {
+          "tag": "17:30",
+          "title": "删两处占位",
+          "text": "删 17:30 / 18:00 / 18:30 三格与对应 occupancy"
+        },
+        {
+          "tag": "18:00",
+          "title": "他人可约",
+          "text": "时段回到可约池，利用率只算真正用过的 1.5h"
+        }
+      ],
+      "id": "c533f8d5-81ab-4b97-9c80-fafee337da14"
+    },
+    {
+      "layout": "cards",
+      "kicker": "08 · AI 帮倒忙",
+      "title": "AI 写七成，但它三次把我带偏，每次都要人去验证",
+      "subtitle": "",
+      "text": "",
+      "bullets": [],
+      "variant": "bento",
+      "takeaway": "三处共同点：AI 给的是「看起来对」的答案，正确性必须由数据库与确定性规则兜底。",
+      "source": "docs/ai-log.md 20 条 | 需求说明书 6 章",
+      "items": [
+        {
+          "tag": "案例 1",
+          "title": "BETWEEN 闭区间",
+          "text": "AI 生成 `start_at BETWEEN s-15 AND e+15`，把「相邻」判成「重叠」，还把间隔写成 15 分钟",
+          "icon": "alert-triangle"
+        },
+        {
+          "tag": "案例 2",
+          "title": "被简化的并发防线",
+          "text": "AI 建议只用唯一索引；它挡不住「不共享时隙的间隔违规」，必须加资源行锁",
+          "icon": "lock"
+        },
+        {
+          "tag": "案例 3",
+          "title": "Windows 路径分隔符",
+          "text": "`key.replace(/\\//g,'\\\\')` 在 Linux 上生成字面 `misc\\2026\\..`，上传 201 但回读 404",
+          "icon": "bug"
+        }
+      ],
+      "id": "da9b8c7d-cf9c-49ba-b85c-f7f5bd23c825"
+    },
+    {
+      "layout": "chart-split",
+      "kicker": "09 · 数据",
+      "title": "用例分布与上线自检：不是「能打开」，是每条链路都被点到",
+      "subtitle": "",
+      "text": "",
+      "bullets": [],
+      "takeaway": "16 项自检里有 5 项是「别人最容易糊弄」的：刷新 404、同域反代、上传回读、对象级鉴权、HTTPS。",
+      "source": "jest --runInBand 实跑 | docs/evidence/verify-online-remote.json",
+      "items": [
+        {
+          "title": "刷新不 404",
+          "text": "try_files 回退 index.html"
+        },
+        {
+          "title": "/api 反代",
+          "text": "同域，无 CORS 头"
+        },
+        {
+          "title": "上传回读",
+          "text": "201 → GET 200 image/png"
+        },
+        {
+          "title": "对象级鉴权",
+          "text": "越权 403，不返回空列表"
+        }
+      ],
+      "chart": {
+        "kind": "bar",
+        "categories": [
+          "正常",
+          "边界",
+          "并发",
+          "权限",
+          "状态",
+          "增补"
+        ],
+        "series": [
+          {
+            "name": "用例数",
+            "values": [
+              6,
+              11,
+              2,
+              5,
+              4,
+              5
+            ]
+          }
+        ],
+        "highlight": "max",
+        "showValues": true,
+        "unit": "条"
+      },
+      "id": "798ea471-4390-43cb-ad97-c31bc8dd45ae"
+    },
+    {
+      "layout": "code",
+      "kicker": "10 · 代码解释",
+      "title": "换一张规则卡，要改的就是这几个常数和它们的判定式",
+      "subtitle": "",
+      "text": "",
+      "bullets": [],
+      "code": "const RULE = {\n  SLOT_MINUTES: num('SLOT_MINUTES', 30),          // ① 粒度\n  MAX_DURATION_MINUTES: num('MAX_DURATION_MINUTES', 120), // ② 单次上限\n  ADJACENT_GAP_MINUTES: num('ADJACENT_GAP_MINUTES', 30),  // ③ 相邻间隔\n  BOOKING_WINDOW_DAYS: num('BOOKING_WINDOW_DAYS', 7),     // ④ 预约窗口\n  CHECKIN_GRACE_MINUTES: num('CHECKIN_GRACE_MINUTES', 20),// ⑤ 未签到释放\n  NOSHOW_THRESHOLD: num('NOSHOW_THRESHOLD', 3),           // ⑥ 爽约停权\n  SUSPEND_DAYS: num('SUSPEND_DAYS', 14),\n};\n\n// 间隔判定：把「间隔」等价扩成区间，只看一条判定式\nexport const conflicts = (end, start, newStart, newEnd, gap) =>\n  newStart < end + gap && newEnd > start - gap;",
+      "language": "typescript",
+      "filename": "backend/src/config/rulecard.ts",
+      "takeaway": "改 `.env` 七项 → pm2 reload；前端从 /venues/rulecard 自动跟随，代码一行不动。",
+      "source": "backend/src/config/rulecard.ts | .env.example 规则卡段",
+      "id": "6071fb89-09ab-44ba-bcad-85a40883519c"
+    },
+    {
+      "layout": "cards",
+      "kicker": "11 · 复盘",
+      "title": "如果重做，我会先改这三件事",
+      "subtitle": "",
+      "text": "",
+      "bullets": [],
+      "variant": "pillars",
+      "takeaway": "三条都不是「多写功能」，而是把不确定性提前消灭。",
+      "source": "实践报告 7 章",
+      "items": [
+        {
+          "tag": "一",
+          "title": "先冻结规则，再写代码",
+          "text": "参数相互作用（停权 vs 统计窗口）应在第 1 周推演完，而不是编码时才发现死循环"
+        },
+        {
+          "tag": "二",
+          "title": "用例从第一天就是 CI",
+          "text": "33 条用例暴露了 3 次时间敏感脆弱性，越早跑越省返工"
+        },
+        {
+          "tag": "三",
+          "title": "部署脚本与本地同构",
+          "text": "本地 SQLite 能跑通不代表 Linux 能：路径分隔符、tsconfig 产物路径都是部署才炸"
+        }
+      ],
+      "id": "fc649b93-a77e-40f9-9bcb-c91c9dc50a29"
+    },
+    {
+      "layout": "closing",
+      "kicker": "12 · 现场",
+      "title": "现场可验：公网后台、三档账号、一条命令",
+      "subtitle": "",
+      "text": "",
+      "bullets": [],
+      "variant": "standard",
+      "takeaway": "手机浏览器直接开 http://123.207.248.8/ 即可，无需安装任何东西、无需加成员。",
+      "source": "docs/deploy.md | docs/demo-script.md",
+      "items": [
+        {
+          "tag": "公网",
+          "title": "管理后台 http://123.207.248.8/",
+          "text": "手机浏览器直接开，无需安装"
+        },
+        {
+          "tag": "三档",
+          "title": "演示账号",
+          "text": "学生 202425001431 / 学院 2024000001 / 场地 2024000002，密码均为 zhijue@123"
+        },
+        {
+          "tag": "16 项",
+          "title": "一条命令自检",
+          "text": "node deploy/scripts/verify-online.js http://123.207.248.8 --allow-http"
+        }
+      ],
+      "id": "59b8e31f-20a6-499d-a86c-5d8caee85e3f"
+    }
+  ],
+  "slideCount": 14,
+  "quality": {
+    "ok": true,
+    "slideCount": 14,
+    "errorCount": 0,
+    "warningCount": 1,
+    "issues": [
+      {
+        "slide": 6,
+        "slideId": "c8c022c6-b1a9-4c3c-92e4-9724e1156c2b",
+        "severity": "warning",
+        "code": "wall-of-text",
+        "message": "单页文字密度过高，存在大段长句堆砌（SLOP-03）",
+        "suggestion": "采用「**加粗核心词**：精炼论据」结构，每条/每卡控制在 36 字以内，或拆分为两页 / 图表页"
+      }
+    ],
+    "note": "文字尺寸与溢出为静态估算；最终请检查 HTML 放映和 PowerPoint / WPS 实际显示。页脚和页码的小字号不计入正文检查。"
+  },
+  "artifacts": {
+    "html": "852955570294cdf82b8fff2099c866f10710752f56de9416ee13cab1c1d00090",
+    "pptx": "800dd921f79c4f717458787138fc1ac89840415e2720177b5bce5dbad3fe21cd"
+  }
+}

@@ -65,3 +65,7 @@ desktop.ini
 .acl-reports/
 docs/_draft/
 preview-qr.jpg
+
+# PPT 渲染临时产物（逐页 PNG / 收据）
+docs/slides/*-render*/
+
