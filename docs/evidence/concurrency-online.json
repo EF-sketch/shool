@@ -1,0 +1,69 @@
+{
+  "target": "http://123.207.248.8/api",
+  "venue": "A301",
+  "date": "2026-12-08",
+  "start": "08:00",
+  "end": "08:30",
+  "checkedAt": "2026-12-07T10:20:30.210Z",
+  "shots": [
+    {
+      "student": "202425001431",
+      "name": "李明",
+      "status": 201,
+      "code": "ZY20261207000002",
+      "message": "",
+      "bookingCode": "ZY20261207000002",
+      "ms": 62
+    },
+    {
+      "student": "202425001432",
+      "name": "王芳",
+      "status": 403,
+      "code": "USER_SUSPENDED",
+      "message": "账号处于停权期，暂不能新建预约",
+      "bookingCode": "",
+      "ms": 30
+    },
+    {
+      "student": "202425001433",
+      "name": "陈晨",
+      "status": 409,
+      "code": "SLOT_CONFLICT",
+      "message": "所选时段与已有预约冲突",
+      "bookingCode": "",
+      "ms": 66
+    },
+    {
+      "student": "202425001434",
+      "name": "孙浩",
+      "status": 409,
+      "code": "SLOT_CONFLICT",
+      "message": "所选时段与已有预约冲突",
+      "bookingCode": "",
+      "ms": 70
+    },
+    {
+      "student": "202425001435",
+      "name": "周雨",
+      "status": 409,
+      "code": "SLOT_CONFLICT",
+      "message": "所选时段与已有预约冲突",
+      "bookingCode": "",
+      "ms": 61
+    },
+    {
+      "student": "202425001436",
+      "name": "郑楠",
+      "status": 409,
+      "code": "SLOT_CONFLICT",
+      "message": "所选时段与已有预约冲突",
+      "bookingCode": "",
+      "ms": 55
+    }
+  ],
+  "summary": {
+    "ok": 1,
+    "conflict": 4,
+    "other": 1
+  }
+}
