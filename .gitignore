@@ -64,8 +64,10 @@ desktop.ini
 .build/
 .acl-reports/
 docs/_draft/
-preview-qr.jpg
-
-# PPT ��Ⱦ��ʱ�����ҳ PNG / �վݣ�
+preview-qr.jpg
+
+# PPT ��Ⱦ��ʱ�����ҳ PNG / �վݣ�
 docs/slides/*-render*/
 
+# 作业四归档包（10 MB，按需用 git archive 重新生成）
+docs/archive/*.zip

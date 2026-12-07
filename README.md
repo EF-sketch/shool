@@ -503,7 +503,7 @@ node scripts/check-miniprogram.js          # 加 --verbose 会列出 {{}} 里未
 | 低保真原型 | `docs/作业一-低保真原型.pdf`（9 页） | 小程序 6 页 + 后台 6 模块；DOCX 版同目录 |
 | 接口文档 | `docs/api.md` | 38 个路由、五组接口（预约 / 查询 / 签到 / 取消 / 统计）+ 文件存储组、请求与响应示例、错误码表 |
 | 数据库设计说明 | `docs/database.md` | 13 张表、索引、关键字段取值、`booking_slots` 与 `occupancy_records` 的分工 |
-| AI 使用日志 | `docs/ai-log.md` | 17 条，含任务 / 提示词要点 / 采纳或驳回 / 发现的问题 |
+| AI 使用日志 | `docs/ai-log.md` | 20 条，含任务 / 提示词要点 / 采纳或驳回 / 发现的问题 |
 | 部署文档（作业三） | `docs/deploy.md` | 从空服务器到可访问的 13 节，含 Nginx / HTTPS / 云 MySQL / OSS / 体验版 / 排障 10 条 |
 | 上线记录单（作业三） | `docs/作业三-上线记录单.docx` / `.pdf` | 六段 13 项检查 + 演示账号 + 初始化数据 + 自检六问，4 页 |
 | 上云采购清单 | `docs/cloud-checklist.md` | 服务器/备案/云 MySQL/OSS/正式 AppID 五件事的逐项操作与 8 条卡点 |
