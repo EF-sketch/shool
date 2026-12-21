@@ -1,5 +1,6 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
+import { syncRuleCard } from '../config/rulecard-db';
 
 /**
  * Prisma 客户端封装。
@@ -16,6 +17,11 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
   async onModuleInit() {
     await this.$connect();
+    try {
+      await syncRuleCard(this);
+    } catch (e: any) {
+      console.warn(`[rule_card] 同步失败（请确认已执行 Prisma schema 迁移）：${e?.message ?? e}`);
+    }
   }
 
   async onModuleDestroy() {

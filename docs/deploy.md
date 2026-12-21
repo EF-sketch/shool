@@ -317,6 +317,8 @@ zcat /var/backups/zhijue/zhijue-*.sql.gz | head -20    # 能看到 CREATE TABLE
 
 ## 13. 换一张规则卡要改哪几行（答辩常问）
 
+> 数据库查看：规则卡六项以 6 行只读镜像保存在 `rule_card` 表（`param_key / param_name / param_value / unit / description`），由后端启动时从 `.env → RULE` 自动同步；线上已有库执行 `backend/prisma/migrations/20261221000000_rule_card/migration.sql` 即可补表并写入初始 6 行，重启后按最新 `.env` 再同步一次。
+
 1. 改 `backend/.env` 里的 `SLOT_MINUTES / MAX_DURATION_MINUTES / ADJACENT_GAP_MINUTES / BOOKING_WINDOW_DAYS / CHECKIN_GRACE_MINUTES / NOSHOW_THRESHOLD / SUSPEND_DAYS`；
 2. `pm2 reload zhijue-api`；
 3. 前端不用改：小程序启动时从 `GET /api/venues/rulecard` 读参数，后台的只读参数条也从同一接口取。

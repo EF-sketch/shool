@@ -9,6 +9,7 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
+import { syncRuleCard } from '../src/config/rulecard-db';
 
 const prisma = new PrismaClient();
 
@@ -48,6 +49,8 @@ async function main() {
   await prisma.venue.deleteMany();
 
   console.log('写入场地 …');
+  console.log('写入规则卡参数镜像 …');
+  await syncRuleCard(prisma);
   const venueSeed = [
     { code: 'A301', name: '图书馆 A301 研讨室', type: '研讨室', campus: '东校区', building: '图书馆', floor: '3 层', capacity: 6, equipment: '投影 / 白板 / 空调', openStart: 480, openEnd: 1320 },
     { code: 'A302', name: '图书馆 A302 自习位', type: '自习位', campus: '东校区', building: '图书馆', floor: '3 层', capacity: 1, equipment: '插座 / 台灯', openStart: 420, openEnd: 1380 },

@@ -42,7 +42,7 @@ erDiagram
     users ||--o{ audit_logs : "操作人"
 ```
 
-13 张表分四层：
+14 张表分四层（13 张业务表 + 1 张规则卡只读镜像表）：
 
 | 层 | 表 | 说明 |
 | --- | --- | --- |
@@ -50,6 +50,7 @@ erDiagram
 | 资源 | `slots`、`maintenance_windows` | 可开放的格子、不可开放的窗口 |
 | 业务 | `bookings`、`booking_slots`、`occupancy_records`、`noshow_records`、`suspensions`、`credit_logs`、`appeals` | 预约生命周期与后果 |
 | 审计 | `audit_logs` | 只增不改不删 |
+| 规则镜像 | `rule_card` | 6 行规则卡参数只读镜像，后端启动时按 `.env → RULE` 同步，供答辩直接查看 |
 
 ---
 
@@ -349,7 +350,7 @@ node .build/derive-sqlite-schema.js   # 或按 README 的正则替换步骤手�
 
 ## 6. 种子数据（`backend/prisma/seed.ts`）
 
-可重复执行：先按外键顺序清空 13 张表，再写入。
+可重复执行：先按外键顺序清空 13 张业务表，再写入（`rule_card` 不参与清空，按配置 upsert 同步）。
 
 | 内容 | 数量 | 说明 |
 | --- | --- | --- |
@@ -377,7 +378,9 @@ node .build/derive-sqlite-schema.js   # 或按 README 的正则替换步骤手�
 
 因此「5 个时段规则」= 5 个场地各自的开放区间（彼此不同），时隙本身由 `VenuesService.ensureSlots()` **按需生成**（查询某天时才补那一天，3024 行 ≈ 5 场地 × 21 天 × 最长 32 格）。加第 6 条规则不用改表结构，只要 `POST /api/venues` 建一个新场地并给出 `openStart/openEnd`。
 
-> 为什么不建 `slot_rules` 表：规则卡六项在课程里是「全组统一、学期内不得更换」，多一张表只会引入「某场地用另一套粒度」这种本不该存在的状态；真要按场地差异化，`openStart/openEnd` + `slots.status` 已经够用（见 §10「已知取舍」第 3 条）。
+> 为什么不建 `slot_rules` 表：规则卡六项在课程里是「全组统一、学期内不得更换」，多一张按场地配置的表只会引入「某场地用另一套粒度」这种本不该存在的状态；真要按场地差异化，`openStart/openEnd` + `slots.status` 已经够用（见 §10「已知取舍」第 3 条）。
+>
+> 但答辩要求能直接打开数据库查看规则参数，因此新增了 `rule_card`（`backend/prisma/migrations/20261221000000_rule_card/`）：6 行只读镜像，后端 `PrismaService.onModuleInit` 启动时按当前 `RULE` upsert 同步；它不是第二配置源，修改参数仍走 `.env` → 重启。
 
 ---
 

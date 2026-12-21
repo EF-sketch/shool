@@ -249,3 +249,17 @@ model AuditLog {
   @@index([actorId, createdAt])
   @@map("audit_logs")
 }
+
+// 规则卡参数只读镜像：后端启动/重启时按当前 RULE 同步，供答辩时直接在数据库查看。
+// 真源仍是 backend/.env → src/config/rulecard.ts；这里不是可编辑的第二配置源。
+model RuleCard {
+  id          Int      @id @default(autoincrement())
+  paramKey    String   @unique @map("param_key")
+  paramName   String   @map("param_name")
+  paramValue  String   @map("param_value")
+  unit        String
+  description String
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("rule_card")
+}
