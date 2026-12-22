@@ -1,3 +1,5 @@
+// AppModule 是整个后端应用的"总装配车间"——它把各个业务模块（认证、场馆、预约、签到、爽约、申诉、统计、AI、存储等）组装进来，
+//注册几个控制器，并把"登录校验""角色校验""全局异常处理"设成全局生效，这样整个应用就具备统一的安全和错误处理能力了。
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
@@ -17,6 +19,7 @@ import { AuditController } from './modules/audit/audit.controller';
 import { AiModule } from './modules/ai/ai.module';
 import { StorageModule } from './modules/storage/storage.module';
 import { HealthController } from './health.controller';
+
 
 @Module({
   imports: [

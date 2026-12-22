@@ -1,0 +1,247 @@
+
+
+sudo mysql zhijue
+
+看到 mysql> 提示符后，再复制下面的 SQL。
+如果已经看到 mysql>，不需要再执行 sudo mysql zhijue。
+进入后确认数据库和表：
+SHOW DATABASES;
+SHOW TABLES;
+USE zhijue;
+
+
+业务数据：预约单
+--------------------------------------------------------------------
+最近 20 条预约：
+
+SELECT
+  b.code AS 预约号,
+  u.name AS 预约人,
+  v.name AS 场地,
+  b.date AS 日期,
+  TIME_FORMAT(SEC_TO_TIME(b.start_min * 60), '%H:%i') AS 开始时间,
+  TIME_FORMAT(SEC_TO_TIME(b.end_min * 60), '%H:%i') AS 结束时间,
+  b.people AS 人数,
+  b.status AS 状态
+FROM bookings b
+JOIN users u ON u.id = b.user_id
+JOIN venues v ON v.id = b.venue_id
+ORDER BY b.id DESC
+LIMIT 20;
+//
+预约总数：
+SELECT COUNT(*) AS 预约总数 FROM bookings;
+
+按状态统计：
+SELECT status AS 状态, COUNT(*) AS 数量
+FROM bookings
+GROUP BY status
+ORDER BY 状态;
+
+状态含义：
+PENDING      待签到
+CHECKED_IN   使用中
+COMPLETED    已完成
+CANCELLED    已取消
+NO_SHOW      爽约
+
+
+三、数据库表数量
+--------------------------------------------------------------------
+SELECT COUNT(*) AS 表数量
+FROM information_schema.tables
+WHERE table_schema = 'zhijue';
+
+
+四、业务数据：场地
+--------------------------------------------------------------------
+SELECT id, code, name, type, campus, capacity, status
+FROM venues
+ORDER BY id;
+
+查看场地开放时间（分钟数）：
+SELECT id, code, name, open_start, open_end
+FROM venues
+ORDER BY id;
+
+
+五、业务数据：用户
+--------------------------------------------------------------------
+SELECT id, student_no, name, role, credit_score, suspended_end
+FROM users
+ORDER BY id;
+
+各角色人数：
+SELECT role AS 角色, COUNT(*) AS 人数
+FROM users
+GROUP BY role;
+
+说明：
+STUDENT       学生
+VENUE_ADMIN   场地管理员
+COLLEGE_ADMIN 学院管理员
+不要执行 SELECT * FROM users;，避免展示 password_hash 和手机号。
+
+
+
+七、业务数据：已占用时隙与占用事实
+--------------------------------------------------------------------
+已占用时隙数量：
+SELECT COUNT(*) AS 已占用时隙数
+FROM booking_slots;
+
+已占用的时隙明细：
+SELECT
+  v.name AS 场地,
+  bs.date AS 日期,
+  TIME_FORMAT(SEC_TO_TIME(bs.start_min * 60), '%H:%i') AS 开始时间,
+  bs.booking_id AS 预约ID
+FROM booking_slots bs
+JOIN venues v ON v.id = bs.venue_id
+ORDER BY bs.date DESC, bs.start_min
+LIMIT 20;
+
+历史占用事实数量：
+SELECT COUNT(*) AS 历史占用数
+FROM occupancy_records;
+
+历史占用事实明细：
+SELECT
+  v.name AS 场地,
+  o.date AS 日期,
+  TIME_FORMAT(SEC_TO_TIME(o.start_min * 60), '%H:%i') AS 开始时间,
+  o.booking_id AS 预约ID
+FROM occupancy_records o
+JOIN venues v ON v.id = o.venue_id
+ORDER BY o.date DESC, o.start_min
+LIMIT 20;
+
+
+八、所有业务表行数一览
+--------------------------------------------------------------------
+SELECT 'users' AS 表名, COUNT(*) AS 行数 FROM users
+UNION ALL SELECT 'venues', COUNT(*) FROM venues
+UNION ALL SELECT 'venue_admins', COUNT(*) FROM venue_admins
+UNION ALL SELECT 'slots', COUNT(*) FROM slots
+UNION ALL SELECT 'maintenance_windows', COUNT(*) FROM maintenance_windows
+UNION ALL SELECT 'bookings', COUNT(*) FROM bookings
+UNION ALL SELECT 'booking_slots', COUNT(*) FROM booking_slots
+UNION ALL SELECT 'occupancy_records', COUNT(*) FROM occupancy_records
+UNION ALL SELECT 'noshow_records', COUNT(*) FROM noshow_records
+UNION ALL SELECT 'suspensions', COUNT(*) FROM suspensions
+UNION ALL SELECT 'credit_logs', COUNT(*) FROM credit_logs
+UNION ALL SELECT 'appeals', COUNT(*) FROM appeals
+UNION ALL SELECT 'audit_logs', COUNT(*) FROM audit_logs
+UNION ALL SELECT 'rule_card', COUNT(*) FROM rule_card;
+
+
+九、表结构查看
+--------------------------------------------------------------------
+DESC venues;
+DESC users;
+DESC bookings;
+DESC booking_slots;
+DESC rule_card;
+
+查看建表语句：
+SHOW CREATE TABLE bookings;
+SHOW CREATE TABLE rule_card;
+
+
+十、其他业务表
+--------------------------------------------------------------------
+维护窗口：
+SELECT id, venue_id, date, start_min, end_min, reason, status
+FROM maintenance_windows
+ORDER BY id DESC
+LIMIT 10;
+
+申诉记录：
+SELECT id, booking_id, user_id, type, status, created_at
+FROM appeals
+ORDER BY id DESC
+LIMIT 10;
+
+信用流水：
+SELECT id, user_id, delta, balance, reason, created_at
+FROM credit_logs
+ORDER BY id DESC
+LIMIT 10;
+
+爽约记录：
+SELECT id, user_id, booking_id, consumed, occurred_at
+FROM noshow_records
+ORDER BY id DESC
+LIMIT 10;
+
+停权记录：
+SELECT id, user_id, start_at, end_at, reason
+FROM suspensions
+ORDER BY id DESC
+LIMIT 10;
+
+操作日志：
+SELECT id, actor_id, actor_role, action, target_type, result_code, created_at
+FROM audit_logs
+ORDER BY id DESC
+LIMIT 10;
+
+时隙表：
+SELECT
+  v.name AS 场地,
+  s.date AS 日期,
+  TIME_FORMAT(SEC_TO_TIME(s.start_min * 60), '%H:%i') AS 开始时间,
+  s.status AS 状态
+FROM slots s
+JOIN venues v ON v.id = s.venue_id
+ORDER BY s.date DESC, s.start_min
+LIMIT 20;
+
+
+十一、答辩时最简展示顺序
+--------------------------------------------------------------------
+SHOW TABLES;
+
+SELECT param_name AS 规则项,
+       param_value AS 参数值,
+       unit AS 单位
+FROM rule_card
+ORDER BY id;
+
+SELECT
+  b.code AS 预约号,
+  u.name AS 预约人,
+  v.name AS 场地,
+  b.date AS 日期,
+  TIME_FORMAT(SEC_TO_TIME(b.start_min * 60), '%H:%i') AS 开始时间,
+  TIME_FORMAT(SEC_TO_TIME(b.end_min * 60), '%H:%i') AS 结束时间,
+  b.status AS 状态
+FROM bookings b
+JOIN users u ON u.id = b.user_id
+JOIN venues v ON v.id = b.venue_id
+ORDER BY b.id DESC
+LIMIT 10;
+
+
+
+二、规则卡六项参数（答辩重点）
+--------------------------------------------------------------------
+查看 rule_card 表：
+
+SELECT param_name AS 规则项,
+       param_value AS 参数值,
+       unit AS 单位
+FROM rule_card
+ORDER BY id;
+
+查看规则表结构：
+SHOW CREATE TABLE rule_card;
+
+六项参数正常应看到：
+最小预约粒度       30           分钟
+单次最长时长       120          分钟
+相邻时段间隔       30           分钟
+提前预约窗口       7            自然日（含当日）
+未签到自动释放     20           分钟
+爽约停权           累计 3 次 / 停权 14 天    次 / 天
+

@@ -5,6 +5,7 @@ import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { AppModule } from './app.module';
+
 //后端服务的启动函数，负责创建应用、统一接口前缀、开启参数校验、允许跨域、监听端口，最后打印启动成功信息。
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
